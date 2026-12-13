@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { mergeLocale, translationDiff } from "@/lib/translations/merge-locale";
-import { atPath, classify, columnOf, csvRecords, dictionaryEntries, fieldOf, hasBullet, LEGAL_PAGE_SLUGS, legalDocumentFor, planDictionary, planRows, placeRow, readSheet, renderDictionary, textLeaves, unzip, withPath, withoutBullet } from "@/lib/translations/import-sheet";
+import { atPath, classify, columnOf, csvRecords, developmentName, dictionaryEntries, fieldOf, hasBullet, LEGAL_PAGE_SLUGS, legalDocumentFor, namesDevelopment, planDictionary, planRows, placeRow, readSheet, renderDictionary, textLeaves, unzip, withPath, withoutBullet } from "@/lib/translations/import-sheet";
 
 // The client's translation sheet: where each of its rows goes is decided by
 // its English, and a row that cannot be placed with certainty is reported
@@ -83,6 +83,17 @@ describe("reading the workbook", () => {
     const files = unzip(workbook({ "sheet1.xml": SHEET }, SHARED));
     expect([...files.keys()]).toContain("xl/workbook.xml");
     expect(new TextDecoder().decode(files.get("xl/worksheets/sheet1.xml"))).toContain("<sheetData>");
+  });
+
+  // A workbook saved by Excel keeps a line break inside a cell as CR+LF (the
+  // client's file of 11 Dec 2026 does, in four cells). The site stores LF, so
+  // a translation is written as it is read, without a stray carriage return.
+  it("reads a line break inside a cell as LF, whoever saved the workbook", () => {
+    const header = /^<row r="1">.*<\/row>$/m.exec(SHEET)![0];
+    const row = `<row r="5"><c r="A5" t="inlineStr"><is><t>Contact (26)</t></is></c><c r="B5" t="inlineStr"><is><t>contact.heading</t></is></c><c r="C5" t="inlineStr"><is><t>Begin with a private&#13;&#10;investment review.</t></is></c><c r="D5" t="inlineStr"><is><t>ابدأ بمراجعة&#13;&#10;استثمارية خاصة.</t></is></c><c r="E5" t="inlineStr"><is><t>まずは個別の&#13;&#10;投資相談から。</t></is></c></row>`;
+    const [first] = readSheet(workbook({ "sheet1.xml": `<worksheet><sheetData>\n${header}\n${row}\n</sheetData></worksheet>` }, SHARED));
+    expect(first).toMatchObject({ english: "Begin with a private\ninvestment review.", arabic: "ابدأ بمراجعة\nاستثمارية خاصة.", japanese: "まずは個別の\n投資相談から。" });
+    expect(JSON.stringify(first)).not.toContain("\\r");
   });
 
   it("refuses a file that is not a spreadsheet", () => {
@@ -381,5 +392,33 @@ describe("rows of several articles", () => {
   it("and the command gives each article a root of its own", () => {
     const command = readFileSync(join(process.cwd(), "scripts/import-translations.ts"), "utf8");
     expect(command).toMatch(/for \(const slug of articleSlugs\)/);
+  });
+});
+
+describe("rows of a development page", () => {
+  // The sheet's area "seven x seven (development page)" holds the wording of
+  // the development called "seven x seven residences" at /developments/seven-x-seven.
+  // Until 12 Dec 2026 only a development called exactly "seven x seven" was
+  // looked for, so these rows were left out and that page had no translation.
+  it("belong to the development their area names: by its name, its address, or a longer name that starts with it", () => {
+    expect(developmentName("seven x seven (development page)")).toBe("seven x seven");
+    expect(namesDevelopment("seven x seven (development page)", { name: "seven x seven residences", slug: "seven-x-seven" })).toBe("slug");
+    expect(namesDevelopment("Seven X Seven (Development Page)", { name: "seven x seven", slug: "sxs" })).toBe("name");
+    expect(namesDevelopment("seven x seven (development page)", { name: "Seven X Seven Meydan Horizon", slug: "other" })).toBe("longer name");
+    expect(namesDevelopment("Villa 174 (development page)", { name: "Villa 174", slug: "emerald-villa" })).toBe("name");
+  });
+
+  it("and to no other development", () => {
+    for (const other of [{ name: "Villa 174", slug: "emerald-villa" }, { name: "Villa 1745", slug: "x" }, { name: "The seven x seven", slug: "the-seven-x-seven" }]) {
+      expect(namesDevelopment("seven x seven (development page)", other), other.name).toBe(false);
+    }
+    expect(namesDevelopment("Villa 174 (development page)", { name: "Villa 1745", slug: "x" })).toBe(false);
+    expect(namesDevelopment("Villa 174 (development page)", { name: "seven x seven residences", slug: "seven-x-seven" })).toBe(false);
+  });
+
+  it("and the command looks the development up that way, not by its exact name alone", () => {
+    const command = readFileSync(join(process.cwd(), "scripts/import-translations.ts"), "utf8");
+    expect(command).toContain("namesDevelopment(name, project)");
+    expect(command).not.toMatch(/db\.project\.findFirst/);
   });
 });

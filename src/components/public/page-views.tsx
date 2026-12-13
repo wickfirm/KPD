@@ -9,7 +9,8 @@ import type { ContactDetails, StaticBlock } from "@/lib/static-blocks";
 import { AboutMain } from "./about-page";
 import { LegacyMain } from "./legacy-page";
 import { ContactInquiry } from "./contact-inquiry";
-import { mergeContactInquiryContent } from "@/lib/contact-inquiry-content";
+import { contactInquiryDefaults, mergeContactInquiryContent } from "@/lib/contact-inquiry-content";
+import { builtInLabel } from "@/lib/built-in-label";
 import { SiteShellHeader } from "./site-shell-header";
 import { SiteShellFooter } from "./site-shell-footer";
 import { DeliveredScripts, DeliveredEarlyScripts } from "./delivered-scripts";
@@ -86,8 +87,8 @@ export async function ContactView({ blocks, contact, previewNote, englishBlocks 
             <div>
               {hero.text ? <p className="g21-lede" style={textStyleProps(hero.textStyle as AboutContent["heroTextStyle"])}>{hero.text as string}</p> : null}
               {contact.phone || contact.email ? <div className="g21-quick">
-                {contact.phone ? <a href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`}><span className="g21-cap">{inquiryCopy.quickCallLabel}</span><b>{contact.phone}</b></a> : null}
-                {contact.email ? <a href={`mailto:${contact.email}`}><span className="g21-cap">{inquiryCopy.quickEmailLabel}</span><b>{contact.email}</b></a> : null}
+                {contact.phone ? <a href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`}><span className="g21-cap">{builtInLabel(locale, inquiryCopy.quickCallLabel, contactInquiryDefaults.quickCallLabel, "contactLabels.call")}</span><b>{contact.phone}</b></a> : null}
+                {contact.email ? <a href={`mailto:${contact.email}`}><span className="g21-cap">{builtInLabel(locale, inquiryCopy.quickEmailLabel, contactInquiryDefaults.quickEmailLabel, "news.email")}</span><b>{contact.email}</b></a> : null}
               </div> : null}
             </div>
           </div>

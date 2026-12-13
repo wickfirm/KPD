@@ -49,10 +49,13 @@ describe("the Arabic and Japanese stylesheets", () => {
     }
   });
 
+  // A rule may sit inside an @media block (the Japanese headings since 27 Nov
+  // 2026): the block's own line is an at-rule, not a selector, and every rule
+  // inside it is checked here like any other.
   it.each(["ar.css", "ja.css"])("%s only has rules scoped to its own language", (name) => {
     const language = name.slice(0, 2);
     const css = localeStylesheet(name).replace(/\/\*[\s\S]*?\*\//g, "").replace(/@font-face\s*\{[^}]*\}/g, "");
-    const selectors = [...css.matchAll(/([^{}]+)\{/g)].map((match) => match[1].trim()).filter((selector) => selector !== "");
+    const selectors = [...css.matchAll(/([^{}]+)\{/g)].map((match) => match[1].trim()).filter((selector) => selector !== "" && !selector.startsWith("@"));
     expect(selectors.length).toBeGreaterThan(0);
     for (const selector of selectors) {
       for (const part of splitSelectors(selector)) expect(part, name).toMatch(new RegExp(`^html\\[lang="${language}"\\]`));

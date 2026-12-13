@@ -81,14 +81,19 @@ function readWorkbook(bytes: Uint8Array, sheetName: string): SheetRow[] {
       row: Number(row[1]),
       area: at("page / area").trim(),
       key: (at("key (do not edit)") || at("key")).trim(),
-      english: at("english"),
-      arabic: at("arabic"),
-      japanese: at("japanese"),
+      english: lineBreaks(at("english")),
+      arabic: lineBreaks(at("arabic")),
+      japanese: lineBreaks(at("japanese")),
       status: at("status").trim(),
     });
   }
   return rows;
 }
+
+/// A cell's line break, as the site keeps it. A workbook saved by Excel holds
+/// a line break inside a cell as CR+LF (the client's file of 11 Dec 2026 does);
+/// the site stores LF, and a translation is written as it is read.
+const lineBreaks = (text: string) => text.replace(/\r\n?/g, "\n");
 
 /// The fields of each record of a CSV file, and the line the record starts on
 /// (1 is the file's first line). A field in quotes may hold commas, line breaks
@@ -150,9 +155,9 @@ function readCsv(bytes: Uint8Array): SheetRow[] {
       row: /^\d+$/.test(number) ? Number(number) : line,
       area: at("page / area").trim(),
       key: (at("key (do not edit)") || at("key")).trim(),
-      english: at("english"),
-      arabic: at("arabic"),
-      japanese: at("japanese"),
+      english: lineBreaks(at("english")),
+      arabic: lineBreaks(at("arabic")),
+      japanese: lineBreaks(at("japanese")),
       status: at("status").trim(),
     });
   }
@@ -228,6 +233,24 @@ export type PathStep = string | number;
 /// The sheet's areas that are the client's own code: the calculator and the
 /// planner. Translating them needs his OK, so their rows are held back.
 export const HELD_AREAS = new Set(["calc", "planner"]);
+
+/// The development a row's area names: "seven x seven (development page)" names
+/// "seven x seven".
+export const developmentName = (area: string) => area.replace(/\s*\(development page\)\s*$/i, "").trim();
+
+/// How a development is the one an area names: called exactly that, at that
+/// address ("seven-x-seven"), or called that and more ("seven x seven
+/// residences", the development the sheet's "seven x seven (development page)"
+/// rows belong to). Nothing when it is another development. Until 12 Dec 2026
+/// only a development called exactly that was looked for, so those rows were
+/// left out and the page had no translation.
+export function namesDevelopment(area: string, project: { name: string; slug: string }): "name" | "slug" | "longer name" | false {
+  const wanted = developmentName(area).toLowerCase();
+  const name = project.name.trim().toLowerCase();
+  if (name === wanted) return "name";
+  if (project.slug.trim().toLowerCase() === wanted.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")) return "slug";
+  return name.startsWith(`${wanted} `) ? "longer name" : false;
+}
 
 export type Kind = "code" | "held" | "content";
 

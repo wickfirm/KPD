@@ -494,6 +494,10 @@ const en = {
     legendBathroom2: "bathroom 2",
     legendLaundry: "laundry",
     legendStoreRoom: "store room",
+    // How a floor plan's description and areas are put together (sxsFloorPlan).
+    floorPlanAltOf: "{name} floor plan",
+    areaSqft: "{number} sqft",
+    areaSqm: "{number} sqm",
     paymentHeadline: "a considered path to ownership",
     paymentBody: "A structured payment plan from reservation through handover, aligned with construction progress.",
     milestoneDay1: "day 1",
@@ -537,6 +541,32 @@ const en = {
     area3: "Meydan",
     area4: "Al Barsha",
     area5: "Dubai Marina",
+  },
+  /// Words the client saved in the landing page's editor after their translation sheet was written, which that sheet has no row for. Read like the built-in strings, by their English (src/lib/sxs-language.ts): a layout is named here as long as the client keeps that wording, and reads in English again the day they change it.
+  sxsGlossary: {
+    series02: "02 Series",
+    oneBedroomApartment: "1 Bedroom Apartment",
+    typeA: "type a",
+    typeAA: "type aa",
+    typeAFloorPlan: "type a floor plan",
+    typeB: "type b",
+    typeBB: "type bb",
+    typeC: "type c",
+    typeCC: "type cc",
+    typeD: "type d",
+    typeE: "type e",
+    typeF: "type f",
+    poolViewDeck: "Pool View deck",
+  },
+  /// The built-in wording of labels the Investor page and the Contact page show where the editor saved none (investLabelDefaults, contactInquiryDefaults), for those the dictionary had no word for yet. Read in the page's language through src/lib/built-in-label.ts, only while the page shows that wording; the other such labels take a string the dictionary already had (src/lib/invest-language.ts).
+  investLabels: {
+    calculatorButton: "Open the calculator",
+    yieldCity: "City / market",
+    yieldGross: "Gross rental yield",
+    yieldGain: "Capital appreciation",
+  },
+  contactLabels: {
+    call: "Call",
   },
 } as const;
 

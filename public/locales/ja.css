@@ -110,3 +110,21 @@ html[lang="ja"] body.sxs-residence,
 html[lang="ja"] body.sxs-residence * {
   font-family: "Manrope", "Noto Sans JP Variable", sans-serif !important;
 }
+
+/* A floor plan's unit and areas sit in narrow cells. Japanese breaks between
+   any two characters, so "3ベッドルーム・アパートメント" ended a line one
+   character short; balanced lines break it after the dot, and an area between
+   its number and its unit. */
+html[lang="ja"] :is(.floor-plan-area-row, .mobile-area-table) :is(strong, span) {
+  text-wrap: balance;
+}
+
+/* A development page's key facts sit in narrow columns, one short value under
+   a small label. Japanese breaks between any two characters, so a value ended
+   its line inside a word ("…＆ペ / ントハウス") or left one character alone on a
+   second line ("…か / ら"). A value breaks where its phrases do, and the
+   browser evens the lines out (as delivered: "メイダン・ホライズ / ン"). */
+html[lang="ja"] .g21-keyfacts dd {
+  word-break: auto-phrase;
+  text-wrap: balance;
+}
