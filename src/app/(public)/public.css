@@ -1865,7 +1865,8 @@ a.brochure-request__done { box-sizing: border-box; text-decoration: none; }
 
 /* With the header's button ("Show 'Enquire now'" in Site settings) there is
    less room beside the logo: the delivered header's own three items already
-   run into the logo below about 1190px with it. So with the button the item
+   run into the logo below about 1200px with it (1300px in Japanese). So with
+   the button the item
    reads "Brokers" on every screen under 1920px and the group keeps a closer
    spacing, closer still in Arabic and Japanese, whose words are wider; and
    from 1400px down the item is left out of the header (it stays in the phone

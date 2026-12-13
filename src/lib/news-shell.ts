@@ -61,9 +61,9 @@ export function getArticleShell() {
 /// when the editor switches it off (Site settings: "Show 'Enquire now'"), so
 /// the article page does the same (13 Dec 2026): with the button, the header
 /// has no room beside the logo for the menu's "Broker registration" below
-/// about 1550px, and for its own three items below about 1190px. Nothing else
-/// in the shell is touched, and a shell without the button is given back as
-/// it came.
+/// about 1700px, and for its own three items below about 1200px (1300px in
+/// Japanese). Nothing else in the shell is touched, and a shell without the
+/// button is given back as it came.
 export function withoutHeaderCta(html: string): string {
   return html.replace(/<button class="btn-pill header-book-call"[^>]*>[\s\S]*?<\/button>/, "");
 }
