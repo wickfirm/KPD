@@ -68,6 +68,7 @@ See `.env.example`. Key vars:
 | Multi-language (EN/AR/JA) | `*Translation` models (`locale: en/ar/ja`) |
 | Footer, Legal pages & FAQ | `StaticPage` model + seeded placeholders (client supplies legal text) |
 | Seven x Seven landing page | Phase 2 (CMS wiring behind the client-supplied markup) |
+| Broker registration (page, form, documents) | `src/app/(public)/brokers/`, `src/lib/{brokers-defaults,attachments,broker-nav}.ts`, `/api/brokers/document`, `/api/admin/submission-attachment` |
 
 ## Delivery phases (Clause 4)
 

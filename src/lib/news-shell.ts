@@ -56,3 +56,14 @@ export function getArticleShell() {
   if (mainStart === -1 || mainEnd === -1) throw new Error("The delivered article page does not contain a main element.");
   return { beforeMain: body.slice(0, mainStart), afterMain: body.slice(mainEnd + "</main>".length) };
 }
+
+/// The delivered header always shows its button. Every other page hides it
+/// when the editor switches it off (Site settings: "Show 'Enquire now'"), so
+/// the article page does the same (13 Dec 2026): with the button, the header
+/// has no room beside the logo for the menu's "Broker registration" below
+/// about 1550px, and for its own three items below about 1190px. Nothing else
+/// in the shell is touched, and a shell without the button is given back as
+/// it came.
+export function withoutHeaderCta(html: string): string {
+  return html.replace(/<button class="btn-pill header-book-call"[^>]*>[\s\S]*?<\/button>/, "");
+}

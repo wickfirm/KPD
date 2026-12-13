@@ -35,6 +35,7 @@ import { applySeoOverride, fixedPageSeoDefaults, seoKey, seoOverrideFromForm } f
 import { deleteSeoOverride, loadSeoOverride, saveSeoOverride } from "@/lib/seo-store";
 import { developmentDescription, developmentTitle, pageSeo, withBrand } from "@/lib/seo";
 import { contactInquiryDefaults } from "@/lib/contact-inquiry-content";
+import { brokerRegistrationDefaults } from "@/lib/brokers-defaults";
 import { detectLang, normalizePressItems, resolvePressItems, splitGoogleNewsTitle, type PressItem } from "@/lib/press-coverage";
 import { DEFAULT_LOCALE, languageNames, type Locale } from "@/lib/locales";
 import { localesSettingKey } from "@/lib/published-locales";
@@ -838,6 +839,27 @@ function buildStaticPageContent(slug: string, formData: FormData): { content: Re
       return { error: "The investor guide sections could not be read. Please review them and save again." };
     }
   }
+  // The Brokers page: the documents a brokerage registers with, and the wording around the form.
+  // A blank box keeps the standard wording, as on the Contact page.
+  const brokerRegistration = slug === "brokers" ? (() => {
+    const text = (name: string, fallback: string) => String(formData.get(name) || "").replace(/\r\n/g, "\n").trim() || fallback;
+    const documents = nonEmptyLines(formData.get("brokerDocuments"));
+    return {
+      type: "broker-registration",
+      documentsKicker: text("brokerKicker", brokerRegistrationDefaults.documentsKicker),
+      documentsHeading: text("brokerDocumentsHeading", brokerRegistrationDefaults.documentsHeading),
+      documentsNote: text("brokerDocumentsNote", brokerRegistrationDefaults.documentsNote),
+      documents: documents.length ? documents : brokerRegistrationDefaults.documents,
+      formHeading: text("brokerFormHeading", brokerRegistrationDefaults.formHeading),
+      formCtaLabel: text("brokerFormCtaLabel", brokerRegistrationDefaults.formCtaLabel),
+      messagePrompt: text("brokerMessagePrompt", brokerRegistrationDefaults.messagePrompt),
+      contactHeading: text("brokerContactHeading", brokerRegistrationDefaults.contactHeading),
+      contactText: text("brokerContactText", brokerRegistrationDefaults.contactText),
+      termsText: text("brokerTermsText", brokerRegistrationDefaults.termsText),
+      authorityText: text("brokerAuthorityText", brokerRegistrationDefaults.authorityText),
+      submitLabel: text("brokerSubmitLabel", brokerRegistrationDefaults.submitLabel),
+    };
+  })() : null;
   const headingStyle = textStyleFromForm(formData, "pageHeading");
   const introStyle = textStyleFromForm(formData, "pageIntro");
   // Legal pages: the contact block at the end (blank fields keep the standard wording).
@@ -853,6 +875,7 @@ function buildStaticPageContent(slug: string, formData: FormData): { content: Re
     ...(about ? [about] : []),
     ...(legacy ? [legacy] : []),
     ...(contactForm ? [contactForm] : []),
+    ...(brokerRegistration ? [brokerRegistration] : []),
     ...(invest ? [invest] : []),
     ...(legalContactBlock ? [legalContactBlock] : []),
   ];
@@ -899,10 +922,10 @@ async function applyStaticPage(id: string, formData: FormData): Promise<ApplyRes
   }
 }
 
-const previewablePageSlugs = ["terms", "privacy-policy", "cookie-policy", "about", "legacy", "contact"];
+const previewablePageSlugs = ["terms", "privacy-policy", "cookie-policy", "about", "legacy", "contact", "brokers"];
 
 /// "Preview with unsaved changes" for a managed page (legal pages, About, Legacy,
-/// Contact): keeps the page exactly as
+/// Contact, Brokers): keeps the page exactly as
 /// it currently looks in the editor in a throw-away draft row (see
 /// page-preview.ts). Nothing public changes and the page is not saved.
 export async function previewPageDraft(formData: FormData): Promise<{ error?: string; slug?: string }> {
@@ -931,6 +954,7 @@ function revalidatePublicPage(slug: string) {
   if (slug === "legacy") revalidatePath("/legacy");
   if (slug === "invest-in-dubai") revalidatePath("/invest-in-dubai");
   if (slug === "contact") revalidatePath("/contact");
+  if (slug === "brokers") revalidatePath("/brokers");
   if (slug === "terms" || slug === "privacy-policy" || slug === "cookie-policy") revalidatePath(`/${slug}`);
 }
 
@@ -1022,6 +1046,7 @@ function globalSettingsFromForm(formData: FormData) {
       contactChannel: String(formData.get("recipientContactChannel") || "").trim(),
       contactCareers: String(formData.get("recipientContactCareers") || "").trim(),
       contactPress: String(formData.get("recipientContactPress") || "").trim(),
+      brokerRegistration: String(formData.get("recipientBrokerRegistration") || "").trim(),
     },
     popupTitle: String(formData.get("popupTitle") || "").trim(),
     popupIntro: String(formData.get("popupIntro") || "").trim(),

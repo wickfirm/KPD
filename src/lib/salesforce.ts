@@ -25,6 +25,8 @@
 // SALESFORCE_LOGIN_URL, SALESFORCE_ORG_ID, SALESFORCE_LEAD_OWNER_ID and
 // SALESFORCE_PROJECT_PLACEHOLDER_ID to the sandbox values.
 
+import { BROKER_REGISTRATION_TYPE } from "./brokers-defaults";
+
 const API_VERSION = "v68.0";
 const DESCRIPTION_LIMIT = 32_000;
 
@@ -42,9 +44,13 @@ const KNOWN_PROJECT_NAMES = ["seven x seven", "villa 174", "villa 24", "emerald 
 
 export const SALESFORCE_LEAD_HOLD_NOTE =
   "Stored in Messages. Newsletter, job and press forms are not sent to Salesforce.";
+export const SALESFORCE_BROKER_HOLD_NOTE =
+  "Stored in Messages. Broker registrations are not sent to Salesforce.";
 
 /// Recipient keys and inquiry labels that never become Salesforce Leads.
-const HELD_RECIPIENT_KEYS = new Set(["newsletter", "contactCareers", "contactPress"]);
+/// A broker registration is a company's document pack, not an enquiry, and is
+/// not sent either (the user's decision of 13 Dec 2026).
+const HELD_RECIPIENT_KEYS = new Set(["newsletter", "contactCareers", "contactPress", "brokerRegistration"]);
 const HELD_INQUIRY_TYPES = new Set([
   "newsletter",
   "newsletter signup",
@@ -54,6 +60,7 @@ const HELD_INQUIRY_TYPES = new Set([
   "press",
   "press inquiry",
   "media inquiry",
+  BROKER_REGISTRATION_TYPE.toLowerCase(),
 ]);
 
 export type LeadPayload = {
@@ -184,6 +191,16 @@ export function shouldMirrorSubmissionToSalesforce(input: {
   if (!inquiryType) return true;
   if (inquiryType.includes("newsletter")) return false;
   return !HELD_INQUIRY_TYPES.has(inquiryType);
+}
+
+/// True for the Brokers page's form, whatever case or separators it was sent with.
+export function isBrokerRegistration(inquiryType?: string | null): boolean {
+  return normalizeInquiryLabel(inquiryType || "") === normalizeInquiryLabel(BROKER_REGISTRATION_TYPE);
+}
+
+/// What a held submission's row says about why it was not sent.
+export function holdNoteFor(inquiryType?: string | null): string {
+  return isBrokerRegistration(inquiryType) ? SALESFORCE_BROKER_HOLD_NOTE : SALESFORCE_LEAD_HOLD_NOTE;
 }
 
 /// The development an enquiry is about: the chosen project, or the development page it came from.

@@ -3,6 +3,7 @@ import { getLocale, getSwitcherLocales } from "@/lib/locale";
 import { localeHref } from "@/lib/locales";
 import { t } from "@/lib/i18n";
 import { getLocalizedGlobalSettings, getLocalizedNavDevelopments } from "@/lib/translations/store";
+import { brokerNavEntry } from "@/lib/broker-nav";
 import { LanguageSwitcher } from "./language-switcher";
 
 /// Delivered site chrome â€” a 1:1 port of the header, mega menu, media
@@ -15,6 +16,7 @@ import { LanguageSwitcher } from "./language-switcher";
 export async function SiteShellHeader() {
   const [developments, contact, locale, switcherLocales] = await Promise.all([getLocalizedNavDevelopments(), getLocalizedGlobalSettings(), getLocale(), getSwitcherLocales()]);
   const href = (path: string) => localeHref(path, locale);
+  const broker = brokerNavEntry(locale);
   // Nothing to offer until the client switches the switcher on.
   const switcher = (variant: "header" | "menu") => (switcherLocales.length ? <LanguageSwitcher locale={locale} published={switcherLocales} variant={variant} /> : null);
   return <>
@@ -57,6 +59,10 @@ export async function SiteShellHeader() {
               </div>
             </div>
             <Link href={href("/contact")}>{t(locale, "nav.contact")}</Link>
+            {/* Not in the delivered header (13 Dec 2026). It sits beside Contact; its two words stack and,
+                on tablets, it reads "Brokers", so that it clears the centred logo (styles in public.css).
+                Its markup is shared with the news article pages (src/lib/broker-nav.ts). */}
+            <Link className="header-brokers" href={broker.href} dangerouslySetInnerHTML={{ __html: broker.headerInner }} />
           </nav>
           {contact.headerCtaVisible === false ? null : <button className="btn-pill header-book-call" type="button" data-booking-open>{contact.headerCtaLabel || t(locale, "nav.enquireNow")}</button>}
         </div>
@@ -81,6 +87,7 @@ export async function SiteShellHeader() {
           </ul>
         </li>
         <li className="menu-item menu-item-main"><Link href={href("/contact")}>{t(locale, "nav.contact")}</Link></li>
+        <li className="menu-item menu-item-main"><Link href={broker.href} dangerouslySetInnerHTML={{ __html: broker.menuInner }} /></li>
       </ul>
       {/* Outside the delivered list, so the delivered menu styles are untouched. */}
       {switcher("menu")}

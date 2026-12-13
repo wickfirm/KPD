@@ -69,10 +69,15 @@ export const TEXT_KEYS: ReadonlySet<string> = new Set([
   "salesMessagePrompt", "customerMessagePrompt", "channelMessagePrompt", "jobMessagePrompt", "pressMessagePrompt",
   "formHeading", "addressLabel", "address", "directionsLabel", "callLabel",
   "termsText", "marketingText", "quickCallLabel", "quickEmailLabel",
+  // Brokers page wording (its block is "broker-registration")
+  "documentsKicker", "documentsHeading", "documentsNote", "formCtaLabel", "messagePrompt", "authorityText",
   // The choices of a form, one entry to a line (the Contact page's three lists,
   // the pop-up's interests, the landing page's). The page shows an entry in its
   // language and posts the English entry at the same position of the list.
   "salesProjects", "customerProjects", "customerNatures", "popupInterests", "interestOptions",
+  // the Brokers page's documents (one a line; the form shows an entry in the
+  // visitor's language and posts the English entry at the same position)
+  "documents",
   // legal documents (items are a list of lines; cards, headers, rows lists of text)
   "items", "cards", "headers", "rows",
   // development sections, page labels, and the development itself
