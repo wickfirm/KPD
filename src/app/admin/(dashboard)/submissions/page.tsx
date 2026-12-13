@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { SavedBanner } from "@/components/admin/flash";
+import { attachmentKey, documentTypeOf, documentTypes } from "@/lib/attachments";
 import { readDetails, type SubmissionDetail } from "@/lib/submissions";
 import { retrySubmissionSync } from "./actions";
 import { CMS_TIME_ZONE } from "@/lib/time-zone";
@@ -95,12 +96,16 @@ export default async function SubmissionsPage({
               </summary>
               <div className="cms-submission__body">
                 <dl className="cms-submission__fields">
-                  {lines.map((line, index) => (
-                    <div key={`${line.label}-${index}`}>
-                      <dt>{line.label}</dt>
-                      <dd>{line.label === "Email" ? <a href={`mailto:${line.value}`}>{line.value}</a> : /^https?:\/\//.test(line.value) ? <a href={line.value} target="_blank" rel="noreferrer">{line.value}</a> : line.value}</dd>
-                    </div>
-                  ))}
+                  {lines.map((line, index) => {
+                    // A file the visitor uploaded (the Brokers page's documents) is opened from here, signed in only.
+                    const file = attachmentKey(line.value);
+                    return (
+                      <div key={`${line.label}-${index}`}>
+                        <dt>{line.label}</dt>
+                        <dd>{file ? <a className="cms-submission__file" href={`/api/admin/submission-attachment?ref=${encodeURIComponent(line.value)}&name=${encodeURIComponent(line.label)}`}>Download {documentTypes[documentTypeOf(file)].label}</a> : line.label === "Email" ? <a href={`mailto:${line.value}`}>{line.value}</a> : /^https?:\/\//.test(line.value) ? <a href={line.value} target="_blank" rel="noreferrer">{line.value}</a> : line.value}</dd>
+                      </div>
+                    );
+                  })}
                 </dl>
                 {row.message ? <><h4 className="cms-subheading">Message</h4><p className="cms-submission__message">{row.message}</p></> : null}
                 <div className="cms-submission__footer">

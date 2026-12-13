@@ -1,6 +1,7 @@
 import { absoluteUrl } from "@/lib/site";
-import { getArticleShell } from "@/lib/news-shell";
+import { getArticleShell, withoutHeaderCta } from "@/lib/news-shell";
 import { injectNavDevelopments } from "@/lib/nav-developments";
+import { injectBrokerRegistration } from "@/lib/broker-nav";
 import { formatDate, localeHref, localizeHtmlLinks } from "@/lib/locales";
 import { getLocale } from "@/lib/locale";
 import { t } from "@/lib/i18n";
@@ -51,7 +52,11 @@ export async function ArticleView({ article, previewNote }: { article: ArticleVi
   // interaction script gets its forms' words in that language, as it does from
   // the localized footer on every other page. An English page has neither.
   const words = articleShellWords(locale, contact);
-  const shellPart = (html: string) => localizeShellWords(localizeHtmlLinks(injectNavDevelopments(html, extras), locale), locale, words);
+  // The delivered header always shows its button; every other page hides it when the editor
+  // switches it off (Site settings). It comes off first, before the words are replaced.
+  const shown = (html: string) => (contact.headerCtaVisible === false ? withoutHeaderCta(html) : html);
+  // Then the menu's "Broker registration", which the delivered header never had.
+  const shellPart = (html: string) => injectBrokerRegistration(localizeShellWords(localizeHtmlLinks(injectNavDevelopments(shown(html), extras), locale), locale, words), locale);
   return <>
     {previewNote ? <div role="status" style={{ position: "fixed", insetInline: 0, bottom: 0, zIndex: 9999, padding: "10px 16px", background: "#14241f", color: "#fff", font: "600 13px/1.4 system-ui, sans-serif", textAlign: "center" }}>{previewNote}</div> : null}
     <DeliveredBodyClass bodyClass="home-development-page news-design-page article-page" />

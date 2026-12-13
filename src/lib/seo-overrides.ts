@@ -49,6 +49,7 @@ const fixedPageKeys: Record<string, keyof typeof pageSeo> = {
   "invest-in-dubai": "invest",
   contact: "contact",
   news: "news",
+  brokers: "brokers",
 };
 
 /// The built-in title, description and path of a fixed page, by its slug.

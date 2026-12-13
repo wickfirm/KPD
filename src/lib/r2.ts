@@ -30,11 +30,14 @@ export function r2PublicUrl(key: string): string {
   return `${base.replace(/\/$/, "")}/${key.replace(/^\//, "")}`;
 }
 
-/** Upload a file to R2. Returns the public URL of the stored object. */
+/** Upload a file to R2. Returns the public URL of the stored object.
+ *  `cacheControl` replaces the default year-long public caching: a file a
+ *  visitor sent (src/lib/attachments.ts) must not be kept by any cache. */
 export async function r2Upload(
   key: string,
   body: Buffer | Uint8Array,
   contentType: string,
+  options: { cacheControl?: string } = {},
 ): Promise<{ key: string; url: string }> {
   const bucket = process.env.R2_BUCKET;
   if (!bucket) throw new Error("R2_BUCKET is not set");
@@ -44,10 +47,19 @@ export async function r2Upload(
       Key: key,
       Body: body,
       ContentType: contentType,
-      CacheControl: "public, max-age=31536000, immutable",
+      CacheControl: options.cacheControl ?? "public, max-age=31536000, immutable",
     }),
   );
   return { key, url: r2PublicUrl(key) };
+}
+
+/// One stored object, read through the API (never through its public address):
+/// how a file a visitor sent is handed to a signed-in CMS user.
+export async function r2GetObject(key: string): Promise<{ body: Uint8Array; contentType: string }> {
+  const bucket = process.env.R2_BUCKET;
+  if (!bucket) throw new Error("R2_BUCKET is not set");
+  const stored = await s3().send(new GetObjectCommand({ Bucket: bucket, Key: key }));
+  return { body: await stored.Body!.transformToByteArray(), contentType: stored.ContentType ?? "application/octet-stream" };
 }
 
 /// Short-lived browser-to-R2 PUT URL. Large files never pass through Vercel;

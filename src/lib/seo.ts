@@ -129,6 +129,11 @@ export const pageSeo = {
     title: "Contact KPD | Plan a Visit to the Experience Center",
     description: "Plan a visit to the KPD Experience Center in Dubai or start a conversation about our residences. Project previews, walkthroughs and advisory appointments.",
   },
+  brokers: {
+    path: "/brokers",
+    title: "Broker Registration | KPD",
+    description: "Register your brokerage with Kasumigaseki Properties Development: the company documents to send with a broker registration, and the registration form.",
+  },
   news: {
     path: "/news",
     title: "News & Updates | Kasumigaseki Properties Development",

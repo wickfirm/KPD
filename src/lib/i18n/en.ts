@@ -29,6 +29,9 @@ const en = {
     news: "News",
     investorGuide: "Investor Guide",
     contact: "Contact",
+    /// Beside Contact in the header: the Brokers page (/brokers). On narrow screens the header shows the short form.
+    brokerRegistration: "Broker registration",
+    brokers: "Brokers",
     allDevelopments: "All developments",
     viewAllDevelopments: "View all developments",
     openMenu: "Open menu",
@@ -275,6 +278,15 @@ const en = {
     error: "We could not submit your enquiry. Please try again.",
     errorShort: "Unable to send your request.",
     acceptTerms: "Please accept the Terms and Privacy Policy.",
+    /// The Brokers page's registration form (/brokers): the company documents it uploads.
+    documentFile: "Attach a PDF, JPG or PNG (max 4 MB)",
+    uploadingDocuments: "Uploading your documents…",
+    documentTooLarge: "{name} is too large (4 MB maximum). Please upload a smaller file.",
+    documentType: "{name} must be a PDF, JPG or PNG file.",
+    documentUploadFailed: "A document could not be uploaded. Please try again.",
+    sendingRegistration: "Sending your registration…",
+    registrationReceived: "Thank you. Your registration has been received.",
+    registrationFailed: "We could not send your registration. Please try again.",
   },
   /// The enquiry pop-up, which the delivered script (site-cms.js) builds.
   /// The footer publishes these in the page's language, keyed by their

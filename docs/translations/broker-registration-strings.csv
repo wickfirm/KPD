@@ -1,0 +1,11 @@
+﻿#","Page / area","Key (do not edit)","English","Arabic","Japanese","Notes","Status"
+1231,Menu & footer (code),nav.brokerRegistration,Broker registration,تسجيل الوسطاء العقاريين,仲介業者登録,"Header: beside Contact; the Brokers page (/brokers). Also the page's trail label.",Draft
+1232,Menu & footer (code),nav.brokers,Brokers,الوسطاء العقاريون,仲介業者,Header: the short form shown on narrow screens (768–960px wide).,Draft
+1233,Forms (code),form.documentFile,"Attach a PDF, JPG or PNG (max 4 MB)",أرفق ملف PDF أو JPG أو PNG (بحد أقصى 4 ميغابايت),"PDF、JPG、PNG を添付してください（最大4 MB）",Brokers page: the text inside each document's upload box before a file is chosen.,Draft
+1234,Forms (code),form.uploadingDocuments,Uploading your documents…,جارٍ رفع مستنداتك…,書類をアップロードしています…,Brokers page: shown while the documents are being uploaded.,Draft
+1235,Forms (code),form.documentTooLarge,"{name} is too large (4 MB maximum). Please upload a smaller file.","حجم {name} كبير جدًا (الحد الأقصى 4 ميغابايت). يُرجى رفع ملف أصغر.","{name} のファイルサイズが大きすぎます（最大4 MB）。小さいファイルをアップロードしてください。",Brokers page: {name} is the document's name from the page.,Draft
+1236,Forms (code),form.documentType,"{name} must be a PDF, JPG or PNG file.","يجب أن يكون {name} ملف PDF أو JPG أو PNG.","{name} は PDF、JPG、PNG のいずれかのファイルにしてください。",Brokers page: {name} is the document's name from the page.,Draft
+1237,Forms (code),form.documentUploadFailed,A document could not be uploaded. Please try again.,تعذّر رفع أحد المستندات. يُرجى المحاولة مرة أخرى.,書類をアップロードできませんでした。もう一度お試しください。,Brokers page: a document's upload failed.,Draft
+1238,Forms (code),form.sendingRegistration,Sending your registration…,جارٍ إرسال تسجيلك…,登録内容を送信しています…,Brokers page: shown while the registration is being sent.,Draft
+1239,Forms (code),form.registrationReceived,Thank you. Your registration has been received.,شكرًا لك. لقد استلمنا تسجيلك.,ご登録を受け付けました。ありがとうございます。,Brokers page: after the registration has been sent.,Draft
+1240,Forms (code),form.registrationFailed,We could not send your registration. Please try again.,تعذّر إرسال تسجيلك. يُرجى المحاولة مرة أخرى.,登録を送信できませんでした。もう一度お試しください。,Brokers page: the registration could not be sent.,Draft

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { pushLeadToSalesforce, SALESFORCE_LEAD_HOLD_NOTE, shouldMirrorSubmissionToSalesforce } from "@/lib/salesforce";
+import { pushLeadToSalesforce, holdNoteFor, shouldMirrorSubmissionToSalesforce } from "@/lib/salesforce";
 import { leadDescription, sanitizeDetails } from "@/lib/submissions";
 import { getGlobalSettings } from "@/lib/site-contact";
 import { buildNotificationEmail, notificationRecipients, notifyKeyFor, resendConfigured, sendWithResend } from "@/lib/form-notify";
@@ -55,11 +55,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: contactError(language, "email") }, { status: 400 });
   }
 
-  // Newsletter, job and press forms stay in Messages only. Every other
-  // enquiry is mirrored to Salesforce.
+  // Newsletter, job and press forms stay in Messages only, and so does a broker
+  // registration. Every other enquiry is mirrored to Salesforce.
   const mirrorToSalesforce = shouldMirrorSubmissionToSalesforce({ recipientKey: requestedKey, inquiryType });
   const propertyInterestId = String(payload.propertyInterestId || "").trim() || null;
-  const held = mirrorToSalesforce ? {} : { syncError: SALESFORCE_LEAD_HOLD_NOTE };
+  const held = mirrorToSalesforce ? {} : { syncError: holdNoteFor(inquiryType) };
 
   let submission;
   try {

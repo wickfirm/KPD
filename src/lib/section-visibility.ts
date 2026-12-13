@@ -58,6 +58,11 @@ export const pageSections = {
     { id: "hero", label: "Hero", hint: "Title, intro, phone and email." },
     { id: "form", label: "Enquiry form" },
   ],
+  brokers: [
+    { id: "hero", label: "Hero", hint: "Title, intro, feature image and the button to the form." },
+    { id: "documents", label: "Required documents", hint: "The list of company documents a brokerage registers with." },
+    { id: "form", label: "Registration form", hint: "The form and the questions card beside it. Hiding it also hides the documents' uploads." },
+  ],
 } satisfies Record<string, SectionDef[]>;
 
 /// Blocks that already had their own show/hide switch inside the page editor

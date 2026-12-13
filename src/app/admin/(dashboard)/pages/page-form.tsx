@@ -12,6 +12,7 @@ import { languageNames, type Locale } from "@/lib/locales";
 import { aboutDefaults, type AboutContent } from "@/lib/about-defaults";
 import { legacyGalleryDefaults, type LegacyContent, type LegacyMilestone } from "@/lib/legacy-defaults";
 import { mergeContactInquiryContent } from "@/lib/contact-inquiry-content";
+import { brokerRegistrationDefaults, type BrokerRegistrationContent } from "@/lib/brokers-defaults";
 import { legalContact } from "@/lib/terms-defaults";
 
 type ManagementPerson = { name?: string; role?: string; bio?: string; image?: string };
@@ -34,7 +35,7 @@ export default function StaticPageForm({ defaults, lockedSlug = false, seo, lang
   useTranslationMode(formRef, { lang, englishId, textFields: pageTextFields, fields: { returnTo: returnTo ?? "" } });
   const [previewing, setPreviewing] = useState(false);
   const [previewError, setPreviewError] = useState("");
-  /// Legal pages, About, Legacy and Contact: opens the admin preview with the page exactly as it
+  /// Legal pages, About, Legacy, Contact and Brokers: opens the admin preview with the page exactly as it
   /// currently looks here, saved or not. The tab opens straight away (a
   /// click-triggered open is never blocked) and is pointed at the preview once the
   /// draft is stored.
@@ -56,17 +57,20 @@ export default function StaticPageForm({ defaults, lockedSlug = false, seo, lang
   const about = firstBlock(defaults?.content, "about");
   const legacy = firstBlock(defaults?.content, "legacy");
   const contactForm = mergeContactInquiryContent(firstBlock(defaults?.content, "contact-form"));
+  // The Brokers page's wording: the standard text where nothing is saved.
+  const broker = { ...brokerRegistrationDefaults, ...(firstBlock(defaults?.content, "broker-registration") ?? {}) } as BrokerRegistrationContent;
   const legalContactSaved = firstBlock(defaults?.content, "legal-contact") as { heading?: string; text?: string; email?: string } | undefined;
   const savedParagraphs = (defaults?.content ?? []).flatMap((block) => block.type === "paragraph" && block.text ? [block.text] : block.type === "heading" && block.heading ? [`## ${block.heading}`] : []);
   const paragraphs = savedParagraphs.join("\n\n");
   const isAbout = defaults?.slug === "about";
   const isLegacy = defaults?.slug === "legacy";
+  const isBrokers = defaults?.slug === "brokers";
   const isLegal = defaults?.slug === "terms" || defaults?.slug === "privacy-policy" || defaults?.slug === "cookie-policy";
-  // About, Legacy, Contact and the Investor guide render from their saved content as soon as it
+  // About, Legacy, Contact, Brokers and the Investor guide render from their saved content as soon as it
   // exists (there is no draft state for them), so the editor does not offer a status choice.
-  // Legacy and Contact render only their introduction (and the timeline); a body box would do nothing.
-  const showBody = defaults?.slug !== "legacy" && defaults?.slug !== "contact" && !isAbout;
-  const liveByDefault = defaults?.slug === "about" || defaults?.slug === "legacy" || defaults?.slug === "contact" || defaults?.slug === "invest-in-dubai";
+  // Legacy, Contact and Brokers render only their introduction (and the timeline); a body box would do nothing.
+  const showBody = defaults?.slug !== "legacy" && defaults?.slug !== "contact" && !isAbout && !isBrokers;
+  const liveByDefault = defaults?.slug === "about" || defaults?.slug === "legacy" || defaults?.slug === "contact" || isBrokers || defaults?.slug === "invest-in-dubai";
   const aboutValues = about ?? {};
   const aboutExtras = (about ?? {}) as AboutContent;
   const legacyExtras = (legacy ?? {}) as LegacyContent;
@@ -99,7 +103,7 @@ export default function StaticPageForm({ defaults, lockedSlug = false, seo, lang
     <p className="cms-muted">These fields are the public page source of truth. Empty values remain empty after saving.</p>
     <label className="cms-field"><span>Heading</span><textarea name="heading" rows={2} defaultValue={hero?.heading ?? ""} /><small>Line breaks render on the public page exactly as typed.</small></label>
     <TextStyleFields prefix="pageHeading" value={hero?.headingStyle as TextStyleValue | undefined} label="Heading appearance" preserveDefault />
-    {isAbout || isLegacy || defaults?.slug === "contact" ? <label className="cms-field"><span>Hero label</span><input name="eyebrow" defaultValue={hero?.eyebrow ?? (isAbout ? "About" : isLegacy ? "Legacy" : defaults.title ?? "")} /><small>The small label above the heading. Leave empty to hide it on the page.</small></label> : null}
+    {isAbout || isLegacy || defaults?.slug === "contact" || isBrokers ? <label className="cms-field"><span>Hero label</span><input name="eyebrow" defaultValue={hero?.eyebrow ?? (isAbout ? "About" : isLegacy ? "Legacy" : defaults.title ?? "")} /><small>The small label above the heading. Leave empty to hide it on the page.</small></label> : null}
     <label className="cms-field"><span>Intro copy</span><textarea name="intro" rows={4} defaultValue={hero?.text ?? ""} /></label>
     <TextStyleFields prefix="pageIntro" value={hero?.textStyle as TextStyleValue | undefined} label="Intro appearance" preserveDefault />
     <div className="cms-grid">
@@ -178,7 +182,29 @@ export default function StaticPageForm({ defaults, lockedSlug = false, seo, lang
         <label className="cms-field"><span>Press message prompt</span><textarea name="contactPressMessagePrompt" rows={3} defaultValue={contactForm.pressMessagePrompt} /></label>
       </div>
     </section> : null}
+    {isBrokers ? <section className="cms-editor-section">
+      <h2 className="cms-form-heading">Required documents</h2>
+      <p className="cms-muted">The documents a brokerage registers with, and the text around the list. Leave a field empty to go back to the standard wording.</p>
+      <div className="cms-grid">
+        <label className="cms-field"><span>Small label above the list</span><input name="brokerKicker" defaultValue={broker.documentsKicker} /></label>
+        <label className="cms-field"><span>List heading</span><input name="brokerDocumentsHeading" defaultValue={broker.documentsHeading} /></label>
+        <label className="cms-field"><span>Text beside the list</span><textarea name="brokerDocumentsNote" rows={3} defaultValue={broker.documentsNote} /></label>
+        <label className="cms-field"><span>Documents</span><textarea name="brokerDocuments" rows={10} defaultValue={broker.documents.join("\n")} /><small>One document per line, in order. The registration form offers one upload per line. End a line with “(if applicable)” to make that upload optional.</small></label>
+      </div>
+      <h2 className="cms-form-heading">Registration form</h2>
+      <p className="cms-muted">The heading of the form, its button, the questions card beside it and the two checkboxes. In a checkbox text, write a link as [Privacy Policy](/privacy-policy). The phone number and email come from Site settings.</p>
+      <div className="cms-grid">
+        <label className="cms-field"><span>Form heading</span><input name="brokerFormHeading" defaultValue={broker.formHeading} /></label>
+        <label className="cms-field"><span>Send button</span><input name="brokerSubmitLabel" defaultValue={broker.submitLabel} /></label>
+        <label className="cms-field"><span>Button in the page introduction</span><input name="brokerFormCtaLabel" defaultValue={broker.formCtaLabel} /></label>
+        <label className="cms-field"><span>Message box example</span><input name="brokerMessagePrompt" defaultValue={broker.messagePrompt} /></label>
+        <label className="cms-field"><span>Questions card heading</span><input name="brokerContactHeading" defaultValue={broker.contactHeading} /></label>
+        <label className="cms-field"><span>Questions card text</span><textarea name="brokerContactText" rows={3} defaultValue={broker.contactText} /></label>
+        <label className="cms-field"><span>Terms checkbox text</span><textarea name="brokerTermsText" rows={3} defaultValue={broker.termsText} /></label>
+        <label className="cms-field"><span>Documents checkbox text</span><textarea name="brokerAuthorityText" rows={3} defaultValue={broker.authorityText} /></label>
+      </div>
+    </section> : null}
     {seo ? <SeoFields defaults={seo} /> : null}
-    <div className="cms-save-row"><button className="cms-btn" type="submit" disabled={pending}>{pending ? "Saving…" : translating ? `Save ${languageNames[lang]} translation` : "Save page"}</button>{isLegal || isAbout || isLegacy || defaults?.slug === "contact" ? <button className="cms-btn cms-btn--outline" type="button" onClick={previewUnsaved} disabled={previewing}>{previewing ? "Opening preview…" : "Preview with unsaved changes ↗"}</button> : null}{previewError ? <span className="cms-error">{previewError}</span> : null}</div>
+    <div className="cms-save-row"><button className="cms-btn" type="submit" disabled={pending}>{pending ? "Saving…" : translating ? `Save ${languageNames[lang]} translation` : "Save page"}</button>{isLegal || isAbout || isLegacy || defaults?.slug === "contact" || isBrokers ? <button className="cms-btn cms-btn--outline" type="button" onClick={previewUnsaved} disabled={previewing}>{previewing ? "Opening preview…" : "Preview with unsaved changes ↗"}</button> : null}{previewError ? <span className="cms-error">{previewError}</span> : null}</div>
   </form>;
 }

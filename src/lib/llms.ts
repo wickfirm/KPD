@@ -19,6 +19,7 @@ export function buildLlmsTxt(input: { projects: Dev[]; articles: Article[]; emai
     line("Our legacy", pageSeo.legacy.path, pageSeo.legacy.description),
     line("Investor guide", pageSeo.invest.path, pageSeo.invest.description),
     line("Contact", pageSeo.contact.path, pageSeo.contact.description),
+    line("Broker registration", pageSeo.brokers.path, pageSeo.brokers.description),
     line("News and updates", pageSeo.news.path, pageSeo.news.description),
   ];
   if (input.projects.length) {

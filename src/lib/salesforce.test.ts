@@ -18,6 +18,10 @@ import {
   PROJECT_PLACEHOLDER_ID,
   salesforceRecordId,
   shouldMirrorSubmissionToSalesforce,
+  isBrokerRegistration,
+  holdNoteFor,
+  SALESFORCE_BROKER_HOLD_NOTE,
+  SALESFORCE_LEAD_HOLD_NOTE,
   soqlLiteral,
   WEBSITE_LEADS_QUEUE_ID,
 } from "./salesforce";
@@ -166,6 +170,22 @@ describe("which forms become Leads", () => {
     expect(shouldMirrorSubmissionToSalesforce({ recipientKey: "contactCareers", inquiryType: "Careers at KPD" })).toBe(false);
     expect(shouldMirrorSubmissionToSalesforce({ inquiryType: "press-inquiry" })).toBe(false);
     expect(shouldMirrorSubmissionToSalesforce({ recipientKey: "enquiry", inquiryType: "Newsletter signup" })).toBe(false);
+  });
+
+  it("holds a broker registration by its routing key or its enquiry type", () => {
+    expect(shouldMirrorSubmissionToSalesforce({ recipientKey: "brokerRegistration", inquiryType: "Broker registration" })).toBe(false);
+    expect(shouldMirrorSubmissionToSalesforce({ inquiryType: "Broker Registration" })).toBe(false);
+    expect(shouldMirrorSubmissionToSalesforce({ inquiryType: "broker-registration" })).toBe(false);
+    expect(shouldMirrorSubmissionToSalesforce({ recipientKey: "brokerRegistration", inquiryType: "Brokers" })).toBe(false);
+    // The Contact form's own broker and channel partner enquiries are still enquiries.
+    expect(isBrokerRegistration("Channel Partner")).toBe(false);
+    expect(shouldMirrorSubmissionToSalesforce({ inquiryType: "Channel Partner" })).toBe(true);
+  });
+
+  it("says on the row why it was not sent", () => {
+    expect(holdNoteFor("Broker registration")).toBe(SALESFORCE_BROKER_HOLD_NOTE);
+    expect(holdNoteFor("Job Inquiry")).toBe(SALESFORCE_LEAD_HOLD_NOTE);
+    expect(holdNoteFor(null)).toBe(SALESFORCE_LEAD_HOLD_NOTE);
   });
 
   it("mirrors the sales, customer and channel partner forms and the site pop-ups", () => {
