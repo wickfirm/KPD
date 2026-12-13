@@ -27,10 +27,10 @@ import {
   FaUmbrellaBeach,
   FaWaterLadder
 } from "react-icons/fa6";
-import { readFloorPlans, readMilestones, readPlaces, type SxsContent, type SxsSectionKey } from "@/lib/sxs-content";
-import { localeHref, type Locale } from "@/lib/locales";
+import { readFloorPlanLayout, readFloorPlans, readMilestones, readPlaces, type SxsContent, type SxsSectionKey } from "@/lib/sxs-content";
+import { DEFAULT_LOCALE, localeHref, type Locale } from "@/lib/locales";
 import { formMessage, t } from "@/lib/i18n";
-import { sxsFloorPlans, sxsMilestones, sxsNavigation, sxsPlaces, sxsScenes, sxsStrings, sxsWord } from "@/lib/sxs-language";
+import { sxsFloorPlan, sxsFloorPlans, sxsMilestones, sxsNavigation, sxsPlaces, sxsScenes, sxsStrings, sxsWord } from "@/lib/sxs-language";
 import { MobilePublicSite } from "./MobilePublicSite";
 import { LanguageSwitcher } from "../language-switcher";
 
@@ -330,12 +330,14 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
   const consentCopy = text("register", "consent", "By submitting this form you agree to share your details so the sales team can contact you and accept our privacy policy.").replace(/privacy policy\.?$/i, "").trim();
   const liveFloorPlans = sxsFloorPlans(locale, readFloorPlans(content.floorplans?.plans, defaultFloorPlans));
   // Layouts per tab (client round three): an explicit list of plans switches
-  // the tab through type chips; without one the tab keeps its single plan.
+  // the tab through type chips; without one the tab keeps its single plan. On
+  // another language's page a saved layout is worded like the plan it stands
+  // beside; an English page has it as it was saved.
   const savedLayouts = content.floorplans?.layouts as Partial<Record<FloorPlanKey, unknown[]>> | undefined;
   const floorPlanLayouts = (Object.keys(floorPlanTabLabels) as FloorPlanKey[]).reduce((map, key) => {
     const list = savedLayouts?.[key];
-    const valid = Array.isArray(list) && list.length && list.every((item) => item && typeof item === "object") ? list : [liveFloorPlans[key]];
-    map[key] = valid as (typeof liveFloorPlans)[FloorPlanKey][];
+    const saved = Array.isArray(list) && list.length && list.every((item) => item && typeof item === "object");
+    map[key] = (saved && locale !== DEFAULT_LOCALE ? list.map((item) => sxsFloorPlan(locale, readFloorPlanLayout(item))) : saved ? list : [liveFloorPlans[key]]) as (typeof liveFloorPlans)[FloorPlanKey][];
     return map;
   }, {} as Record<FloorPlanKey, (typeof liveFloorPlans)[FloorPlanKey][]>);
   const livePaymentMilestones = sxsMilestones(locale, readMilestones(content.payment?.milestones, defaultPaymentMilestones));

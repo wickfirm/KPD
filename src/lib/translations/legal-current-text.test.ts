@@ -31,8 +31,16 @@ describe("the list for the translators", () => {
     for (const row of mine) expect(placeRow(english, row, classify(row).path), `row ${row.row} ${row.key}`).toMatchObject({ byHint: true });
   });
 
-  it("is numbered after the other list for translators", () => {
-    const other = readSheet(new Uint8Array(readFileSync(join(process.cwd(), "docs", "translations", "strings-not-in-sheet.csv"))));
-    expect(Math.min(...rows.map((row) => row.row))).toBeGreaterThan(Math.max(...other.map((row) => row.row)));
+  it("shares no row number with the other lists for translators", () => {
+    // A translator names a row by its number, so no two rows may share one.
+    // The lists were numbered one after another (597, 733, 1001); rows added
+    // since go on at the end, whatever list they are in (1247, …), so what is
+    // checked is the number itself and no longer the order of the lists.
+    const lists = ["strings-not-in-sheet.csv", "legal-current-text.csv", "landing-page-strings.csv"].map((name) => [name, readSheet(new Uint8Array(readFileSync(join(process.cwd(), "docs", "translations", name))))] as const);
+    const seen = new Map<number, string>();
+    for (const [name, list] of lists) for (const row of list) {
+      expect(seen.get(row.row) ?? name, `row ${row.row} in ${name}`).toBe(name);
+      seen.set(row.row, name);
+    }
   });
 });

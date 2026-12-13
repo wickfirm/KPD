@@ -229,3 +229,19 @@
 1228,Landing page (code),sxsFallback.area3,Meydan,ميدان,メイダン,,Draft
 1229,Landing page (code),sxsFallback.area4,Al Barsha,البرشاء,アル・バルシャ,,Draft
 1230,Landing page (code),sxsFallback.area5,Dubai Marina,دبي مارينا,ドバイ・マリーナ,The client's sheet: sxs.location.places[8].,Draft
+1231,Landing page (code),sxsFallback.floorPlanAltOf,{name} floor plan,مخطط {name},{name}の間取り図,Not in the client's sheet: how a floor plan's description is put together from its title.,Draft
+1232,Landing page (code),sxsFallback.areaSqft,{number} sqft,{number} قدم²,{number}平方フィート,Not in the client's sheet as a whole: their words for the unit (units.sqft) after the number.,Draft
+1233,Landing page (code),sxsFallback.areaSqm,{number} sqm,{number} م²,{number}㎡,Not in the client's sheet as a whole: their words for the unit (units.sqm) after the number.,Draft
+1234,Landing page (code),sxsGlossary.series02,02 Series,سلسلة 02,02シリーズ,Not in the client's sheet: saved by the client in the CMS in December 2026.,Draft
+1235,Landing page (code),sxsGlossary.oneBedroomApartment,1 Bedroom Apartment,شقة بغرفة نوم واحدة,1ベッドルーム・アパートメント,Not in the client's sheet: saved by the client in the CMS in December 2026.,Draft
+1236,Landing page (code),sxsGlossary.typeA,type a,النوع A,タイプA,Not in the client's sheet: saved by the client in the CMS in December 2026.,Draft
+1237,Landing page (code),sxsGlossary.typeAA,type aa,النوع AA,タイプAA,Not in the client's sheet: saved by the client in the CMS in December 2026.,Draft
+1238,Landing page (code),sxsGlossary.typeAFloorPlan,type a floor plan,مخطط النوع A,タイプAの間取り図,Not in the client's sheet: saved by the client in the CMS in December 2026.,Draft
+1239,Landing page (code),sxsGlossary.typeB,type b,النوع B,タイプB,Not in the client's sheet: saved by the client in the CMS in December 2026.,Draft
+1240,Landing page (code),sxsGlossary.typeBB,type bb,النوع BB,タイプBB,Not in the client's sheet: saved by the client in the CMS in December 2026.,Draft
+1241,Landing page (code),sxsGlossary.typeC,type c,النوع C,タイプC,Not in the client's sheet: saved by the client in the CMS in December 2026.,Draft
+1242,Landing page (code),sxsGlossary.typeCC,type cc,النوع CC,タイプCC,Not in the client's sheet: saved by the client in the CMS in December 2026.,Draft
+1243,Landing page (code),sxsGlossary.typeD,type d,النوع D,タイプD,Not in the client's sheet: saved by the client in the CMS in December 2026.,Draft
+1244,Landing page (code),sxsGlossary.typeE,type e,النوع E,タイプE,Not in the client's sheet: saved by the client in the CMS in December 2026.,Draft
+1245,Landing page (code),sxsGlossary.typeF,type f,النوع F,タイプF,Not in the client's sheet: saved by the client in the CMS in December 2026.,Draft
+1246,Landing page (code),sxsGlossary.poolViewDeck,Pool View deck,منصة بإطلالة على المسبح,プールビューデッキ,Not in the client's sheet: saved by the client in the CMS in December 2026.,Draft
