@@ -1339,3 +1339,6 @@ h1, h2, h3 { letter-spacing: -0.035em; }
 /* The English under a translated box; a box that still shows English says so. */
 .cms-form--translation .cms-field[data-en][data-translated="1"]:not([data-shared])::after { content: "English: " attr(data-en); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 6px; font-size: 12.5px; line-height: 1.45; color: var(--color-ink-muted); white-space: pre-wrap; }
 .cms-form--translation .cms-field[data-en][data-translated="0"]:not([data-shared])::after { content: "English — not translated yet"; display: block; margin-top: 6px; font-size: 12px; color: var(--color-ink-muted); }
+
+/* Messages: a file the visitor uploaded with a form (the Brokers page's documents). */
+.cms-submission__file { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }

@@ -5,9 +5,10 @@
 // Recipients come only from the CMS, never from the visitor's request, so the
 // endpoint cannot be used to send mail to arbitrary addresses.
 
+import { attachmentKey } from "@/lib/attachments";
 import { recipientFor, type FormRecipientKey, type GlobalSettings } from "@/lib/site-contact";
 
-export const FORM_RECIPIENT_KEYS: readonly FormRecipientKey[] = ["enquiry", "booking", "floorPlan", "calculator", "newsletter", "brochure", "sevenXSeven", "contactSales", "contactCustomer", "contactChannel", "contactCareers", "contactPress"];
+export const FORM_RECIPIENT_KEYS: readonly FormRecipientKey[] = ["enquiry", "booking", "floorPlan", "calculator", "newsletter", "brochure", "sevenXSeven", "contactSales", "contactCustomer", "contactChannel", "contactCareers", "contactPress", "brokerRegistration"];
 
 /// Forms that do not name their routing key are matched by enquiry type.
 const KEY_BY_INQUIRY_TYPE: Record<string, FormRecipientKey> = {
@@ -16,6 +17,7 @@ const KEY_BY_INQUIRY_TYPE: Record<string, FormRecipientKey> = {
   "booking request": "booking",
   "floor plan request": "floorPlan",
   "newsletter signup": "newsletter",
+  "broker registration": "brokerRegistration",
 };
 
 export function notifyKeyFor(input: { recipientKey?: string | null; inquiryType?: string | null }): FormRecipientKey {
@@ -71,7 +73,8 @@ export function buildNotificationEmail(input: NotificationInput) {
   add("Email", input.email);
   add("Phone", input.phone);
   add("Interest", input.interest);
-  for (const detail of input.details) add(detail.label, detail.value);
+  // A file a visitor sent is not attached and its address is never mailed: the team opens it in the CMS.
+  for (const detail of input.details) add(detail.label, attachmentKey(detail.value) ? "File attached — open it in the CMS" : detail.value);
   add("Message", input.message);
   add("Page", input.sourcePage);
   const text = rows.map(([label, value]) => `${label}: ${value}`).join("\n") + (input.adminUrl ? `\n\nOpen in the CMS: ${input.adminUrl}` : "");

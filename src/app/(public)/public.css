@@ -1785,3 +1785,115 @@ a.brochure-request__done { box-sizing: border-box; text-decoration: none; }
 .home-development-page .development-pdf-home .pdf-news-head.pdf-events-head--cta-above .pdf-contact-copy p {
   margin-bottom: 0;
 }
+
+/* ── Header: "Broker registration" beside Contact (13 Dec 2026) ─────────────
+   Not in the delivered header, which keeps its centred logo and its full
+   navigation down to 768px and has no room there for a fourth right-hand
+   item. From 1181px the item fits with the delivered spacing and nothing
+   below applies. Narrower, the right-hand group closes up and the item's two
+   words stack so that it clears the logo; on tablets (768–960px) it reads
+   "Brokers" instead, and below 840px the group closes up further. The widths
+   were measured against the logo's box on every breakpoint from 1920 to 768,
+   on the pages with the React header and on the news article pages, which
+   show the client's header as it came. All of it is for a header without its
+   button, which is what the site shows while the button is switched off in
+   Site settings (the article pages follow that switch since the same day);
+   the last rules are for the day it is switched on again.
+   site.css is untouched. */
+.header-brokers__short {
+  display: none;
+}
+
+@media (max-width: 1180px) {
+  .home-development-page .development-site-header .header-nav-right {
+    gap: clamp(24px, 3vw, 40px);
+  }
+  .home-development-page .development-site-header .header-nav a.header-brokers {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    white-space: normal;
+    line-height: 1.15;
+    text-align: center;
+  }
+  .home-development-page .development-site-header .header-nav a.header-brokers .header-brokers__long {
+    display: block;
+  }
+}
+
+@media (max-width: 960px) {
+  .home-development-page .development-site-header .header-nav-right {
+    gap: clamp(24px, 2.9vw, 36px);
+  }
+  .home-development-page .development-site-header .header-nav a.header-brokers {
+    flex-direction: row;
+    white-space: nowrap;
+  }
+  .home-development-page .development-site-header .header-nav a.header-brokers .header-brokers__long {
+    display: none;
+  }
+  .home-development-page .development-site-header .header-nav a.header-brokers .header-brokers__short {
+    display: inline;
+  }
+}
+
+@media (max-width: 840px) {
+  .home-development-page .development-site-header .header-nav-right {
+    gap: clamp(14px, 2.1vw, 24px);
+  }
+}
+
+/* Arabic and Japanese words are wider than English ones. There the right-hand
+   group keeps its closer spacing up to 960px, and closes up further on the
+   smallest tablets (older 9.7-inch screens, 768–800px), so that the item still
+   clears what is drawn of the logo: the logo's box carries 27px of white on
+   each side of its mark. */
+@media (max-width: 960px) {
+  html[lang="ar"] .home-development-page .development-site-header .header-nav-right,
+  html[lang="ja"] .home-development-page .development-site-header .header-nav-right {
+    gap: clamp(16px, 2.1vw, 24px);
+  }
+}
+
+@media (max-width: 800px) {
+  html[lang="ar"] .home-development-page .development-site-header .header-nav-right,
+  html[lang="ja"] .home-development-page .development-site-header .header-nav-right {
+    gap: 11px;
+  }
+}
+
+/* With the header's button ("Show 'Enquire now'" in Site settings) there is
+   less room beside the logo: the delivered header's own three items already
+   run into the logo below about 1200px with it (1300px in Japanese). So with
+   the button the item
+   reads "Brokers" on every screen under 1920px and the group keeps a closer
+   spacing, closer still in Arabic and Japanese, whose words are wider; and
+   from 1400px down the item is left out of the header (it stays in the phone
+   menu), which leaves the header as the client delivered it. Measured with the
+   button switched on, in the three languages, from 1920 to 1280. */
+@media (max-width: 1919px) {
+  .home-development-page .development-site-header .header-right-cluster:has(.header-book-call) .header-nav-right {
+    gap: clamp(24px, 2.4vw, 40px);
+  }
+  .home-development-page .development-site-header .header-right-cluster:has(.header-book-call) .header-nav a.header-brokers {
+    flex-direction: row;
+    white-space: nowrap;
+  }
+  .home-development-page .development-site-header .header-right-cluster:has(.header-book-call) .header-nav a.header-brokers .header-brokers__long {
+    display: none;
+  }
+  .home-development-page .development-site-header .header-right-cluster:has(.header-book-call) .header-nav a.header-brokers .header-brokers__short {
+    display: inline;
+  }
+  html[lang="ar"] .home-development-page .development-site-header .header-right-cluster:has(.header-book-call) .header-nav-right,
+  html[lang="ja"] .home-development-page .development-site-header .header-right-cluster:has(.header-book-call) .header-nav-right {
+    gap: clamp(16px, 1.7vw, 32px);
+  }
+}
+
+@media (max-width: 1400px) {
+  .home-development-page .development-site-header .header-right-cluster:has(.header-book-call) .header-nav a.header-brokers {
+    display: none;
+  }
+}

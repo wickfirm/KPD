@@ -8,6 +8,8 @@ describe("form notification routing", () => {
     expect(notifyKeyFor({ recipientKey: "contactSales", inquiryType: "Sales Inquiry" })).toBe("contactSales");
     expect(notifyKeyFor({ inquiryType: "Brochure request" })).toBe("brochure");
     expect(notifyKeyFor({ inquiryType: "seven x seven residence" })).toBe("sevenXSeven");
+    expect(notifyKeyFor({ inquiryType: "Broker registration" })).toBe("brokerRegistration");
+    expect(notifyKeyFor({ recipientKey: "brokerRegistration", inquiryType: "Anything" })).toBe("brokerRegistration");
     expect(notifyKeyFor({ recipientKey: "bogus", inquiryType: "Something else" })).toBe("enquiry");
   });
   it("reads recipients from settings only, falling back to the default address", () => {
@@ -27,6 +29,14 @@ describe("notification email", () => {
     expect(mail.text).not.toContain("Delivery recipient");
     expect(mail.html).toContain("Sam &lt;b&gt;");
     expect(mail.html).not.toContain("<b>");
+  });
+  it("names a file a visitor sent without mailing where it is stored", () => {
+    const key = "brokers/2026/12/3f2a9c1e-5b7d-4e8f-9a0b-1c2d3e4f5a6b/1.pdf";
+    const mail = buildNotificationEmail({ inquiryType: "Broker registration", name: "Sam", email: "sam@example.com", phone: "+971 50", message: "Broker registration.", interest: "Broker registration", sourcePage: "/brokers", submissionId: "abc", details: [{ label: "Trade License / Commercial License", value: `attachment:${key}` }, { label: "Company / agency", value: "Sam Properties" }] });
+    expect(mail.text).toContain("Trade License / Commercial License: File attached — open it in the CMS");
+    expect(mail.text).toContain("Company / agency: Sam Properties");
+    expect(mail.text).not.toContain("brokers/2026");
+    expect(mail.html).not.toContain("attachment:");
   });
 });
 

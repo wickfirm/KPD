@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { logActivity } from "@/lib/activity";
+import { isAttachmentObject } from "@/lib/attachments";
 import { r2Upload, r2Delete, r2List, r2PublicUrl, buildCmsKey, contentTypeFromKey } from "@/lib/r2";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -87,7 +88,8 @@ export async function importExistingMedia(formData: FormData) {
   try {
     const objects = await r2List("", 2000);
     const known = new Set((await db.mediaAsset.findMany({ select: { key: true } })).map((row) => row.key));
-    const fresh = objects.filter((object) => !known.has(object.key));
+    // Files visitors sent with a form (broker registrations) are not media: they never enter the library.
+    const fresh = objects.filter((object) => !known.has(object.key) && !isAttachmentObject(object.key));
     if (fresh.length) {
       await db.mediaAsset.createMany({
         data: fresh.map((object) => ({

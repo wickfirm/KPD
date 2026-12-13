@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { aboutDefaults } from "@/lib/about-defaults";
+import { brokerRegistrationDefaults } from "@/lib/brokers-defaults";
 import { contactInquiryDefaults } from "@/lib/contact-inquiry-content";
 import { defaultKeyFacts } from "@/lib/development-gallery-light";
 import { homeDefaults } from "@/lib/home-defaults";
@@ -276,6 +277,7 @@ const storedShapes: [string, unknown][] = [
   ["news page", newsListingDefaults],
   ["seven x seven", sxsDefaults],
   ["contact form", contactInquiryDefaults],
+  ["broker registration", brokerRegistrationDefaults],
   ["legal contact", legalContact],
   ["legal documents", legalDocuments],
   ["legal page blocks", termsPageContent],

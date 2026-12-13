@@ -40,8 +40,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl("/seven-x-seven"), changeFrequency: "monthly", priority: 0.8 },
     { url: absoluteUrl("/legacy"), changeFrequency: "yearly", priority: 0.6 },
     { url: absoluteUrl("/contact"), changeFrequency: "yearly", priority: 0.6 },
+    { url: absoluteUrl("/brokers"), changeFrequency: "yearly", priority: 0.5 },
   ];
-  const corePaths = ["/", "/invest-in-dubai", "/news", "/about", "/seven-x-seven", "/legacy", "/contact"];
+  const corePaths = ["/", "/invest-in-dubai", "/news", "/about", "/seven-x-seven", "/legacy", "/contact", "/brokers"];
 
   const legalSlugs = ["privacy-policy", "terms", "cookie-policy"];
   try {
@@ -62,7 +63,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }),
       getSwitcherLocales(),
       // Each page's languages; only one the selector offers is ever listed.
-      pageTranslationLocalesBySlug(["invest-in-dubai", "about", "legacy", "contact", ...legalSlugs]),
+      pageTranslationLocalesBySlug(["invest-in-dubai", "about", "legacy", "contact", "brokers", ...legalSlugs]),
       settingTranslationLocales(["home", "news_listing", "sxs"]),
     ]);
     const [articleFound, projectFound] = await Promise.all([articleTranslationLocales(articles.map((article) => article.id)), projectTranslationLocales(projects.map((project) => project.id))]);

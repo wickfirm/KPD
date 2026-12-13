@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { logActivity } from "@/lib/activity";
-import { pushLeadToSalesforce, SALESFORCE_LEAD_HOLD_NOTE, shouldMirrorSubmissionToSalesforce } from "@/lib/salesforce";
+import { pushLeadToSalesforce, holdNoteFor, shouldMirrorSubmissionToSalesforce } from "@/lib/salesforce";
 import { leadDescription, readDetails } from "@/lib/submissions";
 
 /// Re-attempt the Salesforce mirror for one stored enquiry (NEW or FAILED).
@@ -24,13 +24,15 @@ export async function retrySubmissionSync(formData: FormData) {
     redirect(`/admin/submissions?error=${encodeURIComponent("This message is already synced to Salesforce.")}`);
   }
   if (!shouldMirrorSubmissionToSalesforce({ inquiryType: submission.inquiryType })) {
+    // The note says which kind of form this is (a broker registration is not a newsletter or job form).
+    const note = holdNoteFor(submission.inquiryType);
     await db.contactSubmission.update({
       where: { id },
-      data: { status: "NEW", syncError: SALESFORCE_LEAD_HOLD_NOTE },
+      data: { status: "NEW", syncError: note },
     });
     await logActivity({ action: "submission.retry", session, entityType: "CONTACT_SUBMISSION", entityId: id, summary: `Left enquiry from ${submission.email} in Messages. This form is not sent to Salesforce yet.` });
     revalidatePath("/admin/submissions");
-    redirect(`/admin/submissions?error=${encodeURIComponent(SALESFORCE_LEAD_HOLD_NOTE)}`);
+    redirect(`/admin/submissions?error=${encodeURIComponent(note)}`);
   }
 
   let synced = false;

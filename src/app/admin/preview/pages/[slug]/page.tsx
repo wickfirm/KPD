@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { LegalPageView, legalPages } from "@/components/public/legal-page-view";
-import { AboutView, ContactView, LegacyView } from "@/components/public/page-views";
+import { AboutView, BrokersView, ContactView, LegacyView } from "@/components/public/page-views";
 import { isFreshPageDraft, pageDraftKey } from "@/lib/page-preview";
 import { loadContactDetails, loadStaticBlocks, type StaticBlock } from "@/lib/static-blocks";
 import { editorLocale, languageNames } from "@/lib/locales";
@@ -14,7 +14,7 @@ import { localizedBlocks } from "@/lib/translations/store";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Draft preview", robots: { index: false, follow: false } };
 
-const livePages = ["about", "legacy", "contact"];
+const livePages = ["about", "legacy", "contact", "brokers"];
 
 /// Admin-only preview of a managed page. By default it shows the text last
 /// saved in the CMS; with ?draft=1 it shows the page as it currently looks in
@@ -22,7 +22,7 @@ const livePages = ["about", "legacy", "contact"];
 /// translation: the saved one, or the unsaved one from that language's tab.
 /// - Legal pages (Terms, Privacy, Cookie): shown whether or not they are
 ///   Published; until published, visitors still see the delivered original.
-/// - About, Legacy, Contact: these go live the moment they are saved, so the
+/// - About, Legacy, Contact, Brokers: these go live the moment they are saved, so the
 ///   saved version is what visitors see now.
 export default async function PagePreviewPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireUser();
@@ -58,5 +58,6 @@ export default async function PagePreviewPage({ params, searchParams }: { params
   const note = draft ? "UNSAVED draft — not saved, not public · visitors cannot see this URL" : "Admin preview · saved version (this is what visitors see) · visitors cannot see this URL";
   if (slug === "about") return <AboutView blocks={blocks} previewNote={language + note} />;
   if (slug === "legacy") return <LegacyView blocks={blocks} previewNote={language + note} />;
+  if (slug === "brokers") return <BrokersView blocks={blocks} contact={await loadContactDetails()} previewNote={language + note} englishBlocks={draft || lang === "en" ? undefined : await loadStaticBlocks(slug)} />;
   return <ContactView blocks={blocks} contact={await loadContactDetails()} previewNote={language + note} englishBlocks={draft || lang === "en" ? undefined : await loadStaticBlocks(slug)} />;
 }

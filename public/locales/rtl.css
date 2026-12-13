@@ -2046,6 +2046,8 @@
 :where(html[dir="rtl"]) .home-development-page .development-pdf-home .pdf-contact-block.pdf-news-head{padding:clamp(88px, 10vw, 160px) 0 clamp(36px, 4vw, 56px)}
 :where(html[dir="rtl"]) .home-development-page .development-pdf-home .pdf-news-head.pdf-events-head--cta-side .pdf-contact-copy p{margin-bottom:0}
 :where(html[dir="rtl"]) .home-development-page .development-pdf-home .pdf-news-head.pdf-events-head--cta-above .pdf-contact-copy p{margin-bottom:0}
+@media (max-width: 1180px){
+:where(html[dir="rtl"]) .home-development-page .development-site-header .header-nav a.header-brokers{text-align:center}}
 /* ── resets: redesign-pages.css ────────────────────────────────────────────────── */
 :where(html[dir="rtl"]) main.g21 .g21-keyfacts div + div{padding-left:0;border-left:0}
 @media (max-width: 900px){
@@ -2247,6 +2249,12 @@
 :where(html[dir="rtl"]) main.g21 .g21-tour-card{bottom:auto;right:auto;border-radius:0}
 :where(html[dir="rtl"]) main.g21 .g21-acc{padding-bottom:6px}
 :where(html[dir="rtl"]) main.g21 .g21-panel-lab{transform:none}}
+:where(html[dir="rtl"]) main.g21 .g21-docs{margin:0;padding:0}
+:where(html[dir="rtl"]) main.g21 .g21-docs li{padding:20px 0;border-top:1px solid #E3E3DE}
+:where(html[dir="rtl"]) main.g21 .g21-docs li:last-child{border-bottom:1px solid #E3E3DE}
+:where(html[dir="rtl"]) main.g21 .g21-docs__n{padding-top:0.4em}
+:where(html[dir="rtl"]) main.g21 .g21-br-card .g21-btn{padding-block:10px;text-align:center}
+:where(html[dir="rtl"]) main.g21 #broker-registration,:where(html[dir="rtl"]) main.g21 #broker-documents{scroll-margin-top:calc(var(--g21-header-offset, 78px) + 12px)}
 /* ── resets: sxs.css ───────────────────────────────────────────────────────────── */
 :where(html[dir="rtl"]) .form-honeypot{left:auto !important}
 :where(html[dir="rtl"]) .fresh-hero-gallery{left:auto}

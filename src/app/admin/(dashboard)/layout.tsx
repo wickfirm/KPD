@@ -75,6 +75,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     page("invest-in-dubai"),
     { href: "/admin/calculator", label: "Calculator figures", hint: "Fees, rates and payment plans for the public calculator", icon: icons.calculator, sub: true },
     page("contact"),
+    page("brokers"),
   ];
   const legalKeys = new Set(["terms", "privacy-policy", "cookie-policy"]);
   const otherPageLinks: NavGroup["links"] = [
