@@ -41,7 +41,7 @@ import { loadHomeSettings } from "../src/lib/home-saved";
 import { loadNewsListingCopy } from "../src/lib/news-listing";
 import { loadSxsContent } from "../src/lib/sxs-content";
 import { parseProjectChrome, projectChromeKey } from "../src/lib/project-chrome";
-import { classify, dictionaryEntries, hasBullet, legalDocumentFor, legalPageEnglish, planDictionary, planRows, readSheet, renderDictionary, withoutBullet, type Plan, type Root, type SheetRow, type Unplaced } from "../src/lib/translations/import-sheet";
+import { classify, developmentName, dictionaryEntries, hasBullet, legalDocumentFor, legalPageEnglish, namesDevelopment, planDictionary, planRows, readSheet, renderDictionary, withoutBullet, type Plan, type Root, type SheetRow, type Unplaced } from "../src/lib/translations/import-sheet";
 import { mergeLocale } from "../src/lib/translations/merge-locale";
 import { diffOf, textOrNull, writeArticleTranslation, writePageTranslation, writeSettingTranslation } from "../src/lib/translations/store";
 
@@ -192,15 +192,22 @@ async function planEverything(rows: SheetRow[], targets: Map<string, Target>, al
 
   const developments = new Map<string, SheetRow[]>();
   for (const row of rows.filter(isChrome)) {
-    const name = row.area.replace(/\s*\(development page\)\s*$/i, "").trim();
+    const name = developmentName(row.area);
     developments.set(name, [...(developments.get(name) ?? []), row]);
   }
+  const projects = await db.project.findMany({ select: { id: true, name: true, slug: true } });
   for (const [name, group] of developments) {
-    const project = await db.project.findFirst({ where: { name: { equals: name, mode: "insensitive" } }, select: { id: true } });
-    if (!project) {
-      whole.unplaced.push(...group.map((row): Unplaced => ({ row, reason: `The site has no development called "${name}".` })));
+    // The development the area names: by its name, its address, or a longer
+    // name that starts with it — the first rule that finds any wins, and it
+    // must find exactly one.
+    const rule = (["name", "slug", "longer name"] as const).find((how) => projects.some((project) => namesDevelopment(name, project) === how));
+    const found = rule ? projects.filter((project) => namesDevelopment(name, project) === rule) : [];
+    if (found.length !== 1) {
+      const reason = found.length ? `Several developments are called "${name}": ${found.map((project) => project.name).join(", ")}.` : `The site has no development called "${name}".`;
+      whole.unplaced.push(...group.map((row): Unplaced => ({ row, reason })));
       continue;
     }
+    const project = found[0]!;
     const target: Target = { kind: "setting", key: projectChromeKey(project.id) };
     const root = (await rootOf(target, name))!;
     targets.set(root.id, target);

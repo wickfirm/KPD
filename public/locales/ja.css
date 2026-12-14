@@ -110,3 +110,41 @@ html[lang="ja"] body.sxs-residence,
 html[lang="ja"] body.sxs-residence * {
   font-family: "Manrope", "Noto Sans JP Variable", sans-serif !important;
 }
+
+/* A floor plan's unit and areas sit in narrow cells. Japanese breaks between
+   any two characters, so "3ベッドルーム・アパートメント" ended a line one
+   character short; balanced lines break it after the dot, and an area between
+   its number and its unit. */
+html[lang="ja"] :is(.floor-plan-area-row, .mobile-area-table) :is(strong, span) {
+  text-wrap: balance;
+}
+
+/* A development page's key facts sit in narrow columns, one short value under
+   a small label. Japanese breaks between any two characters, so a value ended
+   its line inside a word ("…＆ペ / ントハウス") or left one character alone on a
+   second line ("…か / ら"). A value breaks where its phrases do, and the
+   browser evens the lines out (as delivered: "メイダン・ホライズ / ン"). */
+html[lang="ja"] .g21-keyfacts dd {
+  word-break: auto-phrase;
+  text-wrap: balance;
+}
+
+/* A development page's sections. Its paragraphs and short captions are the
+   editor's words, and Japanese broke between any two characters: a line ended
+   inside a word ("4つのクリスタルラ / グーン", "ウォーターフロ / ント",
+   "ルーフ / トップの") and a caption left one letter alone on its second line
+   ("seven x seven スタ / ジオ"). On that page a paragraph breaks where its
+   phrases do, and the short captions — the figures' names, the drive list's
+   places, the gallery's panel labels, the payment milestones — do too, with
+   the browser evening their lines out. The lines end about two characters
+   short of the edge, where they ended about one short, and a paragraph can
+   take a line more. Chromium and Edge only; a browser without it keeps the
+   character breaks. No other page is changed: only a development page has
+   this element. */
+html[lang="ja"] main.single-project-main p {
+  word-break: auto-phrase;
+}
+html[lang="ja"] main.single-project-main :is(.g21-trio .g21-cap, .g21-panel-lab, .g21-drive li > span:first-child, .g21-ms .g21-cap) {
+  word-break: auto-phrase;
+  text-wrap: balance;
+}

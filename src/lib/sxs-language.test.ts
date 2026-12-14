@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { FloorPlanKey, SxsFloorPlan, SxsPlace } from "@/lib/sxs-content";
-import { sxsFloorPlans, sxsMilestones, sxsNavigation, sxsPlaces, sxsScenes, sxsStrings, sxsWord } from "@/lib/sxs-language";
+import { sxsFloorPlan, sxsFloorPlans, sxsMilestones, sxsNavigation, sxsPlaces, sxsScenes, sxsStrings, sxsWord } from "@/lib/sxs-language";
 
 // The landing page shows its CMS content and, where a field is empty, wording
 // built into its components. On another language's page a built-in string
@@ -60,12 +60,67 @@ describe("the landing page's lists in another language", () => {
     expect(sxsStrings("ja", ["Book a private viewing", "An editor's choice"])).toEqual(["プライベート内覧を予約", "An editor's choice"]);
   });
 
-  it("floor plans: the description, the title, the unit and the legend's names; not its number, size or areas", () => {
+  it("floor plans: the description, the title, the unit, the legend's names and the unit of the areas; not its number or size", () => {
     const first = sxsFloorPlans("ar", plans).one;
-    expect(first).toMatchObject({ image: "/plan.png", alt: "مخطط مرسوم لمسكن بغرفة نوم واحدة", title: "مساكن بغرفة نوم واحدة", unit: "شقة بغرفة نوم واحدة", totalSqft: "858 sqft", suiteSqm: "65.84 sqm" });
-    expect(first.legend).toEqual([["01", "دورة مياه الضيوف", "1.95m x 4.66m"], ["02", "المطبخ", "open plan"]]);
+    expect(first).toMatchObject({ image: "/plan.png", alt: "مخطط مرسوم لمسكن بغرفة نوم واحدة", title: "مساكن بغرفة نوم واحدة", unit: "شقة بغرفة نوم واحدة", totalSqft: "858 قدم²", suiteSqm: "65.84 م²" });
+    expect(first.legend).toEqual([["01", "دورة مياه الضيوف", "1.95m x 4.66m"], ["02", "المطبخ", "تصميم مفتوح"]]);
     // The penthouse has no row in the client's sheet: translated here.
-    expect(sxsFloorPlans("ja", plans).penthouse).toMatchObject({ title: "ペントハウス", unit: "4ベッドルーム・ペントハウス" });
+    expect(sxsFloorPlans("ja", plans).penthouse).toMatchObject({ title: "ペントハウス", unit: "4ベッドルーム・ペントハウス", alt: "ペントハウスの間取り図" });
+  });
+
+  // The client saved layouts beside the tab's plans in December 2026 ("type a",
+  // "type b" chips), worded as they typed them. Until 12 Dec 2026 the page
+  // showed a saved layout as it was saved, so the whole panel of a translated
+  // page read in English, even where the words were the built-in ones.
+  describe("a layout the client saved beside a plan", () => {
+    const layout: SxsFloorPlan = {
+      image: "/type-a.jpg", alt: "type a floor plan", title: "type a", unit: "3 bhk apartment",
+      totalSqft: "2560 sqft", totalSqm: "237.83 sqm", suiteSqft: "1900 sqft", suiteSqm: "176.52 sqm", balconySqft: "660 sqft", balconySqm: "61.32 sqm",
+      legend: [["01", "powder room", "2.48m x 1.60m"], ["02", "kitchen", "3.40m x 3.90m"], ["03", "living & dining area", "7.65m x 3.90m"], ["04", "laundry", "1.40m x 1.00m"], ["05", "store room", "2.40m x 1.90m"]],
+    };
+
+    it("is given back as it came on an English page", () => {
+      expect(sxsFloorPlan("en", layout)).toBe(layout);
+    });
+
+    it("reads in Japanese through the words the sheet already had: the unit, the legend and the areas", () => {
+      const japanese = sxsFloorPlan("ja", layout);
+      expect(japanese).toMatchObject({ image: "/type-a.jpg", unit: "3ベッドルーム・アパートメント", totalSqft: "2560平方フィート", totalSqm: "237.83㎡", suiteSqft: "1900平方フィート", suiteSqm: "176.52㎡", balconySqft: "660平方フィート", balconySqm: "61.32㎡" });
+      expect(japanese.legend).toEqual([["01", "パウダールーム", "2.48m x 1.60m"], ["02", "キッチン", "3.40m x 3.90m"], ["03", "リビング・ダイニング", "7.65m x 3.90m"], ["04", "ランドリー", "1.40m x 1.00m"], ["05", "収納室", "2.40m x 1.90m"]]);
+      expect(sxsFloorPlan("ar", layout)).toMatchObject({ totalSqft: "2560 قدم²", totalSqm: "237.83 م²" });
+    });
+
+    it("its name and its description, which the sheet has no row for, come from the glossary", () => {
+      expect(sxsFloorPlan("ja", layout)).toMatchObject({ title: "タイプA", alt: "タイプAの間取り図" });
+      expect(sxsFloorPlan("ar", layout)).toMatchObject({ title: "النوع A", alt: "مخطط النوع A" });
+    });
+
+    it("the description follows the title it was written from", () => {
+      // "type a floor plan" beside "02 Series" is not its description: it is a word of the glossary's own.
+      const other = { ...layout, title: "02 Series" };
+      expect(sxsFloorPlan("ja", other)).toMatchObject({ title: "02シリーズ", alt: "タイプAの間取り図" });
+      // A description that is nobody's wording is left as it is.
+      expect(sxsFloorPlan("ja", { ...layout, title: "The client's own name", alt: "The client's own description" })).toMatchObject({ title: "The client's own name", alt: "The client's own description" });
+    });
+
+    it("an area in other words than a number and a unit is left as it is", () => {
+      expect(sxsFloorPlan("ja", { ...layout, totalSqft: "about 2,500 sqft", totalSqm: "", balconySqft: "660 sq m" })).toMatchObject({ totalSqft: "about 2,500 sqft", totalSqm: "", balconySqft: "660 sq m" });
+    });
+
+    it("a word where a legend line has its size is read like a name; a measurement is not", () => {
+      // The client's one-bedroom legend: "02 | kitchen | open plan".
+      expect(sxsFloorPlan("ja", { ...layout, legend: [["01", "guest toilet", "1.95m x 4.66m"], ["02", "kitchen", "open plan"], ["03", "balcony", "-"]] }).legend).toEqual([["01", "ゲスト用トイレ", "1.95m x 4.66m"], ["02", "キッチン", "オープンプラン"], ["03", "バルコニー", "-"]]);
+    });
+
+    it("the amenity the client added is in the glossary too", () => {
+      expect(sxsWord("ja", "Pool View deck")).toBe("プールビューデッキ");
+      expect(sxsScenes("ja", [{ src: "/pool.jpg", alt: "", label: "Pool View deck" }])).toEqual([{ src: "/pool.jpg", alt: "", label: "プールビューデッキ" }]);
+    });
+
+    it("and the page words a saved layout with it", () => {
+      const source = readFileSync(join(process.cwd(), "src/components/public/sxs/SevenXSevenFresh.tsx"), "utf8");
+      expect(source).toMatch(/list\.map\(\(item\) => sxsFloorPlan\(locale, readFloorPlanLayout\(item\)\)\)/);
+    });
   });
 
   it("payment milestones: the title and the line under it; the percentages are kept", () => {

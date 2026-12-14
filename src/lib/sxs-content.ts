@@ -84,6 +84,28 @@ function legendOf(value: unknown, fallback: readonly (readonly [string, string, 
 
 export type FloorPlanKey = "one" | "two" | "three" | "penthouse";
 
+/// A layout the client saved beside a tab's plan (its "type a" chips), as a
+/// floor plan: a text that is missing or blank is an empty one, as the page
+/// shows it, and its legend is read like a plan's. It stands alone, so nothing
+/// is filled in for it.
+export function readFloorPlanLayout(value: unknown): SxsFloorPlan {
+  const row = sectionRecord(value);
+  const text = (field: string) => textOf(row[field], "");
+  return {
+    image: text("image"),
+    alt: text("alt"),
+    title: text("title"),
+    unit: text("unit"),
+    totalSqft: text("totalSqft"),
+    totalSqm: text("totalSqm"),
+    suiteSqft: text("suiteSqft"),
+    suiteSqm: text("suiteSqm"),
+    balconySqft: text("balconySqft"),
+    balconySqm: text("balconySqm"),
+    legend: legendOf(row.legend, []),
+  };
+}
+
 export function readFloorPlans(value: unknown, fallback: Record<FloorPlanKey, SxsFloorPlan>): Record<FloorPlanKey, SxsFloorPlan> {
   const source = sectionRecord(value);
   const one = (key: FloorPlanKey): SxsFloorPlan => {

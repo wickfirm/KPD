@@ -4,12 +4,15 @@
 // the CMS comes first, as everywhere. What it leaves in English — a field the
 // translation does not cover, or the built-in wording itself — reads in the
 // page's language here, from the dictionary (sxs and sxsFallback in
-// src/lib/i18n/en.ts), when it is one of those built-in strings.
+// src/lib/i18n/en.ts), when it is one of those built-in strings. A word the
+// client has saved in the CMS that their sheet has no row for is in the
+// dictionary too (sxsGlossary), matched the same way.
 //
 // The match is by English, and only on strings the page shows as words: a
-// label, a title, a name, an image description. Never on an anchor, a path, a
-// number or a measurement, which stay as they are. An English page is given
-// everything back as it came.
+// label, a title, a name, an image description. Never on an anchor, a path or a
+// number, which stay as they are; nor on a measurement, except a floor plan's
+// area, whose unit follows the sheet ("{number} sqft" → "{number}平方フィート").
+// An English page is given everything back as it came.
 
 import { t, type MessageKey } from "@/lib/i18n";
 import en from "@/lib/i18n/en";
@@ -23,7 +26,7 @@ export type SxsNavigation = { id: string; label: string; progress: number };
 /// fallbacks are read first, so that where both hold the same English the
 /// fallback's key stands for it.
 const builtIn: ReadonlyMap<string, MessageKey> = new Map(
-  (["sxsFallback", "sxs"] as const).flatMap((area) =>
+  (["sxsFallback", "sxs", "sxsGlossary"] as const).flatMap((area) =>
     (Object.keys(en[area]) as (keyof (typeof en)[typeof area])[]).map((name) => {
       const key = `${area}.${name}` as MessageKey;
       return [t(DEFAULT_LOCALE, key), key] as const;
@@ -55,21 +58,50 @@ export function sxsStrings(locale: Locale, list: readonly string[]): string[] {
   return same(locale, list, (item) => sxsWord(locale, item));
 }
 
-/// Each floor plan: its description, its title, its unit and the names in its legend.
+/// Each floor plan of a tab, through sxsFloorPlan.
 export function sxsFloorPlans(locale: Locale, plans: Record<FloorPlanKey, SxsFloorPlan>): Record<FloorPlanKey, SxsFloorPlan> {
   if (locale === DEFAULT_LOCALE) return plans;
   const out = {} as Record<FloorPlanKey, SxsFloorPlan>;
-  for (const key of Object.keys(plans) as FloorPlanKey[]) {
-    const plan = plans[key];
-    out[key] = {
-      ...plan,
-      alt: sxsWord(locale, plan.alt),
-      title: sxsWord(locale, plan.title),
-      unit: sxsWord(locale, plan.unit),
-      legend: plan.legend.map(([number, name, size]) => [number, sxsWord(locale, name), size] as [string, string, string]),
-    };
-  }
+  for (const key of Object.keys(plans) as FloorPlanKey[]) out[key] = sxsFloorPlan(locale, plans[key]);
   return out;
+}
+
+/// One floor plan in the page's language: its description, its title, its unit,
+/// the names in its legend and the unit of its areas. The tab's own plan and
+/// every layout the client saved beside it (the "type a" chips) go through
+/// these words. Until 12 Dec 2026 a saved layout was shown as it was saved,
+/// so the whole floor-plan panel of a translated page read in English.
+export function sxsFloorPlan(locale: Locale, plan: SxsFloorPlan): SxsFloorPlan {
+  if (locale === DEFAULT_LOCALE) return plan;
+  const title = sxsWord(locale, plan.title);
+  return {
+    ...plan,
+    // "type a floor plan" beside the plan "type a": the client's own wording of
+    // the built-in "Rendered … floor plan", so it follows the title.
+    alt: plan.alt.toLowerCase() === `${plan.title} floor plan`.toLowerCase() ? t(locale, "sxsFallback.floorPlanAltOf", { name: title }) : sxsWord(locale, plan.alt),
+    title,
+    unit: sxsWord(locale, plan.unit),
+    totalSqft: sxsArea(locale, plan.totalSqft),
+    totalSqm: sxsArea(locale, plan.totalSqm),
+    suiteSqft: sxsArea(locale, plan.suiteSqft),
+    suiteSqm: sxsArea(locale, plan.suiteSqm),
+    balconySqft: sxsArea(locale, plan.balconySqft),
+    balconySqm: sxsArea(locale, plan.balconySqm),
+    // The legend's names, and a word in the place of a size ("open plan"): a
+    // measurement is in no dictionary, so it stays as it is.
+    legend: Array.isArray(plan.legend) ? plan.legend.map(([number, name, size]) => [number, sxsWord(locale, name), sxsWord(locale, size)] as [string, string, string]) : plan.legend,
+  };
+}
+
+/// An area as the page writes it ("2560 sqft", "237.83 sqm"): a number and a unit.
+const AREA = /^\s*([\d.,]+)\s*(sqft|sqm)\s*$/i;
+
+/// The number as it is and the unit in the page's language, as the client's
+/// sheet words it ("sqm" → "㎡"); any other wording stays as it is.
+function sxsArea(locale: Locale, text: string): string {
+  const match = AREA.exec(text);
+  if (!match) return text;
+  return match[2].toLowerCase() === "sqft" ? t(locale, "sxsFallback.areaSqft", { number: match[1] }) : t(locale, "sxsFallback.areaSqm", { number: match[1] });
 }
 
 /// The payment milestones: their titles and the line under each. The list is
