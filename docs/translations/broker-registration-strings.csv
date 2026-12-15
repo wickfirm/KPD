@@ -9,3 +9,4 @@
 1238,Forms (code),form.sendingRegistration,Sending your registration…,جارٍ إرسال تسجيلك…,登録内容を送信しています…,Brokers page: shown while the registration is being sent.,Draft
 1239,Forms (code),form.registrationReceived,Thank you. Your registration has been received.,شكرًا لك. لقد استلمنا تسجيلك.,ご登録を受け付けました。ありがとうございます。,Brokers page: after the registration has been sent.,Draft
 1240,Forms (code),form.registrationFailed,We could not send your registration. Please try again.,تعذّر إرسال تسجيلك. يُرجى المحاولة مرة أخرى.,登録を送信できませんでした。もう一度お試しください。,Brokers page: the registration could not be sent.,Draft
+1252,Forms (code),form.registrationEmpty,Please fill in at least one field.,يُرجى تعبئة حقل واحد على الأقل.,少なくとも1つの項目をご入力ください。,"Brokers page: no field of the form is required (15 Dec 2026); this is said only when the form was left empty.",Draft

@@ -240,6 +240,7 @@ const ar: Translation = {
     sendingRegistration: "جارٍ إرسال تسجيلك…",
     registrationReceived: "شكرًا لك. لقد استلمنا تسجيلك.",
     registrationFailed: "تعذّر إرسال تسجيلك. يُرجى المحاولة مرة أخرى.",
+    registrationEmpty: "يُرجى تعبئة حقل واحد على الأقل.",
   },
   popup: {
     title: "نموذج الاستفسار",

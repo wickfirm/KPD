@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { brokerDocuments, brokerRegistrationDefaults, brokersIntroDefault, mergeBrokerRegistrationContent } from "./brokers-defaults";
+import { brokerRegistrationDefaults, brokersIntroDefault, mergeBrokerRegistrationContent } from "./brokers-defaults";
 import { mergeLocale, translationDiff } from "./translations/merge-locale";
 
 describe("the Brokers page's content", () => {
@@ -16,13 +16,6 @@ describe("the Brokers page's content", () => {
       "Emirates ID copies of the company owner and authorized signatory",
       "Company bank details on the bank's letterhead",
     ]);
-  });
-
-  it("asks for every document, except one marked as needed only in some cases", () => {
-    const documents = brokerDocuments(brokerRegistrationDefaults);
-    expect(documents.filter((document) => !document.optional).map((document) => document.name)).toHaveLength(9);
-    expect(documents.filter((document) => document.optional)).toEqual([{ name: "Power of Attorney (if applicable)", optional: true }]);
-    expect(brokerDocuments({ ...brokerRegistrationDefaults, documents: ["Trade License", "Passport (Optional)", "Visa (optional )", "MOA (if required)"] }).map((document) => document.optional)).toEqual([false, true, true, false]);
   });
 
   it("keeps a usable page from nothing saved, a half-saved block or an older version", () => {

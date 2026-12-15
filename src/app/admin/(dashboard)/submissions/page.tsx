@@ -77,9 +77,10 @@ export default async function SubmissionsPage({
 
       <div className="cms-submissions">
         {rows.map((row) => {
+          // A broker registration is the one form that asks for nothing: it may have come without a name or an email.
           const lines: SubmissionDetail[] = [
-            { label: "Name", value: row.name },
-            { label: "Email", value: row.email },
+            ...(row.name ? [{ label: "Name", value: row.name }] : []),
+            ...(row.email ? [{ label: "Email", value: row.email }] : []),
             ...(row.phone ? [{ label: "Phone", value: row.phone }] : []),
             ...(row.interest ? [{ label: "Interest", value: row.interest }] : []),
             ...row.details,
@@ -89,7 +90,7 @@ export default async function SubmissionsPage({
             <details className="cms-submission" key={row.id}>
               <summary>
                 <span className="cms-badge cms-badge--type">{row.inquiryType ?? "Enquiry"}</span>
-                <span className="cms-submission__who"><strong>{row.name}</strong><small>{row.email}{row.phone ? ` · ${row.phone}` : ""}</small></span>
+                <span className="cms-submission__who"><strong>{row.name || "—"}</strong><small>{[row.email, row.phone].filter(Boolean).join(" · ")}</small></span>
                 <span className="cms-submission__interest">{row.interest ?? "—"}</span>
                 <span className="cms-submission__when">{row.createdAt.toLocaleString("en-GB", { timeZone: CMS_TIME_ZONE })}</span>
                 <span className={`cms-badge cms-badge--${row.status}`} title={row.syncError ?? undefined}>{row.status}</span>

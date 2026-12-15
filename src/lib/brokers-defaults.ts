@@ -12,14 +12,12 @@ export const BROKER_RECIPIENT_KEY = "brokerRegistration";
 /// The page's introduction until an editor saves one (the hero block's intro copy).
 export const brokersIntroDefault = "Register your brokerage with Kasumigaseki Properties Development. Complete the form below and upload the company documents listed.";
 
-export type BrokerDocument = { name: string; optional: boolean };
-
 export type BrokerRegistrationContent = {
   documentsKicker: string;
   documentsHeading: string;
   documentsNote: string;
-  /// One document per entry, in the order shown. "(if applicable)" or
-  /// "(optional)" at the end makes that document optional in the form.
+  /// One document per entry, in the order shown. The form offers one upload for
+  /// each and requires none: no field of the form is required.
   documents: string[];
   formHeading: string;
   /// The button in the hero that jumps to the form.
@@ -88,9 +86,4 @@ export function mergeBrokerRegistrationContent(value: unknown): BrokerRegistrati
     authorityText: text(source.authorityText, defaults.authorityText),
     submitLabel: text(source.submitLabel, defaults.submitLabel),
   };
-}
-
-/// The documents as the form offers them: required, unless marked as needed only in some cases.
-export function brokerDocuments(content: BrokerRegistrationContent): BrokerDocument[] {
-  return content.documents.map((name) => ({ name, optional: /\(\s*(?:if applicable|optional)\s*\)\s*$/i.test(name) }));
 }

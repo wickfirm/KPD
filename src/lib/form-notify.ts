@@ -58,7 +58,8 @@ export type NotificationInput = {
 /// Subject, HTML and plain-text bodies for the team's copy of a submission.
 export function buildNotificationEmail(input: NotificationInput) {
   const type = input.inquiryType || "Website enquiry";
-  const subject = clean(`New ${type} from ${input.name}`).slice(0, 200);
+  // A broker registration may have come without a name: it is "New Broker registration" then.
+  const subject = clean(input.name ? `New ${type} from ${input.name}` : `New ${type}`).slice(0, 200);
   const seen = new Set<string>();
   const rows: [string, string][] = [];
   const add = (label: string, value: string | null | undefined) => {
@@ -84,7 +85,8 @@ export function buildNotificationEmail(input: NotificationInput) {
     + rows.map(([label, value]) => `<tr><td style="vertical-align:top;color:#6b7075;white-space:nowrap">${escapeHtml(label)}</td><td style="vertical-align:top">${escapeHtml(value).replace(/\r?\n/g, "<br>")}</td></tr>`).join("")
     + `</table>`
     + (input.adminUrl ? `<p style="margin-top:20px"><a href="${escapeHtml(input.adminUrl)}">Open in the CMS</a></p>` : "")
-    + `<p style="margin-top:20px;color:#6b7075;font-size:12px">Saved in the CMS under Enquiries (reference ${escapeHtml(input.submissionId)}). Reply to this email to answer ${escapeHtml(input.name)} directly.</p>`
+    // Replying reaches the visitor only when an email address was left (a broker registration may have none).
+    + `<p style="margin-top:20px;color:#6b7075;font-size:12px">Saved in the CMS under Enquiries (reference ${escapeHtml(input.submissionId)}).${input.email.trim() ? ` Reply to this email to answer ${escapeHtml(input.name || "the visitor")} directly.` : ""}</p>`
     + `</div>`;
   return { subject, text, html };
 }

@@ -287,6 +287,8 @@ const en = {
     sendingRegistration: "Sending your registration…",
     registrationReceived: "Thank you. Your registration has been received.",
     registrationFailed: "We could not send your registration. Please try again.",
+    /// The one refusal of a form that asks for nothing: a registration that was left empty.
+    registrationEmpty: "Please fill in at least one field.",
   },
   /// The enquiry pop-up, which the delivered script (site-cms.js) builds.
   /// The footer publishes these in the page's language, keyed by their

@@ -38,6 +38,17 @@ describe("notification email", () => {
     expect(mail.text).not.toContain("brokers/2026");
     expect(mail.html).not.toContain("attachment:");
   });
+  it("reads well for a broker registration that left no name or no email (no field of that form is required)", () => {
+    const registration = { inquiryType: "Broker registration", message: "Broker registration (no message left).", interest: "Broker registration", sourcePage: "/brokers", submissionId: "abc" };
+    const mail = buildNotificationEmail({ ...registration, name: "", email: "", phone: "+971 50 123 4567", details: [{ label: "Company / agency", value: "Acme Realty" }] });
+    expect(mail.subject).toBe("New Broker registration");
+    expect(mail.text).not.toMatch(/^(Name|Email):/m);
+    expect(mail.text).toContain("Phone: +971 50 123 4567");
+    expect(mail.text).toContain("Company / agency: Acme Realty");
+    // A reply would not reach the visitor, so nobody is told to reply.
+    expect(mail.html).not.toContain("Reply to this email");
+    expect(buildNotificationEmail({ ...registration, name: "", email: "broker@example.com", phone: null, details: [] }).html).toContain("Reply to this email to answer the visitor directly.");
+  });
 });
 
 describe("Resend", () => {
