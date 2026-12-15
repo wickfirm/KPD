@@ -126,7 +126,7 @@ export async function POST(req: NextRequest) {
   if (settings.formEmailsEnabled !== false && notifyTo.length && resendConfigured()) {
     let outcome: string;
     try {
-      const mail = buildNotificationEmail({ inquiryType, name, email, phone, message, interest, sourcePage, details, submissionId: submission.id, adminUrl: new URL("/admin/submissions", req.nextUrl.origin).toString() });
+      const mail = buildNotificationEmail({ inquiryType, name, email, phone, message, interest, sourcePage, details, submissionId: submission.id, adminUrl: new URL("/admin/submissions", req.nextUrl.origin).toString(), siteUrl: req.nextUrl.origin });
       await sendWithResend({ to: notifyTo, ...mail, replyTo: email });
       outcome = `Sent to ${notifyTo.join(", ")}`;
     } catch (error) {

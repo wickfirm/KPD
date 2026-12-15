@@ -83,11 +83,13 @@ describe("a file a visitor sent", () => {
     expect(attachmentKey("attachment:")).toBeNull();
   });
 
-  it("keeps the folder out of the media library", () => {
+  it("keeps the folders of visitors' files out of the media library", () => {
     expect(isAttachmentObject(KEY)).toBe(true);
     expect(isAttachmentObject("brokers/")).toBe(true);
+    expect(isAttachmentObject("cv/2026-12-15/3f2a9c1e-5b7d-4e8f-9a0b-1c2d3e4f5a6b.pdf")).toBe(true);
     expect(isAttachmentObject("cms/2026/12/a.pdf")).toBe(false);
     expect(isAttachmentObject("brokership/a.pdf")).toBe(false);
+    expect(isAttachmentObject("cvs/a.pdf")).toBe(false);
   });
 
   it("is downloaded under a name a header cannot be broken with, and always with the stored file's extension", () => {

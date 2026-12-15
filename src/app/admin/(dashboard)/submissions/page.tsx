@@ -2,6 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { SavedBanner } from "@/components/admin/flash";
 import { attachmentKey, documentTypeOf, documentTypes } from "@/lib/attachments";
+import { cvDownloadName, cvFromLink } from "@/lib/cv";
 import { readDetails, type SubmissionDetail } from "@/lib/submissions";
 import { retrySubmissionSync } from "./actions";
 import { CMS_TIME_ZONE } from "@/lib/time-zone";
@@ -100,10 +101,12 @@ export default async function SubmissionsPage({
                   {lines.map((line, index) => {
                     // A file the visitor uploaded (the Brokers page's documents) is opened from here, signed in only.
                     const file = attachmentKey(line.value);
+                    // A CV (the job inquiry) is the same link the email carries: the site's own address of the file.
+                    const cv = file ? null : cvFromLink(line.value);
                     return (
                       <div key={`${line.label}-${index}`}>
                         <dt>{line.label}</dt>
-                        <dd>{file ? <a className="cms-submission__file" href={`/api/admin/submission-attachment?ref=${encodeURIComponent(line.value)}&name=${encodeURIComponent(line.label)}`}>Download {documentTypes[documentTypeOf(file)].label}</a> : line.label === "Email" ? <a href={`mailto:${line.value}`}>{line.value}</a> : /^https?:\/\//.test(line.value) ? <a href={line.value} target="_blank" rel="noreferrer">{line.value}</a> : line.value}</dd>
+                        <dd>{file ? <a className="cms-submission__file" href={`/api/admin/submission-attachment?ref=${encodeURIComponent(line.value)}&name=${encodeURIComponent(line.label)}`}>Download {documentTypes[documentTypeOf(file)].label}</a> : cv ? <a className="cms-submission__file" href={line.value}>{cvDownloadName(cv.fileName, cv.key)}</a> : line.label === "Email" ? <a href={`mailto:${line.value}`}>{line.value}</a> : /^https?:\/\//.test(line.value) ? <a href={line.value} target="_blank" rel="noreferrer">{line.value}</a> : line.value}</dd>
                       </div>
                     );
                   })}
