@@ -240,6 +240,7 @@ const ja: Translation = {
     sendingRegistration: "登録内容を送信しています…",
     registrationReceived: "ご登録を受け付けました。ありがとうございます。",
     registrationFailed: "登録を送信できませんでした。もう一度お試しください。",
+    registrationEmpty: "少なくとも1つの項目をご入力ください。",
   },
   popup: {
     title: "お問い合わせフォーム",

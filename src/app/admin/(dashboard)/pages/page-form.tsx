@@ -189,7 +189,7 @@ export default function StaticPageForm({ defaults, lockedSlug = false, seo, lang
         <label className="cms-field"><span>Small label above the list</span><input name="brokerKicker" defaultValue={broker.documentsKicker} /></label>
         <label className="cms-field"><span>List heading</span><input name="brokerDocumentsHeading" defaultValue={broker.documentsHeading} /></label>
         <label className="cms-field"><span>Text beside the list</span><textarea name="brokerDocumentsNote" rows={3} defaultValue={broker.documentsNote} /></label>
-        <label className="cms-field"><span>Documents</span><textarea name="brokerDocuments" rows={10} defaultValue={broker.documents.join("\n")} /><small>One document per line, in order. The registration form offers one upload per line. End a line with “(if applicable)” to make that upload optional.</small></label>
+        <label className="cms-field"><span>Documents</span><textarea name="brokerDocuments" rows={10} defaultValue={broker.documents.join("\n")} /><small>One document per line, in order. The registration form offers one upload per line. No field of the form is required: a broker can register without every document.</small></label>
       </div>
       <h2 className="cms-form-heading">Registration form</h2>
       <p className="cms-muted">The heading of the form, its button, the questions card beside it and the two checkboxes. In a checkbox text, write a link as [Privacy Policy](/privacy-policy). The phone number and email come from Site settings.</p>

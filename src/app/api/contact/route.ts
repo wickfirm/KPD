@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { pushLeadToSalesforce, holdNoteFor, shouldMirrorSubmissionToSalesforce } from "@/lib/salesforce";
+import { pushLeadToSalesforce, holdNoteFor, isBrokerRegistration, shouldMirrorSubmissionToSalesforce } from "@/lib/salesforce";
 import { leadDescription, sanitizeDetails } from "@/lib/submissions";
 import { getGlobalSettings } from "@/lib/site-contact";
 import { buildNotificationEmail, notificationRecipients, notifyKeyFor, resendConfigured, sendWithResend } from "@/lib/form-notify";
 import { brochureDownload } from "@/lib/brochure-download";
 import { parseProjectChrome, projectChromeKey } from "@/lib/project-chrome";
-import { contactError, languageDetail, submissionLanguage } from "@/lib/submission-language";
+import { contactError, contactRefusal, languageDetail, submissionLanguage } from "@/lib/submission-language";
 
 /// Public contact / booking form endpoint (Salesforce dual-write, Clause 2).
 /// Always persists locally. Confirmed enquiry types then mirror to Salesforce as a Lead.
@@ -39,21 +39,21 @@ export async function POST(req: NextRequest) {
   const recipient = (notifyTo.join(", ") || fromClient).slice(0, 320);
   // Every field the visitor filled in, as ordered { label, value } pairs.
   const details = sanitizeDetails(payload.details);
+  // Every form needs a name, an email and a message. A broker registration
+  // needs none of them: it is kept as it came, and refused only when it says
+  // nothing at all (contactRefusal).
+  const refusal = contactRefusal({ registration: isBrokerRegistration(inquiryType), name, email, phone, message, details });
+  if (refusal) {
+    return NextResponse.json(
+      { error: contactError(language, refusal) },
+      { status: 400 }
+    );
+  }
   if (recipient && /^[^@\s]+@[^@\s]+\.[^@\s]+/.test(recipient)) details.push({ label: "Delivery recipient", value: recipient });
   // Goes with the enquiry: the Messages screen, the team's email and the
   // Salesforce description, which carries the details (no new Salesforce field).
   const languageEntry = languageDetail(language);
   if (languageEntry) details.push(languageEntry);
-
-  if (!name || !email || !message) {
-    return NextResponse.json(
-      { error: contactError(language, "required") },
-      { status: 400 }
-    );
-  }
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-    return NextResponse.json({ error: contactError(language, "email") }, { status: 400 });
-  }
 
   // Newsletter, job and press forms stay in Messages only, and so does a broker
   // registration. Every other enquiry is mirrored to Salesforce.
