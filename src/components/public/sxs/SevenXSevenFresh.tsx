@@ -31,11 +31,16 @@ import { readFloorPlanLayout, readFloorPlans, readMilestones, readPlaces, type S
 import { DEFAULT_LOCALE, localeHref, type Locale } from "@/lib/locales";
 import { formMessage, t } from "@/lib/i18n";
 import { sxsFloorPlan, sxsFloorPlans, sxsMilestones, sxsNavigation, sxsPlaces, sxsScenes, sxsStrings, sxsWord } from "@/lib/sxs-language";
+import { trackFormSuccess } from "@/lib/tracking";
 import { MobilePublicSite } from "./MobilePublicSite";
 import { LanguageSwitcher } from "../language-switcher";
 
 type SectionKey = SxsSectionKey;
 export type PublishedContent = SxsContent;
+
+/// The inquiry type the landing page's two forms post under, and announce to
+/// Tag Manager (src/lib/tracking.ts).
+const leadInquiryType = "seven x seven residence";
 
 const heroGallery = [
   { src: "/assets/hero/Hero%20Gallery/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(1).png", alt: "seven x seven residents lounge", position: "62% 50%" },
@@ -396,7 +401,7 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
           interest,
           sourcePage: localeHref("/seven-x-seven", locale),
           ...(locale === "en" ? {} : { visitorLanguage: locale }),
-          inquiryType: "seven x seven residence",
+          inquiryType: leadInquiryType,
           details: [
             { label: "Name", value: fullName },
             { label: "Email", value: email },
@@ -407,8 +412,10 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
           ],
         }),
       });
+      const result = await response.json().catch(() => ({})) as { id?: string };
       if (!response.ok) throw new Error("Unable to submit enquiry");
-      (window as Window & { sxsTrack?: (event: string, detail: { target: string }) => void }).sxsTrack?.("generate_lead", { target: source });
+      // For Tag Manager: the form that was accepted, the choice and the submission's id.
+      trackFormSuccess({ form: source === "Register modal" ? "sxs_register" : "sxs_footer", inquiryType: leadInquiryType, submissionId: result.id, locale, interest });
       form.reset();
       setLeadSubmission({ source, state: "success" });
       if (source === "Register modal") window.setTimeout(() => setInterestModalOpen(false), 900);

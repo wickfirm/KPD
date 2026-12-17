@@ -8,6 +8,7 @@ import { arrowGlyph, localeHref, type Locale } from "@/lib/locales";
 import { formMessage, t } from "@/lib/i18n";
 import { contactError } from "@/lib/submission-language";
 import { dialCodeLabel, looksLikePhone, PHONE_COUNTRIES } from "@/lib/phone";
+import { trackFormSuccess } from "@/lib/tracking";
 
 /// The registration form of the Brokers page (/brokers): the company's details,
 /// the contact person's, one upload per document, and consent.
@@ -115,8 +116,10 @@ export function BrokerRegistrationForm({ locale, content, english, group }: { lo
       setStatus(formMessage(locale, "Sending your registration…", "form.sendingRegistration"));
       const registration = draft(stored);
       const response = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: registration.name, email: registration.email, phone: registration.phone, interest: BROKER_REGISTRATION_TYPE, inquiryType: BROKER_REGISTRATION_TYPE, recipientKey: BROKER_RECIPIENT_KEY, sourcePage: localeHref("/brokers", locale), message: registration.message || `${BROKER_REGISTRATION_TYPE} (no message left).`, details: registration.details, ...(locale === "en" ? {} : { visitorLanguage: locale }) }) });
-      const result = await response.json().catch(() => ({}));
+      const result = await response.json().catch(() => ({})) as { error?: string; id?: string };
       if (!response.ok) throw new Error(result.error || formMessage(locale, "We could not send your registration. Please try again.", "form.registrationFailed"));
+      // For Tag Manager: the form that was accepted and the submission's id.
+      trackFormSuccess({ form: "broker_registration", inquiryType: BROKER_REGISTRATION_TYPE, submissionId: result.id, locale });
       form.reset();
       setFileNames({});
       setCountry(PHONE_COUNTRIES[0]);

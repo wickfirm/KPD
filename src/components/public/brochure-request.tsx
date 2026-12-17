@@ -4,8 +4,10 @@ import { useEffect, useState, type FormEvent } from "react";
 import { looksLikePhone, PHONE_COUNTRIES, withDialCode } from "@/lib/phone";
 import { arrowGlyph, localeHref, type Locale } from "@/lib/locales";
 import { t } from "@/lib/i18n";
+import { trackFormSuccess } from "@/lib/tracking";
 
 const COUNTRIES = PHONE_COUNTRIES;
+const BROCHURE_REQUEST_TYPE = "Brochure request";
 
 type BrochureDownload = { url: string; fileName: string; attachment: boolean };
 
@@ -71,7 +73,7 @@ export function BrochureRequest({ projectName, projectSlug, label, locale, class
           interest: projectName,
           sourcePage: localeHref(`/developments/${projectSlug}`, locale),
           ...(locale === "en" ? {} : { visitorLanguage: locale }),
-          inquiryType: "Brochure request",
+          inquiryType: BROCHURE_REQUEST_TYPE,
           projectSlug,
           details: [
             { label: "Name", value: name },
@@ -82,8 +84,10 @@ export function BrochureRequest({ projectName, projectSlug, label, locale, class
           ],
         }),
       });
-      const body = await response.json().catch(() => ({})) as { error?: string; download?: BrochureDownload | null };
+      const body = await response.json().catch(() => ({})) as { error?: string; id?: string; download?: BrochureDownload | null };
       if (!response.ok) throw new Error(body.error || "Unable to send your request.");
+      // For Tag Manager: the form that was accepted, its development and the submission's id.
+      trackFormSuccess({ form: "brochure", inquiryType: BROCHURE_REQUEST_TYPE, submissionId: body.id, locale, interest: projectName });
       const file = body.download?.url ? body.download : null;
       setDownload(file);
       if (file) startDownload(file);
