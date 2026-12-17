@@ -425,7 +425,7 @@ The bucket is public (the user's choice: the existing one). So a file is stored 
 
 ## 14. `form_success`: one Tag Manager event for an accepted form — PULL REQUEST OPEN (17 Dec 2026)
 
-Brief (the paid media team, OMC, 16–17 Dec 2026, through the user): "Please create a unique backend event for form submissions to improve tracking accuracy." Until now the only sign that a form was used was the tag container's own form-submit event. It fires for every form on the site at the click, before the server has accepted anything, so their Meta "Lead" counted a newsletter sign-up, a job application and a failed send like an enquiry. Branch `tracking/form-success-event`, from `main` `75fd79a`; **pull request open for the user's word when this was written.**
+Brief (the paid media team, OMC, 16–17 Dec 2026, through the user): "Please create a unique backend event for form submissions to improve tracking accuracy." Until now the only sign that a form was used was the tag container's own form-submit event. It fires for every form on the site at the click, before the server has accepted anything, so their Meta "Lead" counted a newsletter sign-up, a job application and a failed send like an enquiry. Branch `tracking/form-success-event`, from `main` `75fd79a`; **pull request #61 (https://github.com/wickfirm/KPD/pull/61), open for the user's word when this was written.**
 
 **What it is**
 - Every public form posts to `/api/contact`. When the server answers 201, the form pushes **one** event to the data layer. The site sends nothing anywhere itself: Tag Manager reads the event and fires what the paid media team hung on it.
