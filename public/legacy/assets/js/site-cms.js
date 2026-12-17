@@ -1681,6 +1681,13 @@
       : form.querySelector("[name='project']") ? "Floor plan request"
       // [KPD CMS patch] forms that name their own type (the mortgage calculator's eligibility form).
       : valueFrom(formData, ["Inquiry Type"]) || "Website enquiry";
+    // [KPD CMS patch] the form, for Tag Manager's form_success event (the same
+    // names as src/lib/tracking.ts; tracking.test.ts keeps the two alike).
+    const trackedFormType = form.id === "footer-email-form" ? "newsletter"
+      : form.classList.contains("booking-lead-form") ? "booking"
+      : form.querySelector("[name='project']") ? "floor_plan"
+      : form.classList.contains("mortgage-lead-form") ? "mortgage_eligibility"
+      : "other";
     const recipientKey = form.id === "footer-email-form" ? "newsletter"
       : form.classList.contains("booking-lead-form") ? "booking"
       : form.querySelector("[name='project']") ? "floorPlan"
@@ -1709,6 +1716,15 @@
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || say("Unable to send your enquiry."));
+      // [KPD CMS patch] Tag Manager's form_success event: the server has accepted
+      // the submission (the same object as src/lib/tracking.ts). Tracking must
+      // never stop the form's own confirmation.
+      try {
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ event: "form_success", form_type: trackedFormType, inquiry_type: inquiryType, ...(result.id ? { submission_id: result.id } : {}), language: document.documentElement.lang || "en" });
+      } catch {
+        // Nothing to do: the submission is sent.
+      }
       form.reset();
       form.querySelectorAll(".booking-lead-dial [data-dial-code]").forEach((label) => { label.textContent = "+971"; });
       if (plannerScenario) window.sessionStorage.removeItem("kpdPlannerScenario");

@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
-const DELIVERED_SCRIPT = "/legacy/assets/js/site-cms.js?v=20261114-phone-country";
+const DELIVERED_SCRIPT = "/legacy/assets/js/site-cms.js?v=20261217-form-success";
 const INQUIRY_FORM_COPY_SCRIPT = "/legacy/assets/js/inquiry-form-copy.js?v=20261127-language";
 
 /// The delivered script binds scroll/resize listeners on window and document.
