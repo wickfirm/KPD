@@ -125,8 +125,8 @@ export default async function SubmissionsPage({
                 {row.message ? <><h4 className="cms-subheading">Message</h4><p className="cms-submission__message">{row.message}</p></> : null}
                 <div className="cms-submission__footer">
                   <span className="cms-muted">Salesforce: {row.salesforceId ?? "not synced"}{row.syncError ? ` — ${row.syncError}` : ""}</span>
-                  {/* Where the team's copy went. A mail that was not sent is the one line a team needs to see first (client feedback, 18 Dec 2026). */}
-                  <span className={`cms-muted cms-submission__email${emailNotSent(row) ? " is-not-sent" : ""}`} title={emailNotSent(row) ? "The mail service did not take this message's email. The message itself is saved here." : undefined}>Email: {emailNote(row) || "not sent"}</span>
+                  {/* Where the team's copy went. A mail that was not sent is the one line a team needs to see first (client feedback, 18 Dec 2026). Where nothing is recorded, the line says that and not "not sent": no mail was tried for that message, or it is older than this line. */}
+                  <span className={`cms-muted cms-submission__email${emailNotSent(row) ? " is-not-sent" : ""}`} title={emailNotSent(row) ? "The mail service did not take this message's email. The message itself is saved here." : emailNote(row) ? undefined : "No email outcome is recorded: none was tried (the form has no recipient, or emails are switched off), or the message arrived before 18 Dec 2026."}>Email: {emailNote(row) || "none recorded"}</span>
                   {row.status !== "SYNCED" ? (
                     <form action={retrySubmissionSync}>
                       <input type="hidden" name="id" value={row.id} />
