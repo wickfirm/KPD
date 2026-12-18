@@ -109,11 +109,14 @@ export async function ContactView({ blocks, contact, previewNote, englishBlocks 
 /// The Brokers page (/brokers): the company documents a brokerage registers
 /// with, and the registration form. `englishBlocks` is the page as it is in
 /// English: on another language's page the form shows each document in that
-/// language and posts its English name, so it needs both.
+/// language and posts its English name, so it needs both. On the English page
+/// the names posted are the page's own saved ones (until 18 Dec 2026 the form
+/// posted the designed names there, so a document renamed in the CMS kept its
+/// old name in Messages).
 export async function BrokersView({ blocks, contact, previewNote, englishBlocks }: { blocks: StaticBlock[]; contact: ContactDetails; previewNote?: string; englishBlocks?: StaticBlock[] }) {
   const hero = blocks.find((block) => block.type === "hero") ?? {};
   const registration = mergeBrokerRegistrationContent(blocks.find((block) => block.type === "broker-registration"));
-  const english = mergeBrokerRegistrationContent(englishBlocks?.find((block) => block.type === "broker-registration"));
+  const english = englishBlocks ? mergeBrokerRegistrationContent(englishBlocks.find((block) => block.type === "broker-registration")) : registration;
   const [shownSections, locale] = await Promise.all([loadHiddenSections("brokers"), getLocale()]);
   const shown = sectionFilter(shownSections);
   const title = (hero.heading as string) || t(locale, "nav.brokerRegistration");
