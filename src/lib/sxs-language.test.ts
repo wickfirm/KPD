@@ -62,7 +62,7 @@ describe("the landing page's lists in another language", () => {
 
   it("floor plans: the description, the title, the unit, the legend's names and the unit of the areas; not its number or size", () => {
     const first = sxsFloorPlans("ar", plans).one;
-    expect(first).toMatchObject({ image: "/plan.png", alt: "مخطط مرسوم لمسكن بغرفة نوم واحدة", title: "مساكن بغرفة نوم واحدة", unit: "شقة بغرفة نوم واحدة", totalSqft: "858 قدم²", suiteSqm: "65.84 م²" });
+    expect(first).toMatchObject({ image: "/plan.png", alt: "مخطط مرسوم لمسكن بغرفة نوم واحدة", title: "وحدات سكنية بغرفة نوم واحدة", unit: "شقة بغرفة نوم واحدة", totalSqft: "858 قدم²", suiteSqm: "65.84 م²" });
     expect(first.legend).toEqual([["01", "دورة مياه الضيوف", "1.95m x 4.66m"], ["02", "المطبخ", "تصميم مفتوح"]]);
     // The penthouse has no row in the client's sheet: translated here.
     expect(sxsFloorPlans("ja", plans).penthouse).toMatchObject({ title: "ペントハウス", unit: "4ベッドルーム・ペントハウス", alt: "ペントハウスの間取り図" });

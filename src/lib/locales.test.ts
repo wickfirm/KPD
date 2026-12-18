@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, isPageAddress, isRtl, localeFromPath, localeHref, localizeHtmlLinks, ogLocale, pageInLocale } from "./locales";
+import { formatDate, isPageAddress, isRtl, localeFromPath, localeHref, localeName, localizeHtmlLinks, nameLang, ogLocale, pageInLocale } from "./locales";
 
 describe("isPageAddress", () => {
   it.each(["/", "/about", "/legacy", "/news/a-b", "/ar/about", "/developments/seven-x-seven"])("is a page: %s", (path) => {
@@ -119,5 +119,22 @@ describe("language details", () => {
   });
   it("names the Open Graph locale", () => {
     expect([ogLocale("en"), ogLocale("ar"), ogLocale("ja")]).toEqual(["en_AE", "ar_AE", "ja_JP"]);
+  });
+});
+
+describe("the names of the languages on the switcher", () => {
+  // The client's reviewers chose on 17 Dec 2026 that an Arabic page names the languages in Arabic.
+  it("keeps each language's own name on English and Japanese pages", () => {
+    expect((["en", "ja"] as const).flatMap((shownIn) => (["en", "ar", "ja"] as const).map((language) => localeName(shownIn, language)))).toEqual([
+      "English", "العربية", "日本語",
+      "English", "العربية", "日本語",
+    ]);
+  });
+  it("names them in Arabic on an Arabic page, Arabic kept as it names itself", () => {
+    expect((["en", "ar", "ja"] as const).map((language) => localeName("ar", language))).toEqual(["الإنجليزية", "العربية", "اليابانية"]);
+  });
+  it("gives a name its own language only where it is written in that language", () => {
+    expect([nameLang("en", "ja"), nameLang("ja", "en"), nameLang("en", "ar")]).toEqual([{ lang: "ja" }, { lang: "en" }, { lang: "ar" }]);
+    expect([nameLang("ar", "en"), nameLang("ar", "ja")]).toEqual([{}, {}]);
   });
 });

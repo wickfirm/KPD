@@ -118,6 +118,21 @@ export function localizeHtmlLinks(html: string, locale: Locale): string {
 /// How each language names itself, always in that language.
 export const localeNames: Record<Locale, string> = { en: "English", ar: "العربية", ja: "日本語" };
 
+/// How an Arabic page names the languages: in Arabic, as the client's reviewers
+/// chose on 17 Dec 2026 (their rows nav.langEnglish and nav.langJapanese).
+const localeNamesInArabic: Record<Locale, string> = { en: "الإنجليزية", ar: "العربية", ja: "اليابانية" };
+
+/// The name of a language as a page in `shownIn` writes it. Only an Arabic page
+/// writes the names in Arabic; every other page keeps each language's own name.
+export function localeName(shownIn: Locale, language: Locale): string {
+  return shownIn === "ar" ? localeNamesInArabic[language] : localeNames[language];
+}
+
+/// The language a page's names are written in, for a `lang` attribute: on an
+/// Arabic page they are Arabic words, so the page's own language carries them
+/// and nothing is set; elsewhere each name is its own language.
+export const nameLang = (shownIn: Locale, language: Locale): { lang?: Locale } => (shownIn === "ar" ? {} : { lang: language });
+
 /// How the CMS calls each language. The CMS itself stays in English.
 export const languageNames: Record<Locale, string> = { en: "English", ar: "Arabic", ja: "Japanese" };
 
