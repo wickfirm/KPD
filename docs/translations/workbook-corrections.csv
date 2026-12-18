@@ -1,0 +1,13 @@
+﻿"#","Page / area","Key (do not edit)","English","Arabic","Japanese","Notes","Status"
+"109","Contact","contact.termsText","I have read and agree to Kasumigaseki Properties Development's [Terms and Conditions](/terms) and [Privacy Policy](/privacy-policy).","لقد قرأت [الشروط والأحكام](/terms) و[سياسة الخصوصية](/privacy-policy) الخاصة بشركة كاسوميغاسيكي للتطوير العقاري، وأوافق عليهما.","霞ヶ関プロパティーズ・デベロップメントの[利用規約](/terms)および[プライバシーポリシー](/privacy-policy)を読み、同意します。","Correction of the client's file of 17 Dec 2026, made on 18 Dec: its review dropped this row's two link markers, so ""Terms and Conditions"" and ""Privacy Policy"" would have been plain words on the Arabic Contact page. They are put back around the same words the cell of 25 Nov had them around, as this row's own note asks. The Arabic wording is the client's, as reviewed.","Draft"
+"126","History","legacy.timeline[0].body","Founded in 2011, Kasumigaseki takes its name from the Japanese expression meaning “The Barrier of Haze.”
+Rooted in the story of an ancient checkpoint overlooking distant lands through the haze, the name evokes perspective, foresight, and the vision to look beyond the horizon.
+Today, Kasumigaseki is synonymous with Japan’s central government district, a symbol of the nation’s resilience, enduring infrastructure, and long-term vision.","تأسست كاسوميغاسيكي عام 2011، ويعود اسمها إلى تعبير ياباني يعني «حاجز الضباب».
+تعود جذور الاسم إلى قصة نقطة عبور قديمة كانت تطلّ عبر الضباب على أراضٍ بعيدة، ليحمل في طيّاته معاني سعة الأفق وبُعد النظر والقدرة على استشراف ما وراء الأفق.
+واليوم، بات اسم كاسوميغاسيكي يرتبط بالحي الحكومي المركزي في اليابان، الذي يشكّل رمزاً لقدرة البلاد على الصمود ومتانة بنيتها التحتية ورؤيتها طويلة الأمد.","2011年に創業した霞ヶ関は、「霞の関（せき）」を意味する日本語の言葉にその名を由来しています。
+霞の向こうに遠い地を望む、古の関所の物語に根ざしたこの名は、広い視野、先見性、そして地平線の先を見通すビジョンを想起させます。
+今日、霞ヶ関は日本の中央官庁街の代名詞であり、国の強靭さ、揺るぎないインフラ、長期的なビジョンの象徴となっています。","Correction of the client's file of 17 Dec 2026, made on 18 Dec: its review joined the third paragraph of this entry to the second (the English has three). The break is put back before the paragraph that starts with the Arabic for ""Today"". The Arabic wording is the client's, as reviewed.","Draft"
+"257","seven x seven (development page)","chrome.enquireHeading","Arrange a private
+viewing.","رتّب معاينة
+خاصة.","プライベート内覧の
+ご予約。","Correction of the client's file of 17 Dec 2026, made on 18 Dec: its review dropped the line break of this two-line heading, from the English cell and the Arabic one, while the words stayed the same. The break is put back as the page shows the heading, so the row still matches the site's English and the dictionary's built-in wording.","Draft"

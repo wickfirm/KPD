@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { localeNames, pageInLocale, type Locale } from "@/lib/locales";
+import { localeName, nameLang, pageInLocale, type Locale } from "@/lib/locales";
 import { t } from "@/lib/i18n";
 
 /// Links to the same page in the site's other published languages.
@@ -44,10 +44,10 @@ export function LanguageSwitcher({ locale, published, variant }: { locale: Local
             <li key={language} className="kpd-lang-item">
               {index ? <span className="kpd-lang-sep" aria-hidden="true" /> : null}
               {language === locale ? (
-                <span className="kpd-lang-current" lang={language} aria-current="true">{localeNames[language]}</span>
+                <span className="kpd-lang-current" {...nameLang(locale, language)} aria-current="true">{localeName(locale, language)}</span>
               ) : (
                 // A plain anchor on purpose: it must be a full page load, not a router navigation.
-                <a className="kpd-lang-link" lang={language} hrefLang={language} href={pageInLocale(pathname ?? "/", language)}>{localeNames[language]}</a>
+                <a className="kpd-lang-link" {...nameLang(locale, language)} hrefLang={language} href={pageInLocale(pathname ?? "/", language)}>{localeName(locale, language)}</a>
               )}
             </li>
           ))}

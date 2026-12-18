@@ -27,7 +27,7 @@ describe("a built-in label", () => {
 
   it("reads in the page's language where the page shows the built-in wording", () => {
     expect(builtInLabel("ja", "Why Dubai", "Why Dubai", "invest.capBenefits")).toBe("なぜドバイなのか");
-    expect(builtInLabel("ar", "Call", "Call", "contactLabels.call")).toBe("اتصال");
+    expect(builtInLabel("ar", "Call", "Call", "contactLabels.call")).toBe("اتصل");
   });
 
   it("is left as it is when it is a wording of the editor's own — or a translation saved on a language's tab", () => {
