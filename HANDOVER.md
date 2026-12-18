@@ -524,9 +524,9 @@ Nothing moved and nothing was deleted. They stay at their public addresses under
 
 **Key files:** `src/lib/cv.ts` and `cv.test.ts`; `src/app/api/contact/cv/[...file]/route.ts`; `src/app/api/contact/attachment/route.ts`; `src/app/api/contact/route.ts` (`siteUrl`); `src/lib/form-notify.ts` and its test; `src/lib/attachments.ts` (`CV_FOLDER`, `isAttachmentObject`) and its test; `src/app/admin/(dashboard)/submissions/page.tsx`.
 
-## 16. Client feedback of 18 Dec 2026: the News button, the broker documents, the landing page's editor and the Careers email (branch `cms/feedback-18-dec`, pull request #64)
+## 16. Client feedback of 18 Dec 2026: the News button, the broker documents, the landing page's editor and the Careers email — LIVE (branch `cms/feedback-18-dec`, pull request #64, merged 18 Dec 2026)
 
-Brief (the user, 18 Dec 2026, late at night, passing on the client's list with eight screenshots, to be worked through while they slept): (1) is the "Contact KPD" button of a news article editable in the CMS, and if not, make it so; (2) on the contact page / broker registration form, a field where a broker uploads up to two documents (for example a signed agreement), downloadable from the CMS, whose field name is editable in the CMS; (3) nine points on the seven x seven landing page, (a) to (i) below; (4) Careers enquiries from the Contact page should reach `dubai_hr@kasumigaseki.co.jp`, but HR receives none although the client changed the address in the CMS: "check and fix this". Made from `main` `0928d7b`. **Pull request #64 (https://github.com/wickfirm/KPD/pull/64), open for the user's word when this was written; nothing is merged and nothing was written to production.** The rules for everyday work are in `AGENTS.md` under "The landing page's editable lists and buttons".
+Brief (the user, 18 Dec 2026, late at night, passing on the client's list with eight screenshots, to be worked through while they slept): (1) is the "Contact KPD" button of a news article editable in the CMS, and if not, make it so; (2) on the contact page / broker registration form, a field where a broker uploads up to two documents (for example a signed agreement), downloadable from the CMS, whose field name is editable in the CMS; (3) nine points on the seven x seven landing page, (a) to (i) below; (4) Careers enquiries from the Contact page should reach `dubai_hr@kasumigaseki.co.jp`, but HR receives none although the client changed the address in the CMS: "check and fix this". Made from `main` `0928d7b`. **Pull request #64 (https://github.com/wickfirm/KPD/pull/64) was open for the user's word when this was written; nothing was written to production by hand. It was merged the same morning, on the user's word ("Go ahead and merge please"), as `93c8355` and is live** ("Merged and live" below). The rules for everyday work are in `AGENTS.md` under "The landing page's editable lists and buttons".
 
 ### The button at the end of an article
 - **It was built into the page** ("Contact KPD", linking to `/contact`). It is two boxes under **Pages → News → At the end of an article**: *Contact button text* and *Contact button link*. Blank keeps the page's own wording and link. On another language's page the link keeps the language (`/ja/…`); the page's own wording reads in that language; an edited wording shows as saved until it is translated on that language's tab (`articleContactLabel` is a text key, its link is shared).
@@ -552,7 +552,7 @@ Each line: what the client saw, why, and what it is now. All of it is edited in 
 - **Found while rehearsing, and fixed; it was so on the live site too:** on a computer the "explore residences" button under the residences text could not be clicked. Its container ignores the mouse so that the picture behind it can be scrolled, and the button inherited that (on the live page its `pointer-events` computes to `none`). It takes the click now.
 - Files: `src/components/public/sxs/{SevenXSevenFresh,MobilePublicSite,SectionCta}.tsx`; `src/lib/{sxs-content,sxs-form,sxs-amenity-icons,cta-link,sxs-defaults}.ts`; `(dashboard)/seven-x-seven/{sxs-form.tsx,actions.ts}`; `src/app/(sxs-page)/sxs.css` (its button rules name `a.everly-cta` beside the button: keep that in step); `admin.css` (`.cms-icon-choice`).
 
-**What changes on the live page when this is merged, before anyone edits anything**
+**What changed on the live page at the merge, before anyone edited anything** (found so on production after the deployment, under "Merged and live")
 - The landing page: the grid shows the sixteenth amenity, "Pool View deck", with the sun icon, and the highlight stays in step with the pictures to the end; the hero's kicker is not in capitals; the residences button can be clicked; a phone's interiors strip shows the closing picture too (the list's last one), so phone and computer show the same pictures. Nothing else: with the page's content as it is, the HTML of the three language pages differs from `main`'s by those grid entries only.
 - The Brokers page: the two "Additional documents" boxes under the documents list.
 - The article pages, Contact and every other page: identical.
@@ -563,6 +563,52 @@ Each line: what the client saw, why, and what it is now. All of it is edited in 
 - The live Contact page publishes the saved routing: the Careers form posts `recipientKey: "contactCareers"`, and the site's settings hold `dubai_hr@kasumigaseki.co.jp` for it (the default address, `info.kpd@…`, is what the other forms use). `/api/contact` addresses that email to the Careers recipient only (`recipientFor`; `cv.test.ts` covers it). The mail service is configured on Vercel and the sending domain is verified (`resend._domainkey.send.kpd.ae`).
 - So if `info.kpd@` still receives Careers mail, one of these is happening: `dubai_hr@kasumigaseki.co.jp` is an alias or a distribution list that includes it; a rule or a forward on the Microsoft 365 side moves it; the mail is held back before HR's inbox; or what was looked at was sent before the address was changed.
 - **To see where one message's email went**, from the deployment on: Messages shows `Email: Sent to <address> (mail reference <id>)` in each message's footer, in red as `Not sent: <reason>` when the mail service refused it, and `none recorded` where no email was tried at all (the form has no recipient, emails are switched off, or the message is older than this line). The reference finds that one email in the mail service's log, where delivery itself is recorded. A filter **Email not sent** lists the refused ones.
+- **Still open on 18 Dec 2026:** the user ran the two queries below in Supabase to see the two ends of it (the address the site holds, and where the latest Careers messages went). What they show decides the next step: an address other than `dubai_hr@…` on the `contactCareers` line is the website's and is changed in **Form delivery routing**; a `Sent to dubai_hr@…` line under a message HR did not receive is the mail's (the reference finds it in Resend's log, and what happens to it after that is on the Microsoft 365 side).
+
+**Two read-only queries for the Supabase SQL Editor** (one at a time), for the user; also in the pull request's page.
+- **The first version of the second one was given to the user without being run, and failed in the editor**: `unnest` on a column that is `jsonb`, and column names in snake_case where the table's are camelCase and quoted (`"createdAt"`, `"inquiryType"`). **Run a query for the user on the private copy before it leaves** (`%TEMP%\kpd-feedback\tools\test-careers-sql.mjs` runs these two as they are, then the second word for word against a temporary table of awkward rows: a missing list, an object, a blank, a repeated line). The unguarded form *did* fail there (`cannot extract elements from an object`).
+- A message's type is stored under the label its form has in the CMS (today "Job Inquiry"); `details` is a list of `{label, value}`. `Delivery recipient` stands on a message since 12 Nov 2026; `Email notification` since the deployment of 18 Dec 2026.
+
+```sql
+-- Where each form's email is sent. The Careers form is contactCareers.
+-- Read-only. One line per form, then the default address.
+select r.form, r.address
+from site_settings s
+cross join lateral (
+  select key as form, value as address
+  from jsonb_each_text(
+    case when jsonb_typeof(s.value->'recipients') = 'object' then s.value->'recipients' else '{}'::jsonb end
+  )
+) as r
+where s.key = 'global'
+union all
+select 'default address (a form that has none of its own)', s.value->>'email'
+from site_settings s
+where s.key = 'global'
+order by 1;
+```
+
+```sql
+-- The latest Careers messages from the Contact page: the address each was sent to
+-- and what became of the team's copy by email. Read-only.
+-- "none recorded" means no email was tried, or the message is older than the release of 18 Dec 2026.
+select c."createdAt" as received,
+       c."inquiryType" as form,
+       c.status,
+       case when jsonb_typeof(c.details) = 'array' then
+         (select e->>'value' from jsonb_array_elements(c.details) e where e->>'label' = 'Delivery recipient' limit 1)
+       end as sent_to,
+       coalesce(
+         case when jsonb_typeof(c.details) = 'array' then
+           (select e->>'value' from jsonb_array_elements(c.details) e where e->>'label' = 'Email notification' limit 1)
+         end,
+         'none recorded'
+       ) as email_outcome
+from contact_submissions c
+where c."inquiryType" ~* 'job|career'
+order by c."createdAt" desc
+limit 20;
+```
 
 ### Decisions
 - **The user's, from the brief:** the broker field takes up to two documents and its name is editable; the News button is editable; Careers was to be checked and fixed.
@@ -582,8 +628,15 @@ Each line: what the client saw, why, and what it is now. All of it is edited in 
   - *The broker form:* the field name saved in the CMS ("Signed agreement 832") is the form's; one listed document and two additional ones were sent; Messages lists "Trade License / Commercial License", "Signed agreement 832 1" and "Signed agreement 832 2"; each download from Messages is byte for byte the file that went up, saved under its own name; the footer reads "Email: none recorded" and the filter "Email not sent" lists none.
 - **On the live page, read only** (a browser that loaded no tracker): the kicker's text is lowercase in the HTML and the style puts it in capitals; the grid holds 15 and the pictures 16; the hero's light logo is the default white one and the dark one the client's upload; the residences button's `pointer-events` is `none`.
 
+### Merged and live (18 Dec 2026, on the user's word "Go ahead and merge please")
+- `origin/main` was still `0928d7b` at the merge (the branch 8 ahead, 0 behind; no other pull request had landed), so the tree verified above is the one merged. Merge commit `93c8355`; `main`'s tree equals the branch head's (`a0b775b`).
+- **The live site after the deployment.** The landing page's grid answered 16 first (15 before); then the 53 public addresses were captured again (`%TEMP%\kpd-feedback\live-after-merge`, against `live-before-merge`, taken the same morning): **47 identical** once build-given names are left out, and **the six that differ are the intended ones**: the three landing pages (the sixteenth grid entry, "Pool View deck" with the sun, in each language in its own words) and the three Brokers pages (the "Additional documents" block under its default name). Each difference is an addition; nothing was removed. The delivered `site.css` is among the identical.
+- **In a browser on the live site, every request to another host refused** (`%TEMP%\kpd-feedback\tools\live-after.mjs`, `live-logo.mjs`): the kicker "seven x seven Residences" computes to `text-transform: none`, on a computer and on a phone; the residences button computes to `pointer-events: auto` (its container stays `none`, as it must); an article ends with "Contact KPD" → `/contact`; the registration form holds the two new file boxes, neither required, and **no field of the form is required** (the three required inputs on that page belong to the site's inquiry form, which the delivered script injects on every page, and the fourth to the footer's newsletter box); a phone's interiors strip shows the ten pictures, the last one too; after the page's opening animation the hero's two logo pictures lie in one box (139 × 186 on a 1440-wide screen). *Before that animation the box is empty and both pictures measure 0 high: it is not a fault.*
+- **Left for the client, because it is an edit and not code:** the hero still shows the white logo, since **the Hero logo box is empty on production**; their white-outline logo (uploaded 11 Dec, 5089 × 3207) sits in **Black logo**. It shows in the hero once it is put in **Hero logo**. The sixteenth amenity is in the grid by itself; every other point of (a) to (i) shows once they make the edit.
+
 ### Not verified
 - **The client's bucket and Resend:** every upload and download above went through the stand-in. One real broker registration with documents after the deployment is the test.
+- **The hero logo on production:** the box is live and an upload through the CMS's own box was rehearsed against the stand-in; nobody has put a picture in it on production yet.
 - Safari and Firefox, and a real phone (the phone page was driven in Chrome's phone emulation).
 - The mail service's own log, and what becomes of a Careers email on the Microsoft 365 side.
 
