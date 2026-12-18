@@ -2255,6 +2255,7 @@
 :where(html[dir="rtl"]) main.g21 .g21-docs__n{padding-top:0.4em}
 :where(html[dir="rtl"]) main.g21 .g21-br-card .g21-btn{padding-block:10px;text-align:center}
 :where(html[dir="rtl"]) main.g21 #broker-registration,:where(html[dir="rtl"]) main.g21 #broker-documents{scroll-margin-top:calc(var(--g21-header-offset, 78px) + 12px)}
+:where(html[dir="rtl"]) main.g21 .g21-extra{margin-top:18px;padding-top:18px;border-top:1px dashed #D6D3CB}
 /* ── resets: sxs.css ───────────────────────────────────────────────────────────── */
 :where(html[dir="rtl"]) .form-honeypot{left:auto !important}
 :where(html[dir="rtl"]) .fresh-hero-gallery{left:auto}

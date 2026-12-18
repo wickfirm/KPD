@@ -2,8 +2,8 @@
 
 import { FormEvent, useState } from "react";
 import { BROKER_RECIPIENT_KEY, BROKER_REGISTRATION_TYPE, type BrokerRegistrationContent } from "@/lib/brokers-defaults";
-import { brokerRegistrationDraft, registrationSaysNothing } from "@/lib/broker-registration";
-import { MAX_DOCUMENT_BYTES } from "@/lib/attachments";
+import { brokerRegistrationDraft, documentField, extraDocumentField, registrationSaysNothing, registrationUploads } from "@/lib/broker-registration";
+import { MAX_DOCUMENT_BYTES, MAX_EXTRA_DOCUMENTS } from "@/lib/attachments";
 import { arrowGlyph, localeHref, type Locale } from "@/lib/locales";
 import { formMessage, t } from "@/lib/i18n";
 import { contactError } from "@/lib/submission-language";
@@ -11,7 +11,9 @@ import { dialCodeLabel, looksLikePhone, PHONE_COUNTRIES } from "@/lib/phone";
 import { trackFormSuccess } from "@/lib/tracking";
 
 /// The registration form of the Brokers page (/brokers): the company's details,
-/// the contact person's, one upload per document, and consent.
+/// the contact person's, one upload per document, a field for up to two more
+/// files (anything else a broker should send, such as a signed agreement), and
+/// consent.
 ///
 /// No field is required (the user's decision of 15 Dec 2026): a broker sends what
 /// they have, and only a form that says nothing at all is not sent.
@@ -42,9 +44,12 @@ const isDocumentFile = (name: string) => /\.(pdf|jpe?g|png)$/i.test(name);
 export function BrokerRegistrationForm({ locale, content, english, group }: { locale: Locale; content: BrokerRegistrationContent; english: BrokerRegistrationContent; group: string }) {
   const documents = content.documents;
   const postedNames = english.documents;
+  // The "additional documents" field: not on the page while its name is empty.
+  const extraLabel = content.extraDocumentsLabel.trim();
+  const extraPosted = english.extraDocumentsLabel.trim();
   const [status, setStatus] = useState("");
   const [pending, setPending] = useState(false);
-  const [fileNames, setFileNames] = useState<Record<number, string>>({});
+  const [fileNames, setFileNames] = useState<Record<string, string>>({});
   const [country, setCountry] = useState<string>(PHONE_COUNTRIES[0]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -59,16 +64,12 @@ export function BrokerRegistrationForm({ locale, content, english, group }: { lo
       setStatus(formMessage(locale, "Please enter a valid phone number.", "form.invalidPhone"));
       return;
     }
-    const files = documents.map((_, index) => {
-      const entry = data.get(`Document ${index + 1}`);
-      return entry instanceof File && entry.size > 0 ? entry : null;
-    });
+    const files = registrationUploads({ data, documents, postedNames, extraLabel, extraPosted });
     // Checked here too, in the visitor's language, before anything is sent.
-    for (const [index, file] of files.entries()) {
-      if (!file) continue;
-      const problem = file.size > MAX_DOCUMENT_BYTES ? "form.documentTooLarge" : !isDocumentFile(file.name) ? "form.documentType" : "";
+    for (const upload of files) {
+      const problem = upload.file.size > MAX_DOCUMENT_BYTES ? "form.documentTooLarge" : !isDocumentFile(upload.file.name) ? "form.documentType" : "";
       if (problem) {
-        setStatus(t(locale, problem, { name: documents[index] }));
+        setStatus(t(locale, problem, { name: upload.shown }));
         return;
       }
     }
@@ -90,7 +91,7 @@ export function BrokerRegistrationForm({ locale, content, english, group }: { lo
       authority: data.get("Authority") === "on",
       files: stored,
     });
-    const attached = files.flatMap((file, index) => (file ? [{ label: postedNames[index] ?? documents[index], value: file.name }] : []));
+    const attached = files.map(({ file, posted }) => ({ label: posted, value: file.name }));
     // No field is required, but a form that says nothing at all is not sent.
     if (registrationSaysNothing(draft(attached))) {
       setStatus(contactError(locale, "registrationEmpty"));
@@ -99,19 +100,18 @@ export function BrokerRegistrationForm({ locale, content, english, group }: { lo
     setPending(true);
     try {
       const stored: { label: string; value: string }[] = [];
-      for (const [index, file] of files.entries()) {
-        if (!file) continue;
+      for (const { file, number, posted } of files) {
         setStatus(formMessage(locale, "Uploading your documents…", "form.uploadingDocuments"));
         const uploadForm = new FormData();
         uploadForm.append("file", file);
         uploadForm.append("group", group);
-        uploadForm.append("index", String(index + 1));
+        uploadForm.append("index", String(number));
         const uploadResponse = await fetch("/api/brokers/document", { method: "POST", body: uploadForm });
         const uploadResult = await uploadResponse.json().catch(() => ({}));
         if (!uploadResponse.ok || typeof uploadResult.ref !== "string") {
           throw new Error((locale === "en" ? uploadResult.error : "") || formMessage(locale, "A document could not be uploaded. Please try again.", "form.documentUploadFailed"));
         }
-        stored.push({ label: postedNames[index] ?? documents[index], value: uploadResult.ref });
+        stored.push({ label: posted, value: uploadResult.ref });
       }
       setStatus(formMessage(locale, "Sending your registration…", "form.sendingRegistration"));
       const registration = draft(stored);
@@ -164,11 +164,20 @@ export function BrokerRegistrationForm({ locale, content, english, group }: { lo
         {documents.map((name, index) => <div className="g21-fld" key={`${index}-${name}`}>
           <span>{index + 1}. {name}</span>
           <label className="g21-file">
-            <input type="file" name={`Document ${index + 1}`} accept=".pdf,.jpg,.jpeg,.png" onChange={(event) => setFileNames((names) => ({ ...names, [index]: event.target.files?.[0]?.name ?? "" }))} />
+            <input type="file" name={documentField(index)} accept=".pdf,.jpg,.jpeg,.png" onChange={(event) => setFileNames((names) => ({ ...names, [index]: event.target.files?.[0]?.name ?? "" }))} />
             <b>{t(locale, "form.chooseFile")}</b><span>{fileNames[index] || t(locale, "form.documentFile")}</span>
           </label>
         </div>)}
       </div>
+      {extraLabel ? <div className="g21-fld g21-extra" id="broker-extra-documents">
+        <span>{extraLabel}</span>
+        <div className="g21-row">
+          {Array.from({ length: MAX_EXTRA_DOCUMENTS }, (_, index) => index + 1).map((number) => <label className="g21-file" key={number}>
+            <input type="file" name={extraDocumentField(number)} accept=".pdf,.jpg,.jpeg,.png" onChange={(event) => setFileNames((names) => ({ ...names, [`extra-${number}`]: event.target.files?.[0]?.name ?? "" }))} />
+            <b>{t(locale, "form.chooseFile")}</b><span>{fileNames[`extra-${number}`] || t(locale, "form.documentFile")}</span>
+          </label>)}
+        </div>
+      </div> : null}
     </fieldset>
 
     <label className="g21-fld"><span>{t(locale, "form.message")}</span><textarea name="Message" placeholder={content.messagePrompt}></textarea></label>

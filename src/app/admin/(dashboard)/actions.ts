@@ -36,6 +36,7 @@ import { deleteSeoOverride, loadSeoOverride, saveSeoOverride } from "@/lib/seo-s
 import { developmentDescription, developmentTitle, pageSeo, withBrand } from "@/lib/seo";
 import { contactInquiryDefaults } from "@/lib/contact-inquiry-content";
 import { brokerRegistrationDefaults } from "@/lib/brokers-defaults";
+import { MAX_LISTED_DOCUMENTS } from "@/lib/attachments";
 import { detectLang, normalizePressItems, resolvePressItems, splitGoogleNewsTitle, type PressItem } from "@/lib/press-coverage";
 import { DEFAULT_LOCALE, languageNames, type Locale } from "@/lib/locales";
 import { localesSettingKey } from "@/lib/published-locales";
@@ -850,6 +851,8 @@ function buildStaticPageContent(slug: string, formData: FormData): { content: Re
       documentsHeading: text("brokerDocumentsHeading", brokerRegistrationDefaults.documentsHeading),
       documentsNote: text("brokerDocumentsNote", brokerRegistrationDefaults.documentsNote),
       documents: documents.length ? documents : brokerRegistrationDefaults.documents,
+      // The field's name as typed: an empty box hides the field, so nothing is filled in for it.
+      ...(formData.has("brokerExtraDocumentsLabel") ? { extraDocumentsLabel: String(formData.get("brokerExtraDocumentsLabel") ?? "").trim() } : {}),
       formHeading: text("brokerFormHeading", brokerRegistrationDefaults.formHeading),
       formCtaLabel: text("brokerFormCtaLabel", brokerRegistrationDefaults.formCtaLabel),
       messagePrompt: text("brokerMessagePrompt", brokerRegistrationDefaults.messagePrompt),
@@ -860,6 +863,11 @@ function buildStaticPageContent(slug: string, formData: FormData): { content: Re
       submitLabel: text("brokerSubmitLabel", brokerRegistrationDefaults.submitLabel),
     };
   })() : null;
+  // The listed documents and the form's additional uploads are stored side by side under numbers
+  // (src/lib/attachments.ts): a list this long would reach the additional documents' places.
+  if (brokerRegistration && brokerRegistration.documents.length > MAX_LISTED_DOCUMENTS) {
+    return { error: `The documents list can hold up to ${MAX_LISTED_DOCUMENTS} lines. Remove the extra lines and save again.` };
+  }
   const headingStyle = textStyleFromForm(formData, "pageHeading");
   const introStyle = textStyleFromForm(formData, "pageIntro");
   // Legal pages: the contact block at the end (blank fields keep the standard wording).

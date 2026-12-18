@@ -31,7 +31,7 @@ export const pageTextFields = [
   "contactSalesLabel", "contactCustomerLabel", "contactChannelLabel", "contactJobLabel", "contactPressLabel",
   "contactSalesMessagePrompt", "contactCustomerMessagePrompt", "contactChannelMessagePrompt", "contactJobMessagePrompt", "contactPressMessagePrompt",
   // The wording of the Brokers page: the documents list (one document a line) and the form's text.
-  "brokerKicker", "brokerDocumentsHeading", "brokerDocumentsNote", "brokerDocuments",
+  "brokerKicker", "brokerDocumentsHeading", "brokerDocumentsNote", "brokerDocuments", "brokerExtraDocumentsLabel",
   "brokerFormHeading", "brokerSubmitLabel", "brokerFormCtaLabel", "brokerMessagePrompt",
   "brokerContactHeading", "brokerContactText", "brokerTermsText", "brokerAuthorityText",
   "seoTitle", "seoDescription",

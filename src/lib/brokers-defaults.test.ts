@@ -47,5 +47,7 @@ describe("the Brokers page's content", () => {
     // A translation never adds an eleventh document, and never reaches a key that is not text.
     expect(mergeLocale(english, { documents: [...english.documents, "Extra"], submitLabel: "أرسل" }).documents).toHaveLength(10);
     expect(mergeLocale(english, { type: "something-else" })).toEqual(english);
+    // The name of the additional documents field is wording too.
+    expect(mergeLocale(english, { extraDocumentsLabel: "مستندات إضافية" }).extraDocumentsLabel).toBe("مستندات إضافية");
   });
 });

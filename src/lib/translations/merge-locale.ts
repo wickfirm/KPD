@@ -73,6 +73,7 @@ export const TEXT_KEYS: ReadonlySet<string> = new Set([
   "termsText", "marketingText", "quickCallLabel", "quickEmailLabel",
   // Brokers page wording (its block is "broker-registration")
   "documentsKicker", "documentsHeading", "documentsNote", "formCtaLabel", "messagePrompt", "authorityText",
+  "extraDocumentsLabel",
   // The choices of a form, one entry to a line (the Contact page's three lists,
   // the pop-up's interests, the landing page's). The page shows an entry in its
   // language and posts the English entry at the same position of the list.

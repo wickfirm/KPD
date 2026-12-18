@@ -7,8 +7,40 @@
 /// src/lib/submission-language.ts), which asks a registration for nothing
 /// where every other form needs a name, an email and a message.
 
+import { extraDocumentIndex, MAX_EXTRA_DOCUMENTS } from "@/lib/attachments";
 import { withDialCode } from "@/lib/phone";
 import type { SubmissionDetail } from "@/lib/submissions";
+
+/// One upload of the registration form: the file the visitor picked, the place
+/// it is stored under in the bucket, the name it is shown under on the page
+/// (`shown`, in the visitor's language) and the name it is posted under
+/// (`posted`, always English, as the Messages screen shows it).
+export type RegistrationUpload = { file: File; number: number; shown: string; posted: string };
+
+/// The form field of each listed document: "Document 1", "Document 2"…
+export const documentField = (index: number) => `Document ${index + 1}`;
+/// The form fields of the "additional documents" field: "Additional document 1" and "2".
+export const extraDocumentField = (number: number) => `Additional document ${number}`;
+
+/// The files the visitor picked, in the order the form shows them: one for each
+/// listed document, then the ones under `extraLabel` (the field is not on the
+/// page when its name is empty). A listed document is stored under its number
+/// in the list; an additional one under the first free numbers from the top, so
+/// the two never share a place.
+export function registrationUploads(input: { data: FormData; documents: string[]; postedNames: string[]; extraLabel: string; extraPosted: string }): RegistrationUpload[] {
+  const { data, documents, postedNames, extraLabel, extraPosted } = input;
+  const picked = (field: string) => {
+    const entry = data.get(field);
+    return entry instanceof File && entry.size > 0 ? entry : null;
+  };
+  const rows: Array<Omit<RegistrationUpload, "file"> & { file: File | null }> = [
+    ...documents.map((name, index) => ({ file: picked(documentField(index)), number: index + 1, shown: name, posted: postedNames[index] ?? name })),
+    ...Array.from({ length: MAX_EXTRA_DOCUMENTS }, (_, index) => index + 1).flatMap((number) => (extraLabel && extraDocumentIndex(number) !== null
+      ? [{ file: picked(extraDocumentField(number)), number: extraDocumentIndex(number)!, shown: extraLabel, posted: `${extraPosted || extraLabel} ${number}` }]
+      : [])),
+  ];
+  return rows.flatMap(({ file, ...rest }) => (file ? [{ file, ...rest }] : []));
+}
 
 export type RegistrationAnswers = {
   title: string;
