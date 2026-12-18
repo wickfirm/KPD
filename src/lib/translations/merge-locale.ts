@@ -66,6 +66,8 @@ export const TEXT_KEYS: ReadonlySet<string> = new Set([
   "headline", "alt", "note", "minutes", "tabOne", "tabTwo", "tabThree", "tabPenthouse", "unit",
   "consent", "copyright", "primary", "secondary", "submit", "description",
   "detail", "size", "number", "legend",
+  // the box over the residences picture: its small label and its line (its button's link is shared)
+  "factLabel", "factText",
   // Contact page wording
   "salesLabel", "customerLabel", "channelLabel", "jobLabel",
   "salesMessagePrompt", "customerMessagePrompt", "channelMessagePrompt", "jobMessagePrompt", "pressMessagePrompt",

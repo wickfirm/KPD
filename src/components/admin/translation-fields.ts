@@ -79,13 +79,15 @@ export const moduleSharedLabels = ["Optional link"] as const;
 
 export const sxsTextFields = [
   "seoTitle", "seoDescription",
-  "heroEyebrow", "heroHeadline", "heroBody", "aboutHeadline", "aboutBody", "manifestoBody",
-  "apartmentsHeadline", "apartmentsBody", "galleryHeadline", "galleryNote", "exteriorHeadline", "exteriorBody",
-  "amenitiesHeadline", "communityHeadline", "communityBody", "locationHeadline", "locationBody",
+  "heroEyebrow", "heroHeadline", "heroBody", "aboutHeadline", "aboutBody", "aboutFactLabel", "aboutFactText", "manifestoBody",
+  "apartmentsHeadline", "apartmentsBody", "apartmentsCtaLabel", "galleryHeadline", "galleryNote",
+  "exteriorHeadline", "exteriorBody", "exteriorCtaLabel", "exteriorNote",
+  "amenitiesHeadline", "amenitiesEyebrow", "communityHeadline", "communityBody", "locationHeadline", "locationBody",
   "tabOne", "tabTwo", "tabThree", "tabPenthouse", "floorHeadline",
   "paymentHeadline", "paymentBody",
   "registerHeadline", "registerBody", "consent", "footerBody", "footerCopyright",
   "ctaPrimary", "ctaSecondary", "ctaSubmit",
 ] as const;
 /// Boxes of the landing page that look like text but hold an anchor, a position, a coordinate or a share.
+/// A button's link box is named, so it is locked by not being a text field.
 export const sxsSharedLabels = ["Section id", "Position", "Latitude", "Longitude", "Percent"] as const;

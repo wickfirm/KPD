@@ -2,29 +2,19 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Maximize2, Menu, X } from "lucide-react";
-import {
-  FaBuilding,
-  FaChildren,
-  FaCouch,
-  FaDroplet,
-  FaDumbbell,
-  FaElevator,
-  FaFireFlameCurved,
-  FaPersonPraying,
-  FaPersonRunning,
-  FaPersonSwimming,
-  FaShower,
-  FaSpa,
-  FaTree,
-  FaUmbrellaBeach,
-  FaWaterLadder,
-} from "react-icons/fa6";
+import { AMENITY_ICONS, type AmenityIconName } from "@/lib/sxs-amenity-icons";
+import type { CtaTarget } from "@/lib/cta-link";
 import { arrowGlyph, localeHref, type Locale } from "@/lib/locales";
 import { formMessage, t } from "@/lib/i18n";
 import { sxsWord } from "@/lib/sxs-language";
 import { LanguageSwitcher } from "../language-switcher";
+import { SectionCta } from "./SectionCta";
 
 type MediaItem = { src: string; alt: string; label?: string; position?: string };
+/// A picture of the interiors strip, as the editor's list holds it.
+type InteriorImage = { src: string; alt: string; caption: string };
+/// One amenity of the list in the CMS, with its icon.
+type Amenity = { src: string; alt: string; label: string; caption: string; icon: AmenityIconName };
 type NavigationItem = { id: string; label: string; progress: number };
 type FloorPlan = {
   image: string;
@@ -55,24 +45,33 @@ export type MobilePublicSiteProps = {
   aboutImage: string;
   aboutHeadline: string;
   aboutBody: string;
+  aboutCta: CtaTarget;
+  factLabel: string;
+  factText: string;
   manifesto: string;
   apartmentsHeadline: string;
   apartmentsBody: string;
-  apartmentScenes: MediaItem[];
+  apartmentImages: InteriorImage[];
+  apartmentsCta: CtaTarget;
+  apartmentsCtaLabel: string;
   galleryHeadline: string;
   galleryNote?: string;
   galleryScenes: MediaItem[];
   logo?: string;
+  /// The logo of the hero alone, where the editor saved one: a phone shows it in its header.
+  headerLogo?: string;
   markWhite?: string;
   markBlack?: string;
   mapImage?: string;
-  apartmentLead?: MediaItem[];
   exteriorImage: string;
   exteriorHeadline: string;
   exteriorBody: string;
+  exteriorCta: CtaTarget;
+  exteriorCtaLabel: string;
+  exteriorNote: string;
   amenitiesHeadline: string;
-  amenityScenes: MediaItem[];
-  amenityLabels: string[];
+  amenitiesEyebrow: string;
+  amenities: Amenity[];
   activeAmenity: number;
   onAmenityChange: (index: number) => void;
   communityHeadline: string;
@@ -110,6 +109,8 @@ export type MobilePublicSiteProps = {
   menuTransitioning: boolean;
   onMenuToggle: () => void;
   onNavigate: (progress: number, id?: string) => void;
+  /// Scrolls the page to one of its sections, by the id of its element.
+  onOpenSection: (sectionId: string) => void;
   modalOpen: boolean;
   onModalOpen: () => void;
   onModalClose: () => void;
@@ -138,8 +139,7 @@ export function MobilePublicSite(props: MobilePublicSiteProps) {
     amenityLockUntil.current = Date.now() + 900;
     props.onAmenityChange(index);
   };
-  const moveAmenity = (direction: number) => selectAmenity((props.activeAmenity + direction + props.amenityScenes.length) % props.amenityScenes.length);
-  const amenityIcons = [FaCouch, FaBuilding, FaElevator, FaShower, FaPersonSwimming, FaSpa, FaDumbbell, FaPersonPraying, FaDroplet, FaWaterLadder, FaUmbrellaBeach, FaChildren, FaPersonRunning, FaTree, FaFireFlameCurved];
+  const moveAmenity = (direction: number) => selectAmenity((props.activeAmenity + direction + props.amenities.length) % props.amenities.length);
   const openVideoFullscreen = () => {
     const video = videoRef.current;
     if (!video) return;
@@ -204,7 +204,7 @@ export function MobilePublicSite(props: MobilePublicSiteProps) {
     <main className={`mobile-public${props.preview ? " is-cms-preview" : ""}`}>
       <header className={`mobile-site-header${props.mobileScrolled ? " is-scrolled" : ""}${props.menuOpen ? " menu-open" : ""}`}>
           <a href="#home" aria-label={t(props.locale, "sxs.returnToHome")} onClick={(event) => { event.preventDefault(); props.onNavigate(0, "home"); }}>
-          <img src={props.logo ?? "/assets/brand/logo-stacked-white.png"} alt={t(props.locale, "sxs.mobileLogoAlt")} />
+          <img src={props.headerLogo ?? props.logo ?? "/assets/brand/logo-stacked-white.png"} alt={t(props.locale, "sxs.mobileLogoAlt")} />
         </a>
         <span>{activeNav?.label ?? sxsWord(props.locale, "home")}</span>
         <button type="button" aria-label={props.menuOpen ? t(props.locale, "sxs.closeNavigation") : t(props.locale, "sxs.openNavigation")} aria-expanded={props.menuOpen} onClick={props.onMenuToggle}>
@@ -249,8 +249,8 @@ export function MobilePublicSite(props: MobilePublicSiteProps) {
         <div className="mobile-section-copy mobile-light-copy">
           <h2>{props.aboutHeadline}</h2>
           <p>{props.aboutBody}</p>
-          <button className="mobile-outline-button" type="button" onClick={() => props.onNavigate(4)}>{props.secondaryCta}</button>
-          <div className="mobile-unit-fact"><span>{t(props.locale, "sxs.availableUnitTypes")}</span><strong>{t(props.locale, "sxs.residencesWithPenthouses")}</strong></div>
+          <SectionCta className="mobile-outline-button" label={props.secondaryCta} target={props.aboutCta} locale={props.locale} open={props.onOpenSection} />
+          <div className="mobile-unit-fact"><span>{props.factLabel}</span><strong>{props.factText}</strong></div>
         </div>
         <img className="mobile-about-image" src={props.aboutImage} alt={t(props.locale, "sxs.withinMeydanAlt")} />
       </section>
@@ -266,11 +266,11 @@ export function MobilePublicSite(props: MobilePublicSiteProps) {
           <h2>{t(props.locale, "sxs.interiors")}</h2>
           <h3>{props.apartmentsHeadline}</h3>
           <p>{props.apartmentsBody}</p>
-          <button className="mobile-solid-button" type="button" onClick={() => props.onNavigate(28.5)}>{t(props.locale, "sxs.exploreFloorPlans")}</button>
+          <SectionCta className="mobile-solid-button" label={props.apartmentsCtaLabel} target={props.apartmentsCta} locale={props.locale} open={props.onOpenSection} />
         </div>
         <div className="mobile-apartment-track" aria-label={t(props.locale, "sxs.apartmentGallery")}>
-          {[...(props.apartmentLead ?? [{ src: "/assets/sxs%20apartments/1.png", alt: t(props.locale, "sxs.livingRoomWorkspaceAlt") }, { src: "/assets/sxs%20apartments/2.png", alt: t(props.locale, "sxs.livingRoomWaterfrontAlt") }]), ...props.apartmentScenes].map((scene, index) => (
-            <figure key={`${scene.src}-${index}`}><img src={scene.src} alt={scene.alt} /><figcaption>{index === 1 ? t(props.locale, "sxs.designedForYourPace") : index === 2 ? t(props.locale, "sxs.slowMorningsShort") : index === 4 ? t(props.locale, "sxs.precisionYouCanFeel") : index === 5 ? t(props.locale, "sxs.oakAndWalnutShort") : String(index + 1).padStart(2, "0")}</figcaption></figure>
+          {props.apartmentImages.map((scene, index) => (
+            <figure key={`${scene.src}-${index}`}><img src={scene.src} alt={scene.alt} /><figcaption>{scene.caption || (index === 1 ? t(props.locale, "sxs.designedForYourPace") : index === 2 ? t(props.locale, "sxs.slowMorningsShort") : index === 4 ? t(props.locale, "sxs.precisionYouCanFeel") : index === 5 ? t(props.locale, "sxs.oakAndWalnutShort") : String(index + 1).padStart(2, "0"))}</figcaption></figure>
           ))}
         </div>
       </section>
@@ -285,17 +285,17 @@ export function MobilePublicSite(props: MobilePublicSiteProps) {
       <section className="mobile-exterior mobile-section" id="exterior">
         <img src={props.exteriorImage} alt={t(props.locale, "sxs.residencesExteriorAlt")} />
         <div className="mobile-exterior-shade" />
-        <div className="mobile-section-copy"><h2>{props.exteriorHeadline}</h2><p>{props.exteriorBody}</p><button className="mobile-outline-button" type="button" onClick={() => props.onNavigate(2)}>{t(props.locale, "sxs.exploreResidences")}</button></div>
-        <footer><span>{t(props.locale, "sxs.disconnectAtArrival")}</span><i /></footer>
+        <div className="mobile-section-copy"><h2>{props.exteriorHeadline}</h2><p>{props.exteriorBody}</p><SectionCta className="mobile-outline-button" label={props.exteriorCtaLabel} target={props.exteriorCta} locale={props.locale} open={props.onOpenSection} /></div>
+        <footer><span>{props.exteriorNote}</span><i /></footer>
       </section>
 
       <section className="mobile-amenities mobile-section" id="amenities">
-        <div className="mobile-section-copy mobile-light-copy"><p>{t(props.locale, "sxs.ownYourRitual")}</p><h2>{props.amenitiesHeadline}</h2></div>
+        <div className="mobile-section-copy mobile-light-copy"><p>{props.amenitiesEyebrow}</p><h2>{props.amenitiesHeadline}</h2></div>
         <figure className="mobile-amenity-feature" onTouchStart={(event) => { touchStart.current = event.touches[0].clientX; }} onTouchEnd={(event) => { const distance = event.changedTouches[0].clientX - touchStart.current; if (Math.abs(distance) > 42) moveAmenity((distance < 0 ? 1 : -1) * swipe); }}>
-          <div className="mobile-amenity-images">{props.amenityScenes.map((scene, index) => <img className={index === props.activeAmenity ? "is-active" : ""} src={scene.src} alt={scene.alt} key={scene.src} />)}</div>
-          <figcaption><span>{props.amenityLabels[props.activeAmenity]}</span><small>{String(props.activeAmenity + 1).padStart(2, "0")} / {String(props.amenityScenes.length).padStart(2, "0")}</small></figcaption>
+          <div className="mobile-amenity-images">{props.amenities.map((scene, index) => <img className={index === props.activeAmenity ? "is-active" : ""} src={scene.src} alt={scene.alt} key={`${scene.src}-${index}`} />)}</div>
+          <figcaption><span>{props.amenities[props.activeAmenity]?.caption || props.amenities[props.activeAmenity]?.label}</span><small>{String(props.activeAmenity + 1).padStart(2, "0")} / {String(props.amenities.length).padStart(2, "0")}</small></figcaption>
         </figure>
-        <div ref={amenityListRef} className="mobile-amenity-grid">{props.amenityLabels.map((label, index) => { const Icon = amenityIcons[index % amenityIcons.length]; return <button className={index === props.activeAmenity ? "is-active" : ""} type="button" onClick={() => selectAmenity(index)} key={`${label}-${index}`}><Icon aria-hidden="true" /><strong>{label}</strong></button>; })}</div>
+        <div ref={amenityListRef} className="mobile-amenity-grid">{props.amenities.map((amenity, index) => { const Icon = AMENITY_ICONS[amenity.icon]; return <button className={index === props.activeAmenity ? "is-active" : ""} type="button" onClick={() => selectAmenity(index)} key={`${amenity.label}-${index}`}><Icon aria-hidden="true" /><strong>{amenity.label}</strong></button>; })}</div>
       </section>
 
       <section className="mobile-community mobile-section" id="community">

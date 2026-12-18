@@ -49,6 +49,12 @@ export const sxsDefaults: SxsContent = {
     headline: "the residences",
     body: "The city, within reach. Meydan Horizon keeps the city close. At home, water, greenery and open views reveal a calmer side of Dubai.",
     media: "/assets/hero/about-building-cleanup.png",
+    // The button under the text (18 Dec 2026) says what "Secondary button" says under
+    // "Enquiry and buttons"; its link is a section of this page or an address.
+    ctaUrl: "#apartments",
+    // The box over the picture: its small label and its line.
+    factLabel: "Available unit types",
+    factText: "One-, two- and three-bedroom residences with penthouses",
   },
   manifesto: { body: "Explore one home for every kind of day. Surrounded by light. Shaped by details." },
   apartments: {
@@ -66,6 +72,12 @@ export const sxsDefaults: SxsContent = {
       { src: "/assets/sxs%20apartments/8.png", alt: "seven x seven bedroom with skyline view" },
       { src: "/assets/sxs%20apartments/9.png", alt: "seven x seven open-plan residence" },
     ],
+    // The button in the section's heading (18 Dec 2026).
+    ctaLabel: "explore floor plans",
+    ctaUrl: "#floor-plans",
+    // `images` (the section's pictures in one ordered list, the first two opening it and the
+    // last closing it) is written by the editor and is not a designed value: until it is saved,
+    // the page reads the three pictures and the list above (readInteriorImages).
   },
   gallery: {
     headline: "gallery",
@@ -82,25 +94,34 @@ export const sxsDefaults: SxsContent = {
     headline: "Discreetly different.",
     body: "Behind its composed allure, seven x seven residences Meydan Horizon extends everyday life beyond the home, revealing a connected sequence of wellness, social and outdoor spaces for every side of you.",
     media: "/assets/hero/seven-x-seven-facade-evening.webp",
+    // The button under the text and the line above the downward mark (18 Dec 2026).
+    ctaLabel: "explore the residences",
+    ctaUrl: "#about-sevenxseven",
+    note: "Disconnect at arrival. Connect with yourself with every step in.",
   },
   amenities: {
     headline: "amenities",
+    // The small line above the heading (18 Dec 2026).
+    eyebrow: "own your ritual",
+    // One amenity is one entry: its picture, its description, its name in the grid and under its
+    // picture (a `caption` of its own is optional), and its icon (src/lib/sxs-amenity-icons.ts).
+    // The list is the grid: add, remove and reorder here.
     items: [
-      { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(1).png", alt: "seven x seven residents lounge and reception", label: "Residents lounge" },
-      { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(2).png", alt: "seven x seven residential lobby", label: "Residential lobby" },
-      { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(3).png", alt: "seven x seven private lift lobby", label: "Private lift lobby" },
-      { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(4).png", alt: "seven x seven spa changing suite", label: "Spa changing suites" },
-      { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(5).png", alt: "seven x seven indoor vitality pool", label: "Vitality pool" },
-      { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(6).png", alt: "seven x seven relaxation lounge", label: "Relaxation lounge" },
-      { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(7).png", alt: "seven x seven fitness studio", label: "Fitness studio" },
-      { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(8).png", alt: "seven x seven yoga studio", label: "Yoga studio" },
-      { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(9).png", alt: "seven x seven water garden promenade", label: "Water garden" },
-      { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(10).png", alt: "seven x seven infinity pool overlooking Dubai", label: "Skyline infinity pool" },
-      { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(11).png", alt: "seven x seven family pool terrace", label: "Family pool terrace" },
-      { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(12).png", alt: "seven x seven landscaped play garden", label: "Children's play garden" },
-      { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(13).png", alt: "seven x seven outdoor fitness terrace", label: "Outdoor fitness terrace" },
-      { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(14).png", alt: "seven x seven shaded social terrace", label: "Shaded social terrace" },
-      { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(15).png", alt: "seven x seven firepit lounge", label: "Firepit lounge" },
+      { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(1).png", alt: "seven x seven residents lounge and reception", label: "Residents lounge", icon: "couch" },
+      { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(2).png", alt: "seven x seven residential lobby", label: "Residential lobby", icon: "building" },
+      { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(3).png", alt: "seven x seven private lift lobby", label: "Private lift lobby", icon: "elevator" },
+      { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(4).png", alt: "seven x seven spa changing suite", label: "Spa changing suites", icon: "shower" },
+      { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(5).png", alt: "seven x seven indoor vitality pool", label: "Vitality pool", icon: "swimming" },
+      { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(6).png", alt: "seven x seven relaxation lounge", label: "Relaxation lounge", icon: "spa" },
+      { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(7).png", alt: "seven x seven fitness studio", label: "Fitness studio", icon: "dumbbell" },
+      { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(8).png", alt: "seven x seven yoga studio", label: "Yoga studio", icon: "yoga" },
+      { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(9).png", alt: "seven x seven water garden promenade", label: "Water garden", icon: "droplet" },
+      { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(10).png", alt: "seven x seven infinity pool overlooking Dubai", label: "Skyline infinity pool", icon: "pool-ladder" },
+      { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(11).png", alt: "seven x seven family pool terrace", label: "Family pool terrace", icon: "umbrella-beach" },
+      { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(12).png", alt: "seven x seven landscaped play garden", label: "Children's play garden", icon: "children" },
+      { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(13).png", alt: "seven x seven outdoor fitness terrace", label: "Outdoor fitness terrace", icon: "running" },
+      { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(14).png", alt: "seven x seven shaded social terrace", label: "Shaded social terrace", icon: "tree" },
+      { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(15).png", alt: "seven x seven firepit lounge", label: "Firepit lounge", icon: "fire" },
     ],
   },
   community: {
@@ -215,6 +236,9 @@ export const sxsDefaults: SxsContent = {
   brand: {
     logoWhite: "/assets/brand/logo-stacked-white.png",
     logoBlack: "/assets/brand/logo-stacked-black.png",
+    // The logo of the hero alone (18 Dec 2026): the large one the page opens with and the small
+    // one in a phone's header. Blank keeps the white logo.
+    heroLogo: "",
     markWhite: "/assets/brand/s-mark-white.png",
     markBlack: "/assets/brand/s-mark-black.png",
     intro: "/assets/hero/sxs%20without%20bg.png",
