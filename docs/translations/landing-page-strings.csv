@@ -130,16 +130,16 @@
 1129,Landing page (code),sxsFallback.amenityAlt0,seven x seven residents lounge and reception,صالة السكان والاستقبال في seven x seven,seven x seven のレジデンツラウンジと受付,,Draft
 1130,Landing page (code),sxsFallback.amenityAlt2,seven x seven private lift lobby,ردهة المصاعد الخاصة في seven x seven,seven x seven のプライベートエレベーターホール,,Draft
 1131,Landing page (code),sxsFallback.amenityAlt3,seven x seven spa changing suite,غرف تبديل الملابس في السبا عند seven x seven,seven x seven のスパ更衣室,,Draft
-1132,Landing page (code),sxsFallback.amenityAlt4,seven x seven indoor vitality pool,مسبح العافية الداخلي في seven x seven,seven x seven の屋内バイタリティプール,,Draft
+1132,Landing page (code),sxsFallback.amenityAlt4,seven x seven indoor vitality pool,مسبح الاستجمام الداخلي في seven x seven,seven x seven の屋内バイタリティプール,,Draft
 1133,Landing page (code),sxsFallback.amenityAlt5,seven x seven relaxation lounge,صالة الاسترخاء في seven x seven,seven x seven のリラクゼーションラウンジ,,Draft
 1134,Landing page (code),sxsFallback.amenityAlt6,seven x seven fitness studio,استوديو اللياقة البدنية في seven x seven,seven x seven のフィットネススタジオ,,Draft
 1135,Landing page (code),sxsFallback.amenityAlt8,seven x seven water garden promenade,ممر الحديقة المائية في seven x seven,seven x seven のウォーターガーデンの遊歩道,,Draft
 1136,Landing page (code),sxsFallback.amenityAlt9,seven x seven infinity pool overlooking Dubai,مسبح لا متناهٍ بإطلالة على دبي في seven x seven,seven x seven のドバイを望むインフィニティプール,,Draft
-1137,Landing page (code),sxsFallback.amenityAlt10,seven x seven family pool terrace,تراس مسبح العائلات في seven x seven,seven x seven のファミリープールテラス,,Draft
+1137,Landing page (code),sxsFallback.amenityAlt10,seven x seven family pool terrace,تراس المسبح المخصّص للعائلات في seven x seven,seven x seven のファミリープールテラス,,Draft
 1138,Landing page (code),sxsFallback.amenityAlt11,seven x seven landscaped play garden,حديقة ألعاب مُشجّرة في seven x seven,seven x seven の造園されたキッズガーデン,,Draft
-1139,Landing page (code),sxsFallback.amenityAlt12,seven x seven outdoor fitness terrace,تراس اللياقة الخارجي في seven x seven,seven x seven の屋外フィットネステラス,,Draft
-1140,Landing page (code),sxsFallback.amenityAlt13,seven x seven shaded social terrace,تراس اجتماعي مظلّل في seven x seven,seven x seven の日よけ付きソーシャルテラス,,Draft
-1141,Landing page (code),sxsFallback.amenityAlt14,seven x seven firepit lounge,صالة موقد النار في seven x seven,seven x seven のファイヤーピットラウンジ,,Draft
+1139,Landing page (code),sxsFallback.amenityAlt12,seven x seven outdoor fitness terrace,تراس اللياقة البدنية الخارجي في seven x seven,seven x seven の屋外フィットネステラス,,Draft
+1140,Landing page (code),sxsFallback.amenityAlt13,seven x seven shaded social terrace,تراس مظلّل للجلسات الاجتماعية في seven x seven,seven x seven の日よけ付きソーシャルテラス,,Draft
+1141,Landing page (code),sxsFallback.amenityAlt14,seven x seven firepit lounge,صالة مزوّدة بموقد نار في seven x seven,seven x seven のファイヤーピットラウンジ,,Draft
 1142,Landing page (code),sxsFallback.communityHeadline,mohammed bin rashid city,مدينة محمد بن راشد,ムハンマド・ビン・ラシッド・シティ,The client's sheet: sxs.community.headline.,Draft
 1143,Landing page (code),sxsFallback.communityBody,"MBR City brings together residential calm, new infrastructure, open landscapes and fast access to Dubai's central destinations.",تجمع مدينة محمد بن راشد بين هدوء الأحياء السكنية والبنية التحتية الحديثة والمساحات المفتوحة وسهولة الوصول السريع إلى أبرز وجهات دبي المركزية.,MBRシティは、住宅地の静けさ、新しいインフラ、開放的な景観、そしてドバイ中心部への素早いアクセスを兼ね備えています。,The client's sheet: sxs.community.body.,Draft
 1144,Landing page (code),sxsFallback.communityAlt0,seven x seven within a green residential landscape,seven x seven وسط مشهد سكني أخضر,緑あふれる住宅地の中の seven x seven,,Draft
@@ -205,7 +205,7 @@
 1204,Landing page (code),sxsFallback.detailBuilt50,On 50% construction completion,عند اكتمال 50% من أعمال البناء,工事進捗50%の完成時,,Draft
 1205,Landing page (code),sxsFallback.detailBuilt60,On 60% construction completion,عند اكتمال 60% من أعمال البناء,工事進捗60%の完成時,,Draft
 1206,Landing page (code),sxsFallback.detailCompletion,On completion of the project,عند اكتمال المشروع,プロジェクト完成時,The client's sheet: sxs.payment.onProjectCompletion.,Draft
-1207,Landing page (code),sxsFallback.registerHeadline,make it yours,اجعله لك,あなたの住まいに,The client's sheet: sxs.register.headline.,Draft
+1207,Landing page (code),sxsFallback.registerHeadline,make it yours,اجعله ملكك,あなたの住まいに,The client's sheet: sxs.register.headline.,Draft
 1208,Landing page (code),sxsFallback.registerBody,"Explore availability, floor plans and purchase details with our team.",تعرّف مع فريقنا على الوحدات المتاحة والمخططات وتفاصيل الشراء.,空き状況、間取り、ご購入の詳細について、担当者がご案内します。,The client's sheet: sxs.register.body.,Draft
 1209,Landing page (code),sxsFallback.registerConsent,By submitting this form you agree to share your details so the sales team can contact you and accept our privacy policy.,بإرسال هذا النموذج، فإنك توافق على مشاركة بياناتك ليتمكن فريق المبيعات من التواصل معك، وتقبل سياسة الخصوصية الخاصة بنا.,本フォームを送信することで、販売担当者からの連絡のためにお客様の情報を共有すること、および当社のプライバシーポリシーに同意したものとみなされます。,The client's sheet: sxs.register.consent.,Draft
 1210,Landing page (code),sxsFallback.interest0,Information about the project,معلومات عن المشروع,プロジェクトの資料を希望,The client's sheet: sxs.register.interestOptions[0].,Draft
