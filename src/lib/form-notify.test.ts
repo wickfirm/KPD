@@ -49,6 +49,32 @@ describe("notification email", () => {
     expect(mail.html).not.toContain("Reply to this email");
     expect(buildNotificationEmail({ ...registration, name: "", email: "broker@example.com", phone: null, details: [] }).html).toContain("Reply to this email to answer the visitor directly.");
   });
+  it("links a CV on the site's own address, under the name it is saved as", () => {
+    const cvLink = "/api/contact/cv/2026-12-15/bb1d1191-c447-4cef-b95b-6cebba5d1098.pdf?name=Priyanka_Kumawat_CV.pdf";
+    const mail = buildNotificationEmail({ inquiryType: "Job Inquiry", name: "Sam", email: "sam@example.com", phone: "+971 50", message: "Applying.", interest: "marketing", sourcePage: "/contact", submissionId: "abc", siteUrl: "https://www.kpd.ae/", details: [{ label: "Role / department", value: "marketing" }, { label: "CV", value: cvLink }] });
+    // A mail client does not make an address into a link in an HTML copy: the link is written here.
+    expect(mail.html).toContain(`<a href="https://www.kpd.ae${cvLink}">Priyanka_Kumawat_CV.pdf</a>`);
+    expect(mail.text).toContain(`CV: https://www.kpd.ae${cvLink}`);
+    expect(mail.html).not.toContain("r2.dev");
+  });
+  it("links a web address a visitor gave, and nothing that only looks like one", () => {
+    const site = "https://www.linkedin.com/in/sam";
+    const mail = buildNotificationEmail({ inquiryType: "Job Inquiry", name: "Sam", email: "sam@example.com", phone: "+971 50", message: "Applying.", interest: "marketing", sourcePage: "/contact", submissionId: "abc", siteUrl: "https://www.kpd.ae", details: [
+      { label: "LinkedIn / portfolio", value: site },
+      { label: "Website", value: "javascript:alert(1)" },
+      { label: "Other", value: "https://evil.example/\" onmouseover=\"alert(1)" },
+      { label: "Note", value: "see https://example.com/x" },
+      { label: "Page", value: "/contact" },
+      { label: "CV", value: "/api/contact/cv/../../etc/passwd" },
+    ] });
+    expect(mail.html).toContain(`<a href="${site}">${site}</a>`);
+    expect(mail.html).not.toContain('href="javascript:');
+    expect(mail.html).not.toContain("<a href=\"/contact\"");
+    expect(mail.html).not.toContain("onmouseover=\"alert(1)");
+    expect(mail.html).toContain("https://evil.example/&quot; onmouseover=&quot;alert(1)");
+    // The one link is the web address, whole and alone in its field.
+    expect(mail.html.match(/<a href="/g)).toHaveLength(1);
+  });
 });
 
 describe("Resend", () => {

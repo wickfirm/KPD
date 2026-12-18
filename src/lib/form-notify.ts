@@ -6,6 +6,7 @@
 // endpoint cannot be used to send mail to arbitrary addresses.
 
 import { attachmentKey } from "@/lib/attachments";
+import { cvDownloadName, cvFromLink } from "@/lib/cv";
 import { recipientFor, type FormRecipientKey, type GlobalSettings } from "@/lib/site-contact";
 
 export const FORM_RECIPIENT_KEYS: readonly FormRecipientKey[] = ["enquiry", "booking", "floorPlan", "calculator", "newsletter", "brochure", "sevenXSeven", "contactSales", "contactCustomer", "contactChannel", "contactCareers", "contactPress", "brokerRegistration"];
@@ -53,36 +54,64 @@ export type NotificationInput = {
   details: { label: string; value: string }[];
   submissionId: string;
   adminUrl?: string;
+  /// The site's own address ("https://www.kpd.ae"): the mail needs it to make
+  /// the link of a CV absolute.
+  siteUrl?: string;
 };
+
+/// What the team can open straight from the mail. `value` is what the text
+/// copy shows; `link` what the HTML copy makes of it.
+type NotificationRow = { label: string; value: string; link?: { href: string; text: string } };
+
+/// A web address a visitor gave (a portfolio, an agency's site). Only http(s):
+/// nothing a mail client could take for anything else.
+function webLink(value: string): { href: string; text: string } | undefined {
+  return /^https?:\/\/[^\s<>"']+$/i.test(value) ? { href: value, text: value } : undefined;
+}
 
 /// Subject, HTML and plain-text bodies for the team's copy of a submission.
 export function buildNotificationEmail(input: NotificationInput) {
   const type = input.inquiryType || "Website enquiry";
   // A broker registration may have come without a name: it is "New Broker registration" then.
   const subject = clean(input.name ? `New ${type} from ${input.name}` : `New ${type}`).slice(0, 200);
+  const siteUrl = (input.siteUrl ?? "").replace(/\/+$/, "");
   const seen = new Set<string>();
-  const rows: [string, string][] = [];
-  const add = (label: string, value: string | null | undefined) => {
+  const rows: NotificationRow[] = [];
+  const add = (label: string, value: string | null | undefined, link?: { href: string; text: string }) => {
     const text = (value ?? "").trim();
     const id = label.toLowerCase();
     if (!text || seen.has(id) || id === "delivery recipient" || id === "email notification") return;
     seen.add(id);
-    rows.push([label, text]);
+    rows.push(link ? { label, value: text, link } : { label, value: text });
   };
   add("Form", type);
   add("Name", input.name);
   add("Email", input.email);
   add("Phone", input.phone);
   add("Interest", input.interest);
-  // A file a visitor sent is not attached and its address is never mailed: the team opens it in the CMS.
-  for (const detail of input.details) add(detail.label, attachmentKey(detail.value) ? "File attached — open it in the CMS" : detail.value);
+  for (const detail of input.details) {
+    // A broker's document is not attached and its address is never mailed: the team opens it in the CMS.
+    if (attachmentKey(detail.value)) {
+      add(detail.label, "File attached — open it in the CMS");
+      continue;
+    }
+    // A CV is a link the team follows from the mail without signing in — the site's own address of the file, shown as the name it saves under.
+    const cv = cvFromLink(detail.value);
+    if (cv) {
+      const href = `${siteUrl}${detail.value}`;
+      add(detail.label, href, { href, text: cvDownloadName(cv.fileName, cv.key) });
+      continue;
+    }
+    add(detail.label, detail.value, webLink(detail.value));
+  }
   add("Message", input.message);
   add("Page", input.sourcePage);
-  const text = rows.map(([label, value]) => `${label}: ${value}`).join("\n") + (input.adminUrl ? `\n\nOpen in the CMS: ${input.adminUrl}` : "");
+  const text = rows.map(({ label, value }) => `${label}: ${value}`).join("\n") + (input.adminUrl ? `\n\nOpen in the CMS: ${input.adminUrl}` : "");
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#14181c">`
     + `<p style="font-size:16px;margin:0 0 16px"><strong>${escapeHtml(subject)}</strong></p>`
     + `<table cellpadding="6" cellspacing="0" style="border-collapse:collapse">`
-    + rows.map(([label, value]) => `<tr><td style="vertical-align:top;color:#6b7075;white-space:nowrap">${escapeHtml(label)}</td><td style="vertical-align:top">${escapeHtml(value).replace(/\r?\n/g, "<br>")}</td></tr>`).join("")
+    // A mail client does not make an address into a link by itself (it is an HTML copy): the link is written here.
+    + rows.map(({ label, value, link }) => `<tr><td style="vertical-align:top;color:#6b7075;white-space:nowrap">${escapeHtml(label)}</td><td style="vertical-align:top">${link ? `<a href="${escapeHtml(link.href)}">${escapeHtml(link.text)}</a>` : escapeHtml(value).replace(/\r?\n/g, "<br>")}</td></tr>`).join("")
     + `</table>`
     + (input.adminUrl ? `<p style="margin-top:20px"><a href="${escapeHtml(input.adminUrl)}">Open in the CMS</a></p>` : "")
     // Replying reaches the visitor only when an email address was left (a broker registration may have none).

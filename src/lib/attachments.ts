@@ -8,14 +8,16 @@
 // lists the folder.
 //
 // A submission keeps each file as one detail whose value is "attachment:<key>",
-// the way the job form keeps a CV, so no table needs a column
-// (src/lib/submissions.ts).
+// so no table needs a column (src/lib/submissions.ts). A CV (the job inquiry)
+// is kept in a folder of its own (CV_FOLDER, src/lib/cv.ts).
 // ─────────────────────────────────────────────────────────────────────────────
 
 export type DocumentType = "pdf" | "jpg" | "png";
 
 /// The folder of the bucket that holds visitors' files.
 export const ATTACHMENT_FOLDER = "brokers";
+/// The folder of the bucket that holds a CV sent with a job inquiry (src/lib/cv.ts).
+export const CV_FOLDER = "cv";
 /// The bucket key of an uploaded file, as a submission's detail holds it.
 export const ATTACHMENT_PREFIX = "attachment:";
 /// Vercel refuses any request body over 4.5 MB before a route runs.
@@ -28,7 +30,7 @@ const KEY = /^brokers\/\d{4}\/\d{2}\/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}
 
 /// A file a visitor sent: kept out of the media library.
 export function isAttachmentObject(key: string): boolean {
-  return key.startsWith(`${ATTACHMENT_FOLDER}/`);
+  return [ATTACHMENT_FOLDER, CV_FOLDER].some((folder) => key.startsWith(`${folder}/`));
 }
 
 /// "brokers/2026/12/<group>/3.pdf". One registration's files sit together in

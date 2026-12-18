@@ -69,6 +69,7 @@ See `.env.example`. Key vars:
 | Footer, Legal pages & FAQ | `StaticPage` model + seeded placeholders (client supplies legal text) |
 | Seven x Seven landing page | Phase 2 (CMS wiring behind the client-supplied markup) |
 | Broker registration (page, form, documents) | `src/app/(public)/brokers/`, `src/lib/{brokers-defaults,attachments,broker-nav}.ts`, `/api/brokers/document`, `/api/admin/submission-attachment` |
+| CV of a job inquiry (upload, link in the email, download) | `src/lib/cv.ts`, `src/app/api/contact/{attachment,cv}/`, `src/lib/form-notify.ts` |
 
 ## Delivery phases (Clause 4)
 
