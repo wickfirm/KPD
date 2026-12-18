@@ -5,6 +5,7 @@ import { mergeContactInquiryContent } from "@/lib/contact-inquiry-content";
 import { localeHref, type Locale, arrowGlyph } from "@/lib/locales";
 import { formMessage, t } from "@/lib/i18n";
 import { dialCodeLabel, looksLikePhone, PHONE_COUNTRIES, withDialCode } from "@/lib/phone";
+import { trackFormSuccess } from "@/lib/tracking";
 
 /// The contact inquiry in the client-approved Option 2.1 "Gallery light"
 /// layout: the Experience Centre card beside one adaptive form with five
@@ -141,8 +142,10 @@ export function ContactInquiry({ locale, phone = "", website = "", image = "", c
       const routing = (window as ContactWindow).__KPD_CONTACT;
       const recipient = routing?.recipients?.[recipientKey[activePane]] || routing?.email || "";
       const response = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, email: get("Email"), phone: phoneNumber, interest: interestByPane[activePane], inquiryType: englishLabel[activePane], recipient, recipientKey: recipientKey[activePane], sourcePage: localeHref("/contact", locale), message: messageByPane[activePane] || `${englishLabel[activePane]} (no message left).`, details, ...(locale === "en" ? {} : { visitorLanguage: locale }) }) });
-      const result = await response.json().catch(() => ({}));
+      const result = await response.json().catch(() => ({})) as { error?: string; id?: string };
       if (!response.ok) throw new Error(result.error || formMessage(locale, "Unable to send your enquiry.", "form.unableToSend", "form.errorShort"));
+      // For Tag Manager: the form that was accepted, its tab and the submission's id.
+      trackFormSuccess({ form: "enquiry", inquiryType: englishLabel[activePane], submissionId: result.id, locale, enquiryType: activePane, ...(activePane === "sales" ? { enquirerType: segment } : {}) });
       form.reset();
       setCvName(t(locale, "form.cvFile"));
       window.sessionStorage.removeItem("kpdPlannerScenario");

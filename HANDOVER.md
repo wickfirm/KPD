@@ -21,7 +21,7 @@ Read `AGENTS.md` first (architecture, commands, conventions). This file is the s
 
 ## 2. Source of truth
 
-`public/legacy/**` (client-delivered HTML/CSS/JS) is the visual source of truth. **Never change copy**; CSS/markup parity only. `site-cms.js` is the delivered `site.js` with documented patches; bump the `?v=` in `src/components/public/delivered-scripts.tsx` whenever it changes (currently `20261009-structured-enquiries`). The three delivered developments are Seven X Seven, Emerald Villa and Dubai Hills Mansion.
+`public/legacy/**` (client-delivered HTML/CSS/JS) is the visual source of truth. **Never change copy**; CSS/markup parity only. `site-cms.js` is the delivered `site.js` with documented patches; bump the `?v=` in `src/components/public/delivered-scripts.tsx` whenever it changes (currently `20261217-form-success`). The three delivered developments are Seven X Seven, Emerald Villa and Dubai Hills Mansion.
 
 ## 3. What exists now (all live)
 
@@ -423,7 +423,59 @@ The bucket is public (the user's choice: the existing one). So a file is stored 
 
 **Key files:** `src/lib/{brokers-defaults,broker-registration,attachments,broker-nav}.ts` and their tests; `src/components/public/{broker-registration-form,page-views,site-shell-header,article-view}.tsx`; `src/app/(public)/brokers/page.tsx`; `src/app/api/brokers/document/route.ts`; `src/app/api/admin/submission-attachment/route.ts`; `src/lib/news-shell.ts` (`withoutHeaderCta`); `src/lib/{salesforce,form-notify,site-contact,r2,llms,seo,seo-overrides}.ts`; the Pages editor (`page-form.tsx`, `(dashboard)/actions.ts`, `preview/pages/[slug]/page.tsx`, `layout.tsx`); Messages (`submissions/page.tsx`, `submissions/actions.ts`); `editable-pages.ts`; `section-visibility.ts`; `translations/merge-locale.ts`; `i18n/{en,ar,ja}.ts`; `sitemap.ts`; `public.css`; `redesign-pages.css`; `rtl.css`; `docs/translations/broker-registration-strings.csv`.
 
-## 14. The CV of a job inquiry — a link the team can open (branch `fix/cv-link`, pull request #60)
+## 14. `form_success`: one Tag Manager event for an accepted form — PULL REQUEST OPEN (17 Dec 2026)
+
+Brief (the paid media team, OMC, 16–17 Dec 2026, through the user): "Please create a unique backend event for form submissions to improve tracking accuracy." Until now the only sign that a form was used was the tag container's own form-submit event. It fires for every form on the site at the click, before the server has accepted anything, so their Meta "Lead" counted a newsletter sign-up, a job application and a failed send like an enquiry. Branch `tracking/form-success-event`, from `main` `75fd79a`; **pull request #61 (https://github.com/wickfirm/KPD/pull/61), open for the user's word when this was written.**
+
+**What it is**
+- Every public form posts to `/api/contact`. When the server answers 201, the form pushes **one** event to the data layer. The site sends nothing anywhere itself: Tag Manager reads the event and fires what the paid media team hung on it.
+- **The event** (`src/lib/tracking.ts`). The names are a contract with the team, who build their triggers on them:
+
+| Key | Value |
+|---|---|
+| `event` | `form_success` |
+| `form_type` | `enquiry`, `brochure`, `broker_registration`, `newsletter`, `booking`, `floor_plan`, `mortgage_eligibility`, `sxs_register`, `sxs_footer`, `other` |
+| `inquiry_type` | the English type stored with the submission, as Messages shows it (`Sales Inquiry`, `Job Inquiry`, `Newsletter signup`, …) |
+| `submission_id` | the id `/api/contact` answered with |
+| `language` | `en`, `ar`, `ja` |
+| `enquiry_type` | the Contact page's form only: the tab's key `sales`, `customer`, `channel`, `job`, `press` |
+| `enquirer_type` | the sales tab only: `client` or `broker` |
+| `interest` | the brochure's development, or the choice made in the seven x seven forms |
+
+- **Where it fires.** The React forms, at the line where each learns the server said yes: the Contact page's form with its five tabs (`contact-inquiry.tsx`), the brochure request, the broker registration, and the two forms of the seven x seven landing page (`SevenXSevenFresh.tsx`; the phone site goes through the same function). The four forms the delivered script submits — the footer newsletter, the enquiry pop-up, the floor-plan request and the calculator's eligibility form — push the same object from `site-cms.js`, at the one line where its listener learns the server said yes.
+- A key that has no value is left out. Nothing personal is in the event: no name, email, phone or message.
+- Where Tag Manager is blocked or not yet loaded, the event waits in the array until a container reads it.
+
+**Read before touching this**
+- **Renaming the event, a key or a value breaks the team's conversions without a word.** `tracking.test.ts` holds the names, and fails if `site-cms.js`'s copy drifts from the helper.
+- `site-cms.js` carries the change as a `[KPD CMS patch]`, and its address was bumped (§2) so that returning visitors get the new file.
+- **The floor-plan request cannot be sent today.** The delivered script builds the form and binds `[data-floor-open]`, but no React page and no delivered page carries that opener. `floor_plan` is there for the day one does; the rehearsal put the form on the page to exercise the path.
+- `other` is the delivered script's answer for a mailto form it does not recognise. No such form is on the site.
+- `inquiry_type` is English text, and on the Contact page its words are CMS content. `enquiry_type`, the tab's key, is the one to filter on.
+- `window.sxsTrack?.("generate_lead", …)` in the landing page was defined nowhere and did nothing; it is gone.
+
+**The tag container (GTM-W463GNF5), as found on 16–17 Dec 2026**
+- The website loads one container, set in `src/components/public/GoogleTagManager.tsx`. `GTM-5D5QGWKW`, which Google Ads showed the team during their conversion setup, has never been in the repo, the CMS or any live page: it is a container at version 1 holding only the Google tag of Ads account `AW-18612889768`.
+- Versions 1–2 (12 Nov 2026) were published by mohamed@thewickfirm.com. Versions 3–5 (16–17 Dec 2026) were published by OMC (elias.chedid@omc.com), who therefore has Publish access.
+- Version 5 holds GA4, the Google Ads tag `AW-18612889768`, a Meta pixel (a page view, and "Lead" on the generic form-submit event) and a Floodlight page-view tag for `DC-18321887`, which the team said was not needed. Version 4's second Google tag for the same GA4 property, which made GA4 count every page view twice, is gone in version 5.
+- Still open with the team: hang the Meta "Lead" and their Google Ads conversion on `form_success` once this is live, and remove the Floodlight page-view tag.
+
+**Verified (17 Dec 2026)**
+- `tsc --noEmit` clean; **752 tests in 73 files pass (17 of them new)**; lint 0 errors; `npm run build` passes.
+- **In a browser on the real build, against a private copy of the database** (`rehearse-forms.mjs`, 21 checks, the server's answer stubbed so that nothing was written or emailed): each form pushes exactly one event with the intended values — the Contact page's five tabs (sales as a client and as a broker), the brochure request, the broker registration, the newsletter in English and in Arabic, the enquiry pop-up, the mortgage form on the Investor page, the two landing-page forms (desktop, phone, Japanese) and the floor-plan form placed on the page. The page posts once and stays where it is, and the visitor sees the thank-you in their language. A refused submission pushes nothing and shows the error. Where a data layer already exists, the event is appended to it.
+- **Against a build of `main` on the same database:** 53 addresses in the three languages, all identical. The one difference in the HTML is the script's `?v=`.
+
+**Not verified**
+- With the real container: the rehearsal refused every request to a tracker, so whether Tag Manager fires a tag on `form_success` is the team's to see once this is live.
+- Safari and WebKit.
+
+**For the user to know**
+- A local `next start` is a production build and loads the live container. Five page views of `127.0.0.1/contact` reached the client's analytics and advertising accounts on 17 Dec 2026, from diagnostic page loads made before the rehearsal learned to refuse trackers. No form event was sent from this machine.
+- Seen again: a local server vanishes by itself after some minutes.
+
+**Key files:** `src/lib/tracking.ts` and `tracking.test.ts`; `src/components/public/{contact-inquiry,brochure-request,broker-registration-form,delivered-scripts,GoogleTagManager}.tsx`; `src/components/public/sxs/SevenXSevenFresh.tsx`; `public/legacy/assets/js/site-cms.js`.
+
+## 15. The CV of a job inquiry — a link the team can open (branch `fix/cv-link`, pull request #60)
 
 Brief (the user, 15 Dec 2026, passing on the client's feedback): "There is an issue with the Contact Us form. When a candidate uploads their CV, it is received as a link rather than an attachment, and the link cannot be opened. Could you please check and fix this issue?" The user's direction the same day: "I believe we need to fix the link so it's clickable and also domain friendly". **So the CV stays a link** — made clickable, and on the site's domain; the file is not attached to the email. The rules for everyday work are in `AGENTS.md` under "A CV with a job inquiry". The branch was made from `main` `c717957` and brought onto `main` `75fd79a` (pull request #58 was merged while this was being built; `form-notify.ts` and its test were merged by hand, both sides' additions kept). **Pull request #60 (https://github.com/wickfirm/KPD/pull/60), open for the user's word when this was written.**
 
