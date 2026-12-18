@@ -1342,3 +1342,8 @@ h1, h2, h3 { letter-spacing: -0.035em; }
 
 /* Messages: a file the visitor uploaded with a form (the Brokers page's documents). */
 .cms-submission__file { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Messages: where the team's copy of a message was emailed, and one that was not sent
+   (client feedback, 18 Dec 2026: "the queries still go to the other address"). */
+.cms-submission__email { overflow-wrap: anywhere; }
+.cms-submission__email.is-not-sent { color: var(--color-danger); font-weight: 650; }

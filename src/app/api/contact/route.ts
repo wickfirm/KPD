@@ -127,8 +127,10 @@ export async function POST(req: NextRequest) {
     let outcome: string;
     try {
       const mail = buildNotificationEmail({ inquiryType, name, email, phone, message, interest, sourcePage, details, submissionId: submission.id, adminUrl: new URL("/admin/submissions", req.nextUrl.origin).toString(), siteUrl: req.nextUrl.origin });
-      await sendWithResend({ to: notifyTo, ...mail, replyTo: email });
-      outcome = `Sent to ${notifyTo.join(", ")}`;
+      const sent = await sendWithResend({ to: notifyTo, ...mail, replyTo: email });
+      // The mail service's own reference goes on the row with the addresses: the team can find that one
+      // email in the service's log, where delivery itself is recorded.
+      outcome = `Sent to ${notifyTo.join(", ")}${sent.id ? ` (mail reference ${sent.id})` : ""}`;
     } catch (error) {
       console.error("[api/contact] notification email failed:", error);
       outcome = `Not sent: ${(error as Error).message}`.slice(0, 300);
