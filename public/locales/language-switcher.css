@@ -5,9 +5,10 @@
    requests this file and English pages are exactly as they were.
 
    Not part of the delivered design, so nothing here touches a delivered class.
-   The desktop header links take after the delivered navigation links (site.css,
-   .development-site-header .header-nav a): 14px, var(--black), weight 400, and
-   opacity 0.56 on hover. site.css itself stays byte-for-byte as delivered.
+   The desktop header takes after the delivered Media menu (site.css,
+   .development-site-header .header-nav-trigger and .header-media-menu): 14px,
+   var(--black), weight 400, and opacity 0.56 on hover. site.css itself stays
+   byte-for-byte as delivered.
    Variants: --header, --menu (main site mobile menu), --overlay (seven x seven
    landing's menus) and --footer. */
 
@@ -20,7 +21,31 @@
 .kpd-lang-current { color: var(--black); opacity: 0.56; }
 .kpd-lang-sep { width: 1px; height: 12px; margin: 0 clamp(10px, 0.9vw, 14px); background: currentColor; opacity: 0.28; }
 
-/* The delivered desktop navigation gives way to the menu panel at 767px. */
+/* Desktop header (767px and wider): the current language as a trigger that opens
+   a panel with every language. It takes the room of one menu link, and is made
+   after the delivered Media menu (site.css: .header-nav-trigger and
+   .header-media-menu): its 14px, corner, hairline and shadow. It opens as that
+   menu does, on hover, on the keyboard's focus and on a press. On the user's word
+   of 18 Dec 2026 it replaced two inline links, which took too much of the header. */
+.kpd-lang--header { position: relative; display: inline-flex; flex-direction: column; align-items: stretch; }
+.kpd-lang-trigger { appearance: none; display: inline-flex; align-items: center; margin: 0; padding: 0; border: 0; background: transparent; color: var(--black); cursor: pointer; font-family: inherit; font-size: 14px; font-weight: 400; line-height: 1; letter-spacing: 0; white-space: nowrap; transition: opacity 0.2s ease; }
+.kpd-lang-trigger:hover, .kpd-lang-trigger:focus-visible { opacity: 0.56; outline: 0; }
+.kpd-lang-caret { display: inline-block; width: 5px; height: 5px; margin-inline-start: 7px; border: solid currentColor; border-width: 0 1px 1px 0; transform: translateY(-1px) rotate(45deg); transition: transform 0.2s ease; }
+.kpd-lang-trigger[aria-expanded="true"] .kpd-lang-caret { transform: translateY(2px) rotate(-135deg); }
+.kpd-lang--header .kpd-lang-list { position: absolute; top: calc(100% + 38px); inset-inline-start: 0; z-index: 15; display: block; min-width: 210px; margin: 0; padding: 14px 18px; border: 1px solid rgba(0, 0, 0, 0.14); border-radius: 18px; background: rgba(255, 255, 255, 0.96); box-shadow: 0 18px 45px rgba(0, 0, 0, 0.12); opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s; visibility: hidden; }
+/* Shown the moment it opens (a hidden link cannot take the focus: see the down arrow in the
+   component), and hidden only after it has faded out. */
+.kpd-lang--header.is-open .kpd-lang-list { opacity: 1; pointer-events: auto; transform: translateY(0); transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s; visibility: visible; }
+/* The room between the trigger and the panel belongs to the panel, so that the pointer crosses it. */
+.kpd-lang--header .kpd-lang-list::before { content: ""; position: absolute; top: -40px; right: 0; left: 0; height: 40px; }
+.kpd-lang--header .kpd-lang-item { display: block; }
+.kpd-lang--header .kpd-lang-item + .kpd-lang-item { border-top: 1px solid rgba(0, 0, 0, 0.12); }
+.kpd-lang--header .kpd-lang-link, .kpd-lang--header .kpd-lang-current { display: block; padding: 13px 0; transition: opacity 0.22s ease, padding-inline-start 0.22s ease; }
+.kpd-lang--header .kpd-lang-link:hover, .kpd-lang--header .kpd-lang-link:focus-visible { padding-inline-start: 10px; opacity: 1; outline: 0; }
+.kpd-lang--header .kpd-lang-current { opacity: 0.45; }
+.kpd-lang--header .kpd-lang-sep { display: none; }
+/* After the rules above on purpose: the delivered desktop navigation gives way to the menu
+   panel at 767px, and the header's trigger goes with it. */
 @media (max-width: 767px) {
   .kpd-lang--header { display: none; }
 }

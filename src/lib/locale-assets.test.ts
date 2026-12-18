@@ -76,4 +76,14 @@ describe("the Arabic and Japanese stylesheets", () => {
       for (const part of splitSelectors(selector)) expect(part).toMatch(/^\.kpd-lang/);
     }
   });
+
+  // On a phone the delivered desktop navigation is gone, and the header's language trigger goes
+  // with it. The rule that hides it is the last one that lays the trigger out, so that it wins.
+  it("hides the header's language trigger on a phone", () => {
+    const css = localeStylesheet("language-switcher.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    const rules = [...css.matchAll(/\.kpd-lang--header \{([^}]*)\}/g)];
+    expect(rules.length).toBeGreaterThan(1);
+    expect(rules.at(-1)?.[1]).toMatch(/display:\s*none/);
+    expect(css.slice(0, css.lastIndexOf(rules.at(-1)![0]))).toMatch(/@media \(max-width: 767px\)\s*\{\s*$/);
+  });
 });
