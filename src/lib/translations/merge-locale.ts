@@ -60,6 +60,8 @@ export const TEXT_KEYS: ReadonlySet<string> = new Set([
   "featureCta", "cardCta", "emptyText", "pressLabel", "pressHeading", "pressText",
   "pressLinkLabel", "pressLinkText", "filterAll", "filterPerspective", "filterAnnouncement",
   "pressCardCta", "coverageLabel", "coverageHeading",
+  // the button at the end of an article (its link is shared with English)
+  "articleContactLabel",
   // seven x seven landing
   "headline", "alt", "note", "minutes", "tabOne", "tabTwo", "tabThree", "tabPenthouse", "unit",
   "consent", "copyright", "primary", "secondary", "submit", "description",

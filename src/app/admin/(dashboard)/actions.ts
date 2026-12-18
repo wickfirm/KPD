@@ -1240,6 +1240,9 @@ function newsListingFromForm(formData: FormData): { value: Record<string, unknow
     filterPerspective: field("filterPerspective"),
     filterAnnouncement: field("filterAnnouncement"),
     pressCardCta: field("pressCardCta"),
+    // The button at the end of every article ("Contact KPD"): blank keeps the built-in wording and the Contact page.
+    articleContactLabel: field("articleContactLabel"),
+    articleContactUrl: field("articleContactUrl"),
     headingStyle: textStyleFromForm(formData, "newsHeading"),
     pressHeadingStyle: textStyleFromForm(formData, "newsPressHeading"),
     pressTextStyle: textStyleFromForm(formData, "newsPressText"),

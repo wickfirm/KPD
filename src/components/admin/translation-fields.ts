@@ -53,6 +53,7 @@ export const newsTextFields = [
   "eyebrow", "heading", "intro", "pressCardCta", "featureCta", "cardCta", "emptyText",
   "filterAll", "filterPerspective", "filterAnnouncement",
   "coverageLabel", "coverageHeading", "pressLabel", "pressHeading", "pressText", "pressLinkLabel", "pressLinkText",
+  "articleContactLabel",
 ] as const;
 /// Other publications' headlines and names stay as published, in every language.
 export const newsSharedLabels = ["Publication", "Headline"] as const;

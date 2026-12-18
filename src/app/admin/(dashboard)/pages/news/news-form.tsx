@@ -54,6 +54,13 @@ export default function NewsForm({ copy, coverage: initialCoverage, lang = "en",
     </div>
     <p className="cms-muted">The filter buttons beside the title. They only show while there are both blog posts and news articles.</p>
 
+    <h2 className="cms-form-heading">At the end of an article</h2>
+    <p className="cms-muted">The buttons under every news article and blog post. “Back to news” always opens this page; the second button is yours to change.</p>
+    <div className="cms-grid">
+      <label className="cms-field"><span>Contact button text</span><input name="articleContactLabel" defaultValue={copy.articleContactLabel ?? ""} placeholder={d.articleContactLabel} /><small>Leave empty to show “Contact KPD”.</small></label>
+      <label className="cms-field"><span>Contact button link</span><input name="articleContactUrl" defaultValue={copy.articleContactUrl ?? ""} placeholder={d.articleContactUrl} /><small>A page of the site, such as /contact, or a full web address. Leave empty to open the Contact page.</small></label>
+    </div>
+
     <h2 className="cms-form-heading">In the press</h2>
     <p className="cms-muted">Articles about KPD in other publications. They list newest first (undated ones last, in the order below) on /news and in the RSS feed at /rss.xml. The first 8 show; the rest open with “Show all”.</p>
     <label className="cms-check"><input type="checkbox" name="coverageVisible" defaultChecked={copy.coverageVisible !== false} /><span><strong>Show “In the press” on /news</strong><small>Hiding it also keeps the items out of the RSS feed.</small></span></label>

@@ -5,8 +5,10 @@
 // when the CMS returned nothing).
 
 import { db } from "@/lib/db";
+import { builtInLabel } from "@/lib/built-in-label";
+import { isAddress } from "@/lib/cta-link";
 import type { TextStyle } from "@/lib/text-style";
-import { DEFAULT_LOCALE, dateLocale, type Locale } from "@/lib/locales";
+import { DEFAULT_LOCALE, dateLocale, localeHref, type Locale } from "@/lib/locales";
 import { t, type MessageKey } from "@/lib/i18n";
 
 export type NewsListItem = {
@@ -37,6 +39,11 @@ export type NewsListingCopy = {
   filterAll?: string; filterPerspective?: string; filterAnnouncement?: string;
   pressCardCta?: string;
   headingStyle?: TextStyle; pressHeadingStyle?: TextStyle; pressTextStyle?: TextStyle;
+  /// The button beside "Back to news" at the end of every article (client
+  /// feedback, 18 Dec 2026): its text and where it leads. Blank keeps "Contact
+  /// KPD" and the Contact page.
+  articleContactLabel?: string;
+  articleContactUrl?: string;
 };
 
 export const newsListingDefaults = {
@@ -55,7 +62,22 @@ export const newsListingDefaults = {
   filterPerspective: "Perspectives",
   filterAnnouncement: "Announcements",
   pressCardCta: "Read the article",
+  articleContactLabel: "Contact KPD",
+  articleContactUrl: "/contact",
 } as const;
+
+/// The button at the end of an article, as a visitor gets it. The wording an
+/// editor saved is shown as it is (a translation saved on a language's tab
+/// comes first, as everywhere); where the page still shows the built-in "Contact
+/// KPD" it reads in the page's language, like the site's other own words.
+export function articleContact(copy: NewsListingCopy, locale: Locale): { label: string; href: string } {
+  const savedLabel = copy.articleContactLabel?.trim() ?? "";
+  const label = builtInLabel(locale, savedLabel || newsListingDefaults.articleContactLabel, newsListingDefaults.articleContactLabel, "article.contact");
+  // Only a page of the site or another site: anything else keeps the Contact page.
+  const savedUrl = copy.articleContactUrl?.trim() ?? "";
+  const href = isAddress(savedUrl) ? localeHref(savedUrl, locale) : localeHref(newsListingDefaults.articleContactUrl, locale);
+  return { label, href };
+}
 
 /// Reading time from the article body (string[] of paragraphs), at least 1 minute.
 export function readingMinutes(body: unknown): number {
