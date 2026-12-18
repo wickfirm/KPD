@@ -44,6 +44,14 @@ async function loadSubmissions(): Promise<Row[]> {
 
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? "";
 
+/// What became of the team's copy of a message by email (written on the
+/// submission by /api/contact once the mail went, or did not). Empty where no
+/// mail was tried: notifications are switched off, the form has no recipient,
+/// or the message is older than this line. "Sent to …" means the mail service
+/// took it; where it went after that is the mail service's own log.
+const emailNote = (row: Row) => row.details.find((line) => line.label === "Email notification")?.value ?? "";
+const emailNotSent = (row: Row) => emailNote(row).startsWith("Not sent");
+
 export default async function SubmissionsPage({
   searchParams,
 }: {
@@ -53,9 +61,10 @@ export default async function SubmissionsPage({
   const all = await loadSubmissions();
   const typeFilter = first(flash.type);
   const statusFilter = first(flash.status);
+  const emailFilter = first(flash.email);
   const types = [...new Set(all.map((row) => row.inquiryType).filter((type): type is string => Boolean(type)))];
-  const rows = all.filter((row) => (!typeFilter || row.inquiryType === typeFilter) && (!statusFilter || row.status === statusFilter));
-  const link = (type: string, status: string) => `/admin/submissions${type || status ? `?${[type ? `type=${encodeURIComponent(type)}` : "", status ? `status=${status}` : ""].filter(Boolean).join("&")}` : ""}`;
+  const rows = all.filter((row) => (!typeFilter || row.inquiryType === typeFilter) && (!statusFilter || row.status === statusFilter) && (emailFilter !== "not-sent" || emailNotSent(row)));
+  const link = (type: string, status: string, email: string = "") => `/admin/submissions${type || status || email ? `?${[type ? `type=${encodeURIComponent(type)}` : "", status ? `status=${status}` : "", email ? `email=${email}` : ""].filter(Boolean).join("&")}` : ""}`;
 
   return (
     <>
@@ -70,10 +79,12 @@ export default async function SubmissionsPage({
       <SavedBanner params={flash} />
 
       <div className="cms-filter-row" aria-label="Filter messages">
-        <Link className={`cms-chip${!typeFilter ? " is-active" : ""}`} href={link("", statusFilter)}>All forms <span>{all.length}</span></Link>
-        {types.map((type) => <Link key={type} className={`cms-chip${typeFilter === type ? " is-active" : ""}`} href={link(type, statusFilter)}>{type} <span>{all.filter((row) => row.inquiryType === type).length}</span></Link>)}
+        <Link className={`cms-chip${!typeFilter ? " is-active" : ""}`} href={link("", statusFilter, emailFilter)}>All forms <span>{all.length}</span></Link>
+        {types.map((type) => <Link key={type} className={`cms-chip${typeFilter === type ? " is-active" : ""}`} href={link(type, statusFilter, emailFilter)}>{type} <span>{all.filter((row) => row.inquiryType === type).length}</span></Link>)}
         <span className="cms-filter-row__divider" aria-hidden="true" />
-        {["", "NEW", "SYNCED", "FAILED"].map((status) => <Link key={status || "any"} className={`cms-chip${statusFilter === status ? " is-active" : ""}`} href={link(typeFilter, status)}>{status ? status.charAt(0) + status.slice(1).toLowerCase() : "Any status"}</Link>)}
+        {["", "NEW", "SYNCED", "FAILED"].map((status) => <Link key={status || "any"} className={`cms-chip${statusFilter === status ? " is-active" : ""}`} href={link(typeFilter, status, emailFilter)}>{status ? status.charAt(0) + status.slice(1).toLowerCase() : "Any status"}</Link>)}
+        <span className="cms-filter-row__divider" aria-hidden="true" />
+        <Link className={`cms-chip${emailFilter === "not-sent" ? " is-active" : ""}`} href={emailFilter === "not-sent" ? link(typeFilter, statusFilter) : link(typeFilter, statusFilter, "not-sent")} title="Messages whose copy by email was not sent">Email not sent <span>{all.filter(emailNotSent).length}</span></Link>
       </div>
 
       <div className="cms-submissions">
@@ -114,6 +125,8 @@ export default async function SubmissionsPage({
                 {row.message ? <><h4 className="cms-subheading">Message</h4><p className="cms-submission__message">{row.message}</p></> : null}
                 <div className="cms-submission__footer">
                   <span className="cms-muted">Salesforce: {row.salesforceId ?? "not synced"}{row.syncError ? ` — ${row.syncError}` : ""}</span>
+                  {/* Where the team's copy went. A mail that was not sent is the one line a team needs to see first (client feedback, 18 Dec 2026). Where nothing is recorded, the line says that and not "not sent": no mail was tried for that message, or it is older than this line. */}
+                  <span className={`cms-muted cms-submission__email${emailNotSent(row) ? " is-not-sent" : ""}`} title={emailNotSent(row) ? "The mail service did not take this message's email. The message itself is saved here." : emailNote(row) ? undefined : "No email outcome is recorded: none was tried (the form has no recipient, or emails are switched off), or the message arrived before 18 Dec 2026."}>Email: {emailNote(row) || "none recorded"}</span>
                   {row.status !== "SYNCED" ? (
                     <form action={retrySubmissionSync}>
                       <input type="hidden" name="id" value={row.id} />

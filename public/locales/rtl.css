@@ -2255,6 +2255,7 @@
 :where(html[dir="rtl"]) main.g21 .g21-docs__n{padding-top:0.4em}
 :where(html[dir="rtl"]) main.g21 .g21-br-card .g21-btn{padding-block:10px;text-align:center}
 :where(html[dir="rtl"]) main.g21 #broker-registration,:where(html[dir="rtl"]) main.g21 #broker-documents{scroll-margin-top:calc(var(--g21-header-offset, 78px) + 12px)}
+:where(html[dir="rtl"]) main.g21 .g21-extra{margin-top:18px;padding-top:18px;border-top:1px dashed #D6D3CB}
 /* ── resets: sxs.css ───────────────────────────────────────────────────────────── */
 :where(html[dir="rtl"]) .form-honeypot{left:auto !important}
 :where(html[dir="rtl"]) .fresh-hero-gallery{left:auto}
@@ -2387,7 +2388,7 @@
 :where(html[dir="rtl"]) .apartments-masthead h2{margin:0;padding-top:calc(var(--desktop-logo-clearance) - clamp(34px, 5.2vh, 62px))}
 :where(html[dir="rtl"]) .apartments-masthead-copy h3{margin:0 0 8px}
 :where(html[dir="rtl"]) .apartments-masthead-copy p{margin:0}
-:where(html[dir="rtl"]) .apartments-masthead-copy button{margin-top:clamp(12px, 1.8vh, 20px);padding:0 22px;border:0}
+:where(html[dir="rtl"]) .apartments-masthead-copy a.everly-cta,:where(html[dir="rtl"]) .apartments-masthead-copy button{margin-top:clamp(12px, 1.8vh, 20px);padding:0 22px;border:0}
 :where(html[dir="rtl"]) .mood-track{transform:translate3d(calc(-1 * var(--mood-track-x)), 0, 0)}
 :where(html[dir="rtl"]) .mood-panel{margin:0}
 :where(html[dir="rtl"]) .mood-opening-left,:where(html[dir="rtl"]) .mood-opening-right{top:var(--apartments-masthead-height);bottom:0}
@@ -2434,8 +2435,8 @@
 :where(html[dir="rtl"]) .exterior-content{padding:var(--desktop-logo-clearance) clamp(28px, 5vw, 76px) clamp(72px, 10svh, 112px)}
 :where(html[dir="rtl"]) .exterior-content h2{margin:0}
 :where(html[dir="rtl"]) .exterior-content p{margin:var(--section-copy-gap) 0 0}
-:where(html[dir="rtl"]) .exterior-content button{margin-top:var(--section-action-gap);padding:14px 22px;border:1px solid var(--accent)}
-:where(html[dir="rtl"]) .exterior-content button:hover{border-color:#fff;transform:translateY(-2px)}
+:where(html[dir="rtl"]) .exterior-content a.everly-cta,:where(html[dir="rtl"]) .exterior-content button{margin-top:var(--section-action-gap);padding:14px 22px;border:1px solid var(--accent)}
+:where(html[dir="rtl"]) .exterior-content a.everly-cta:hover,:where(html[dir="rtl"]) .exterior-content button:hover{border-color:#fff;transform:translateY(-2px)}
 :where(html[dir="rtl"]) .exterior-down-cue{left:0;bottom:8svh;right:0;text-align:center}
 :where(html[dir="rtl"]) .amenities-reveal{inset:0;transform:translate3d(0, var(--amenities-y), 0)}
 :where(html[dir="rtl"]) .amenities-reveal-shell{inset:0;transform:translate3d(0, var(--amenities-lock-y), 0)}
@@ -2524,10 +2525,10 @@
 :where(html[dir="rtl"]) .footer-phone-field button{border:1px solid rgba(5, 5, 4, 0.18);border-left:0}
 :where(html[dir="rtl"]) .footer-submit{padding:12px 18px;border:1px solid var(--accent)}
 :where(html[dir="rtl"]) .footer-submit:hover{border-color:var(--black)}
-:where(html[dir="rtl"]) .fresh-site button.everly-cta{padding:0 28px;text-align:center}
-:where(html[dir="rtl"]) .fresh-site button.everly-cta:hover{border-color:var(--accent)}
+:where(html[dir="rtl"]) .fresh-site a.everly-cta,:where(html[dir="rtl"]) .fresh-site button.everly-cta{padding:0 28px;text-align:center}
+:where(html[dir="rtl"]) .fresh-site a.everly-cta:hover,:where(html[dir="rtl"]) .fresh-site button.everly-cta:hover{border-color:var(--accent)}
 :where(html[dir="rtl"]) .fresh-site button.everly-cta.everly-cta-secondary:hover{border-color:var(--accent)}
-:where(html[dir="rtl"]) .fresh-site .apartments-masthead button.everly-cta:hover,:where(html[dir="rtl"]) .fresh-site .community-copy button.everly-cta:hover,:where(html[dir="rtl"]) .fresh-site .interest-modal-card button.everly-cta:hover,:where(html[dir="rtl"]) .fresh-site .footer-lead-form button.everly-cta:hover{border-color:var(--black)}
+:where(html[dir="rtl"]) .fresh-site .apartments-masthead a.everly-cta:hover,:where(html[dir="rtl"]) .fresh-site .apartments-masthead button.everly-cta:hover,:where(html[dir="rtl"]) .fresh-site .community-copy button.everly-cta:hover,:where(html[dir="rtl"]) .fresh-site .interest-modal-card button.everly-cta:hover,:where(html[dir="rtl"]) .fresh-site .footer-lead-form button.everly-cta:hover{border-color:var(--black)}
 :where(html[dir="rtl"]) .fresh-site .payment-intro button.everly-cta{border-color:var(--dune)}
 :where(html[dir="rtl"]) .fresh-site .payment-intro button.everly-cta:hover{border-color:var(--dune)}
 :where(html[dir="rtl"]) .footer-legal-copy{margin:4px 0 0}
@@ -2555,7 +2556,7 @@
 @media (min-width: 721px) and (max-height: 820px){
 :where(html[dir="rtl"]) .apartments-masthead{padding-top:clamp(20px, 3.5svh, 30px);padding-bottom:clamp(14px, 2.5svh, 22px)}
 :where(html[dir="rtl"]) .apartments-masthead h2{padding-top:calc(var(--desktop-logo-clearance) - clamp(20px, 3.5svh, 30px))}
-:where(html[dir="rtl"]) .apartments-masthead-copy button{margin-top:8px}
+:where(html[dir="rtl"]) .apartments-masthead-copy a.everly-cta,:where(html[dir="rtl"]) .apartments-masthead-copy button{margin-top:8px}
 :where(html[dir="rtl"]) .vertical-gallery-title h2{margin-bottom:clamp(24px, 4svh, 34px)}
 :where(html[dir="rtl"]) .exterior-content{padding-top:var(--desktop-logo-clearance);padding-bottom:clamp(48px, 7svh, 64px)}
 :where(html[dir="rtl"]) .amenities-panel{padding-top:clamp(34px, 5svh, 44px);padding-bottom:clamp(30px, 4.5svh, 40px)}
@@ -2603,7 +2604,7 @@
 :where(html[dir="rtl"]) .apartments-masthead{padding:18px 18px 16px}
 :where(html[dir="rtl"]) .apartments-masthead h2{padding-top:54px}
 :where(html[dir="rtl"]) .apartments-masthead-copy h3{margin-bottom:5px}
-:where(html[dir="rtl"]) .apartments-masthead-copy button{margin-top:9px;padding:0 14px}
+:where(html[dir="rtl"]) .apartments-masthead-copy a.everly-cta,:where(html[dir="rtl"]) .apartments-masthead-copy button{margin-top:9px;padding:0 14px}
 :where(html[dir="rtl"]) .mood-panel-captioned figcaption,:where(html[dir="rtl"]) .mood-panel-editorial figcaption{padding:16px}
 :where(html[dir="rtl"]) .vertical-gallery-shell{padding:8px}
 :where(html[dir="rtl"]) .vertical-gallery-title{left:14px}
@@ -2647,7 +2648,7 @@
 :where(html[dir="rtl"]) .about-image-fact{left:28px;bottom:44px;padding:14px 16px 12px}
 :where(html[dir="rtl"]) .apartments-masthead{padding-left:28px;padding-right:28px}
 :where(html[dir="rtl"]) .apartments-masthead h2{padding-top:calc(var(--desktop-logo-clearance) - clamp(34px, 5.2vh, 62px))}
-:where(html[dir="rtl"]) .apartments-masthead-copy button{margin-top:8px}
+:where(html[dir="rtl"]) .apartments-masthead-copy a.everly-cta,:where(html[dir="rtl"]) .apartments-masthead-copy button{margin-top:8px}
 :where(html[dir="rtl"]) .vertical-gallery-title{left:20px}
 :where(html[dir="rtl"]) .amenities-panel{padding-left:32px;padding-right:32px}
 :where(html[dir="rtl"]) .amenity-grid{margin-top:24px}

@@ -1,5 +1,43 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { newsCaption, readingMinutes } from "./news-listing";
+import { t } from "@/lib/i18n";
+import { articleContact, newsCaption, newsListingDefaults, readingMinutes } from "./news-listing";
+
+// The button at the end of every article ("Contact KPD") is edited under
+// Pages → News since 18 Dec 2026: until then it was a fixed word of the site.
+describe("the button at the end of an article", () => {
+  it("is “Contact KPD” opening the Contact page until an editor changes it", () => {
+    expect(newsListingDefaults.articleContactLabel).toBe("Contact KPD");
+    expect(articleContact({}, "en")).toEqual({ label: "Contact KPD", href: "/contact" });
+    expect(articleContact({ articleContactLabel: "  ", articleContactUrl: "" }, "en")).toEqual({ label: "Contact KPD", href: "/contact" });
+  });
+
+  it("shows what the editor saved; a link inside the site keeps the page's language", () => {
+    expect(articleContact({ articleContactLabel: "Talk to the team", articleContactUrl: "/about" }, "en")).toEqual({ label: "Talk to the team", href: "/about" });
+    expect(articleContact({ articleContactLabel: "Talk to the team", articleContactUrl: "/about" }, "ja")).toEqual({ label: "Talk to the team", href: "/ja/about" });
+    expect(articleContact({ articleContactUrl: "https://example.com/brochure" }, "ar").href).toBe("https://example.com/brochure");
+  });
+
+  it("reads in the page's language where the page still shows the built-in wording", () => {
+    expect(articleContact({}, "ja").label).toBe(t("ja", "article.contact"));
+    expect(articleContact({}, "ja").label).not.toBe("Contact KPD");
+    expect(articleContact({}, "ar").label).toBe(t("ar", "article.contact"));
+  });
+
+  it("opens nothing that is not a page of the site or another site", () => {
+    for (const url of ["javascript:alert(1)", "contact", "//evil.example/x", "data:text/html,x"]) {
+      expect(articleContact({ articleContactUrl: url }, "en").href, url).toBe("/contact");
+    }
+  });
+
+  it("and the article page asks for it that way", () => {
+    const source = readFileSync(join(process.cwd(), "src/components/public/article-view.tsx"), "utf8");
+    expect(source).toMatch(/href=\{contactButton\.href\}>\{contactButton\.label\}/);
+    // The fixed word written in the page again would ignore what the editor saved.
+    expect(source).not.toMatch(/>\{t\(locale, "article\.contact"\)\}</);
+  });
+});
 
 describe("readingMinutes", () => {
   it("counts words across paragraphs, minimum one minute", () => {

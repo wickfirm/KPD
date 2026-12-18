@@ -2,7 +2,7 @@
 
 /// <reference types="google.maps" />
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import {
   Building2,
   CalendarDays,
@@ -10,29 +10,28 @@ import {
   Menu,
   X
 } from "lucide-react";
+import { AMENITY_ICONS, amenityIcon } from "@/lib/sxs-amenity-icons";
 import {
-  FaBuilding,
-  FaChildren,
-  FaCouch,
-  FaDroplet,
-  FaDumbbell,
-  FaElevator,
-  FaFireFlameCurved,
-  FaPersonPraying,
-  FaPersonRunning,
-  FaPersonSwimming,
-  FaShower,
-  FaSpa,
-  FaTree,
-  FaUmbrellaBeach,
-  FaWaterLadder
-} from "react-icons/fa6";
-import { readFloorPlanLayout, readFloorPlans, readMilestones, readPlaces, type SxsContent, type SxsSectionKey } from "@/lib/sxs-content";
+  applySxsMediaMap,
+  readAmenities,
+  readFloorPlanLayout,
+  readFloorPlans,
+  readInteriorImages,
+  readMilestones,
+  readPlaces,
+  scrollSnapPoints,
+  type SxsAmenity,
+  type SxsContent,
+  type SxsSectionKey,
+} from "@/lib/sxs-content";
+import { sxsDefaults } from "@/lib/sxs-defaults";
+import { ctaTarget } from "@/lib/cta-link";
 import { DEFAULT_LOCALE, localeHref, type Locale } from "@/lib/locales";
 import { formMessage, t } from "@/lib/i18n";
 import { sxsFloorPlan, sxsFloorPlans, sxsMilestones, sxsNavigation, sxsPlaces, sxsScenes, sxsStrings, sxsWord } from "@/lib/sxs-language";
 import { trackFormSuccess } from "@/lib/tracking";
 import { MobilePublicSite } from "./MobilePublicSite";
+import { SectionCta } from "./SectionCta";
 import { LanguageSwitcher } from "../language-switcher";
 
 type SectionKey = SxsSectionKey;
@@ -53,16 +52,6 @@ const heroGallery = [
 
 const manifestoText = "Explore one home for every kind of day. Surrounded by light. Shaped by details.";
 
-const moodBoardPortraits = [
-  { src: "/assets/sxs%20apartments/3.png", alt: "seven x seven crafted kitchen and island" },
-  { src: "/assets/sxs%20apartments/4.png", alt: "seven x seven open dining and living room" },
-  { src: "/assets/sxs%20apartments/5.png", alt: "seven x seven sunlit living room" },
-  { src: "/assets/sxs%20apartments/6.png", alt: "seven x seven principal bathroom" },
-  { src: "/assets/sxs%20apartments/7.png", alt: "seven x seven principal bedroom" },
-  { src: "/assets/sxs%20apartments/8.png", alt: "seven x seven bedroom with skyline view" },
-  { src: "/assets/sxs%20apartments/9.png", alt: "seven x seven open-plan residence" }
-];
-
 const galleryImages = [
   { src: "/assets/sxs%20exterior/1.png", alt: "seven x seven illuminated facade at dusk" },
   { src: "/assets/sxs%20exterior/2.png", alt: "seven x seven landscaped arrival" },
@@ -71,41 +60,11 @@ const galleryImages = [
   { src: "/assets/sxs%20exterior/5.png", alt: "seven x seven exterior detail" }
 ];
 
-const amenityScenes = [
-  { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(1).png", alt: "seven x seven residents lounge and reception", label: "Residents lounge" },
-  { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(2).png", alt: "seven x seven residential lobby", label: "Residential lobby" },
-  { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(3).png", alt: "seven x seven private lift lobby", label: "Private lift lobby" },
-  { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(4).png", alt: "seven x seven spa changing suite", label: "Spa changing suites" },
-  { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(5).png", alt: "seven x seven indoor vitality pool", label: "Vitality pool" },
-  { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(6).png", alt: "seven x seven relaxation lounge", label: "Relaxation lounge" },
-  { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(7).png", alt: "seven x seven fitness studio", label: "Fitness studio" },
-  { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(8).png", alt: "seven x seven yoga studio", label: "Yoga studio" },
-  { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(9).png", alt: "seven x seven water garden promenade", label: "Water garden" },
-  { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(10).png", alt: "seven x seven infinity pool overlooking Dubai", label: "Skyline infinity pool" },
-  { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(11).png", alt: "seven x seven family pool terrace", label: "Family pool terrace" },
-  { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(12).png", alt: "seven x seven landscaped play garden", label: "Children's play garden" },
-  { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(13).png", alt: "seven x seven outdoor fitness terrace", label: "Outdoor fitness terrace" },
-  { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(14).png", alt: "seven x seven shaded social terrace", label: "Shaded social terrace" },
-  { src: "/assets/sxsamenities/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(15).png", alt: "seven x seven firepit lounge", label: "Firepit lounge" }
-];
-
-const amenities = [
-  { icon: FaCouch, label: "Residents lounge", scene: 0 },
-  { icon: FaBuilding, label: "Residential lobby", scene: 1 },
-  { icon: FaElevator, label: "Private lift lobby", scene: 2 },
-  { icon: FaShower, label: "Spa changing suites", scene: 3 },
-  { icon: FaPersonSwimming, label: "Vitality pool", scene: 4 },
-  { icon: FaSpa, label: "Relaxation lounge", scene: 5 },
-  { icon: FaDumbbell, label: "Fitness studio", scene: 6 },
-  { icon: FaPersonPraying, label: "Yoga studio", scene: 7 },
-  { icon: FaDroplet, label: "Water garden", scene: 8 },
-  { icon: FaWaterLadder, label: "Skyline infinity pool", scene: 9 },
-  { icon: FaUmbrellaBeach, label: "Family pool terrace", scene: 10 },
-  { icon: FaChildren, label: "Children's play garden", scene: 11 },
-  { icon: FaPersonRunning, label: "Outdoor fitness terrace", scene: 12 },
-  { icon: FaTree, label: "Shaded social terrace", scene: 13 },
-  { icon: FaFireFlameCurved, label: "Firepit lounge", scene: 14 }
-];
+/// The designed amenities, as the list in the CMS holds them
+/// (src/lib/sxs-defaults.ts): what the page shows while that list says
+/// nothing. Until 18 Dec 2026 the grid under the heading was a fixed list of
+/// fifteen written here, with an icon each; the list in the CMS is the grid now.
+const designedAmenities = applySxsMediaMap(sxsDefaults.amenities.items as SxsAmenity[]);
 
 const communitySlides = [
   {
@@ -252,19 +211,6 @@ const sectionNavigation = [
   { id: "contact", label: "contact", progress: 31.3 }
 ] as const;
 
-const amenitySnapProgress = Array.from(
-  { length: amenityScenes.length },
-  (_, index) => 16.3 + (index * 5) / (amenityScenes.length - 1)
-);
-
-const scrollSnapProgress = Array.from(
-  new Set([
-    0, 1, 2, 3, 7.8, 8.8,
-    14.3, 15.3, ...amenitySnapProgress, 22.3, 23.3,
-    24.3, 25.3, 30.3, 31.3
-  ])
-).sort((a, b) => a - b);
-
 const rollbackFreeRanges = [
   [3, 7.8],
   [8.8, 14.3],
@@ -305,14 +251,34 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
     });
   };
   const heroScenes = sxsScenes(locale, mediaItems("hero", "gallery", heroGallery));
-  const apartmentScenes = sxsScenes(locale, mediaItems("apartments", "gallery", moodBoardPortraits));
+  // The interiors pictures in the editor's order (18 Dec 2026): the first two open the section side by
+  // side, the last one closes it and the ones between scroll past. Until the editor saves the list,
+  // it is the three pictures and the list there were before (src/lib/sxs-content.ts). The first two
+  // and the last are described by the page's own words where the editor left theirs empty.
+  const interiorSource = readInteriorImages(content.apartments);
+  const interiorImages = interiorSource.map((image, index) => ({
+    ...image,
+    alt: sxsWord(locale, image.alt) || (index === 0 ? t(locale, "sxs.livingRoomWorkspaceAlt") : index === 1 ? t(locale, "sxs.livingRoomWaterfrontAlt") : index === interiorSource.length - 1 ? t(locale, "sxs.residentsLoungeAlt") : ""),
+    caption: sxsWord(locale, image.caption),
+  }));
   const exteriorGalleryScenes = sxsScenes(locale, mediaItems("gallery", "gallery", galleryImages));
-  const amenitySceneData = sxsScenes(locale, mediaItems("amenities", "items", amenityScenes));
+  // One amenity is one entry of the list in the CMS, in its order and with its own icon: this list
+  // is the grid under the heading, and the pictures wipe through it in the same order. An amenity
+  // saved without an icon keeps the one its designed name has; on another language's page the
+  // name reads in that language, so the name is also read from the English content.
+  const amenityItems = readAmenities(content.amenities?.items, designedAmenities);
+  const amenityNames = readAmenities(english?.amenities?.items, amenityItems).map((item) => item.label);
+  const amenitySceneData = amenityItems.map((item, index) => ({
+    src: item.src,
+    alt: sxsWord(locale, item.alt),
+    label: sxsWord(locale, item.label),
+    caption: sxsWord(locale, item.caption),
+    icon: amenityIcon(item.icon, amenityNames[index] ?? item.label, index),
+  }));
   const communitySceneData = sxsScenes(locale, mediaItems("community", "slides", communitySlides));
   const manifestoCopy = text("manifesto", "body", manifestoText);
   const distanceHeadingCopy = text("location", "headline", distanceHeading);
   const distanceDescriptionCopy = text("location", "body", distanceDescription);
-  const amenityLabels = amenitySceneData.map((scene, index) => sxsWord(locale, scene.label ?? amenities[index % amenities.length].label));
   const navigationValue = content.navigation?.items;
   const navigationSections = sxsNavigation(locale, Array.isArray(navigationValue) && navigationValue.length
     ? navigationValue.map((item, index) => {
@@ -323,6 +289,22 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
         return { id: anchor, label: typeof record.label === "string" ? record.label : anchor.replaceAll("-", " "), progress: known?.progress ?? (index / Math.max(navigationValue.length - 1, 1)) * 31.3 };
       })
     : [...sectionNavigation]);
+  // The sections a button may lead to (18 Dec 2026): the page's own, and any the menu lists.
+  const sectionIds = [...new Set<string>([...sectionNavigation.map((section) => section.id), ...navigationSections.map((section) => section.id)])];
+  const designed = (section: SectionKey, key: string) => String(sxsDefaults[section][key] ?? "");
+  const designedSection = (section: SectionKey) => designed(section, "ctaUrl").replace(/^#/, "");
+  // The three buttons whose wording and link are edited in the CMS. A link that is a section
+  // of this page keeps the button it always was; an address makes it a link in the same clothes
+  // (src/lib/cta-link.ts).
+  const aboutCta = ctaTarget(content.about?.ctaUrl, designedSection("about"), sectionIds);
+  const apartmentsCta = ctaTarget(content.apartments?.ctaUrl, designedSection("apartments"), sectionIds);
+  const exteriorCta = ctaTarget(content.exterior?.ctaUrl, designedSection("exterior"), sectionIds);
+  const apartmentsCtaLabel = text("apartments", "ctaLabel", designed("apartments", "ctaLabel"));
+  const exteriorCtaLabel = text("exterior", "ctaLabel", designed("exterior", "ctaLabel"));
+  const factLabel = text("about", "factLabel", designed("about", "factLabel"));
+  const factText = text("about", "factText", designed("about", "factText"));
+  const exteriorNote = text("exterior", "note", designed("exterior", "note"));
+  const amenitiesEyebrow = text("amenities", "eyebrow", designed("amenities", "eyebrow"));
   const interestOptions = sxsStrings(locale, items("register", "interestOptions", ["Information about the project", "A property consultant to contact me", "Book a private viewing"]));
   // The same choices in English (english is the page's English content on another
   // language's page): a choice reads in the visitor's language and posts the
@@ -355,6 +337,8 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
   };
   const logoWhite = media("brand", "logoWhite", "/assets/brand/logo-stacked-white.png");
   const logoBlack = media("brand", "logoBlack", "/assets/brand/logo-stacked-black.png");
+  // The logo of the hero alone, where the editor saved one; else the white logo.
+  const heroLogo = media("brand", "heroLogo", logoWhite);
   const markWhite = media("brand", "markWhite", "/assets/brand/s-mark-white.png");
   const markBlack = media("brand", "markBlack", "/assets/brand/s-mark-black.png");
   const introImage = media("brand", "intro", "/assets/hero/sxs%20without%20bg.png");
@@ -376,6 +360,8 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
   const [mobileLightbox, setMobileLightbox] = useState<{ src: string; alt: string } | null>(null);
   const [paymentPlaying, setPaymentPlaying] = useState(false);
   const [leadSubmission, setLeadSubmission] = useState<{ source: string; state: "idle" | "submitting" | "success" | "error" }>({ source: "", state: "idle" });
+  // One resting point per amenity, so the scroll settles with a picture whole, whatever the count.
+  const snapPoints = useMemo(() => scrollSnapPoints(amenitySceneData.length), [amenitySceneData.length]);
 
   async function submitLead(event: FormEvent<HTMLFormElement>, source: "Register modal" | "Footer form") {
     event.preventDefault();
@@ -554,9 +540,11 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
     if (menuTransitioning) return;
 
     if (window.matchMedia("(max-width: 720px)").matches) {
-      const section = navigationSections.find((item) => item.id === targetId) ?? navigationSections.reduce((nearest, item) =>
-        Math.abs(item.progress - progress) < Math.abs(nearest.progress - progress) ? item : nearest
-      );
+      // A section the menu does not list (the target of a button's link) is found by its id.
+      const section = navigationSections.find((item) => item.id === targetId)
+        ?? (targetId ? { id: targetId, progress } : navigationSections.reduce((nearest, item) =>
+          Math.abs(item.progress - progress) < Math.abs(nearest.progress - progress) ? item : nearest
+        ));
       setMenuOpen(false);
       setMenuTransitioning(true);
       menuTransitionTimerRef.current = window.setTimeout(() => {
@@ -602,6 +590,13 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
       });
     }, 500);
   };
+
+  /// Where a button leads when its link is a section of this page: the section's
+  /// own place in the scroll, found by its id where the menu lists it.
+  const openSection = (id: string) => navigateFromMenu(
+    navigationSections.find((section) => section.id === id)?.progress ?? sectionNavigation.find((section) => section.id === id)?.progress ?? 0,
+    id
+  );
 
   const selectCommunitySlide = (index: number) => {
     const nextIndex = (index + communitySceneData.length) % communitySceneData.length;
@@ -694,7 +689,7 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
           return;
         }
 
-        const target = scrollSnapProgress.reduce((nearest, point) =>
+        const target = snapPoints.reduce((nearest, point) =>
           Math.abs(point - rawProgress) < Math.abs(nearest - rawProgress) ? point : nearest
         );
         if (Math.abs(target - rawProgress) < 0.012) {
@@ -721,7 +716,7 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
       window.removeEventListener("touchstart", markUserScroll);
       window.removeEventListener("keydown", markKeyboardScroll);
     };
-  }, [menuOpen, isMobile]);
+  }, [menuOpen, isMobile, snapPoints]);
 
   useEffect(() => {
     if (isMobile) return;
@@ -1271,18 +1266,26 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
         aboutImage={media("about", "media", "/assets/hero/about-building-cleanup.png")}
         aboutHeadline={text("about", "headline", "the residences")}
         aboutBody={text("about", "body", "The city, within reach. Meydan Horizon keeps the city close. At home, water, greenery and open views reveal a calmer side of Dubai.")}
+        aboutCta={aboutCta}
+        factLabel={factLabel}
+        factText={factText}
         manifesto={manifestoCopy}
         apartmentsHeadline={text("apartments", "headline", "more room, crafted with intent.")}
         apartmentsBody={text("apartments", "body", "One-, two- and three-bedroom residences built around space, function and ease.")}
-        apartmentScenes={apartmentScenes}
+        apartmentImages={interiorImages}
+        apartmentsCta={apartmentsCta}
+        apartmentsCtaLabel={apartmentsCtaLabel}
         galleryHeadline={text("gallery", "headline", "gallery")}
         galleryScenes={exteriorGalleryScenes}
         exteriorImage={media("exterior", "media", "/assets/hero/seven-x-seven-facade-evening.webp")}
         exteriorHeadline={text("exterior", "headline", "Discreetly different.")}
         exteriorBody={text("exterior", "body", "Behind its composed allure, seven x seven residences Meydan Horizon extends everyday life beyond the home, revealing a connected sequence of wellness, social and outdoor spaces for every side of you.")}
+        exteriorCta={exteriorCta}
+        exteriorCtaLabel={exteriorCtaLabel}
+        exteriorNote={exteriorNote}
         amenitiesHeadline={text("amenities", "headline", "amenities")}
-        amenityScenes={amenitySceneData}
-        amenityLabels={amenityLabels}
+        amenitiesEyebrow={amenitiesEyebrow}
+        amenities={amenitySceneData}
         activeAmenity={activeAmenity}
         onAmenityChange={setActiveAmenity}
         communityHeadline={text("community", "headline", "mohammed bin rashid city")}
@@ -1295,13 +1298,10 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
         distancePlaces={liveDistancePlaces}
         galleryNote={galleryNote}
         logo={logoWhite}
+        headerLogo={heroLogo}
         markWhite={markWhite}
         markBlack={markBlack}
         mapImage={mapImage}
-        apartmentLead={[
-          { src: media("apartments", "imageOne", "/assets/sxs%20apartments/1.png"), alt: t(locale, "sxs.livingRoomWorkspaceAlt") },
-          { src: media("apartments", "imageTwo", "/assets/sxs%20apartments/2.png"), alt: t(locale, "sxs.livingRoomWaterfrontAlt") },
-        ]}
         floorPlan={floorPlan}
         floorPlanKey={activeFloorPlan}
         onFloorPlanChange={setActiveFloorPlan}
@@ -1325,6 +1325,7 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
         leadSubmission={leadSubmission}
         navigation={navigationSections}
         activeSection={activeSection}
+        onOpenSection={openSection}
         menuOpen={menuOpen}
         menuTransitioning={menuTransitioning}
         onMenuToggle={() => setMenuOpen((open) => !open)}
@@ -1344,7 +1345,7 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
     <main className={`fresh-site intro-active${preview ? " is-cms-preview" : ""}`} ref={siteRef}>
       <div className="hero-logo-flight" aria-label="seven x seven">
         <div className="hero-logo-shell">
-          <img className="hero-logo-image hero-logo-image-light" src={logoWhite} alt="" />
+          <img className="hero-logo-image hero-logo-image-light" src={heroLogo} alt="" />
           <img className="hero-logo-image hero-logo-image-dark" src={logoBlack} alt="" />
         </div>
       </div>
@@ -1497,14 +1498,12 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
                 </div>
                 <div className="about-copy">
                    <p>{text("about", "body", "The city, within reach. Meydan Horizon keeps the city close. At home, water, greenery and open views reveal a calmer side of Dubai.")}</p>
-                  <button className="about-reveal-cta everly-cta" type="button" onClick={() => navigateFromMenu(4)}>
-                     {secondaryCta}
-                  </button>
+                  <SectionCta className="about-reveal-cta everly-cta" label={secondaryCta} target={aboutCta} locale={locale} open={openSection} />
                 </div>
               </div>
               <div className="about-image-fact">
-                <p>{t(locale, "sxs.availableUnitTypesLabel")}</p>
-                <h3>{t(locale, "sxs.residencesWithPenthouses")}</h3>
+                <p>{factLabel}</p>
+                <h3>{factText}</h3>
               </div>
             </div>
           </section>
@@ -1533,60 +1532,52 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
               <div className="apartments-masthead-copy">
                  <h3>{text("apartments", "headline", "more room, crafted with intent.")}</h3>
                  <p>{text("apartments", "body", "One-, two- and three-bedroom residences built around space, function and ease.")}</p>
-                <button
-                  className="everly-cta"
-                  type="button"
-                  onClick={() => navigateFromMenu(24.3, "floor-plans")}
-                >
-                   {t(locale, "sxs.exploreFloorPlans")}
-                </button>
+                <SectionCta className="everly-cta" label={apartmentsCtaLabel} target={apartmentsCta} locale={locale} open={openSection} />
               </div>
             </header>
             <div className="mood-track" ref={moodTrackRef}>
               <div className="mood-panel mood-panel-opening">
                 <div className="mood-opening-left">
                   <img
-                    src={media("apartments", "imageOne", "/assets/sxs%20apartments/1.png")}
-                    alt={t(locale, "sxs.livingRoomWorkspaceAlt")}
+                    src={interiorImages[0]?.src}
+                    alt={interiorImages[0]?.alt}
                   />
                 </div>
                 <div className="mood-opening-right">
                   <img
-                    src={media("apartments", "imageTwo", "/assets/sxs%20apartments/2.png")}
-                    alt={t(locale, "sxs.livingRoomWaterfrontAlt")}
+                    src={interiorImages[1]?.src ?? interiorImages[0]?.src}
+                    alt={interiorImages[1]?.alt || interiorImages[0]?.alt}
                   />
                 </div>
               </div>
-              {apartmentScenes.map((image, index) => {
+              {interiorImages.slice(2, interiorImages.length >= 3 ? -1 : undefined).map((image, index) => {
+                // The rhythm is by place in the list: the second and fifth of these carry a
+                // large line, the third and sixth a small one. A caption the editor wrote for a
+                // picture stands in place of the designed line, and gives any other picture a
+                // line of its own.
                 const isTitlePanel = index === 1 || index === 4;
                 const isEditorialPanel = index === 2 || index === 5;
+                const designedCaption = index === 1 ? t(locale, "sxs.designedForYourPace") : index === 4 ? t(locale, "sxs.precisionYouCanFeel") : index === 2 ? t(locale, "sxs.slowMornings") : index === 5 ? t(locale, "sxs.oakAndWalnut") : "";
+                const caption = image.caption || designedCaption;
+                const captioned = isTitlePanel || isEditorialPanel || Boolean(image.caption);
                 return (
                   <figure
-                    className={`mood-panel mood-panel-portrait${isTitlePanel ? " mood-panel-short-a mood-panel-captioned" : ""}${isEditorialPanel ? " mood-panel-short-b mood-panel-editorial" : ""}`}
-                    key={image.src}
+                    className={`mood-panel mood-panel-portrait${captioned && !isEditorialPanel ? " mood-panel-short-a mood-panel-captioned" : ""}${isEditorialPanel ? " mood-panel-short-b mood-panel-editorial" : ""}`}
+                    key={`${image.src}-${index}`}
                   >
                     <img src={image.src} alt={image.alt} />
-                    {index === 1 ? <figcaption>{t(locale, "sxs.designedForYourPace")}</figcaption> : null}
-                    {index === 4 ? <figcaption>{t(locale, "sxs.precisionYouCanFeel")}</figcaption> : null}
-                    {index === 2 ? (
-                      <figcaption>
-                        {t(locale, "sxs.slowMornings")}
-                      </figcaption>
-                    ) : null}
-                    {index === 5 ? (
-                      <figcaption>
-                        {t(locale, "sxs.oakAndWalnut")}
-                      </figcaption>
-                    ) : null}
+                    {caption ? <figcaption>{caption}</figcaption> : null}
                   </figure>
                 );
               })}
-              <figure className="mood-panel mood-panel-closing">
-                <img
-                  src={media("apartments", "imageTen", "/assets/sxs%20apartments/10.png")}
-                  alt={t(locale, "sxs.residentsLoungeAlt")}
-                />
-              </figure>
+              {interiorImages.length >= 3 ? (
+                <figure className="mood-panel mood-panel-closing">
+                  <img
+                    src={interiorImages[interiorImages.length - 1].src}
+                    alt={interiorImages[interiorImages.length - 1].alt}
+                  />
+                </figure>
+              ) : null}
             </div>
             <div className="mood-closing-wipe" aria-hidden="true" />
           </section>
@@ -1628,10 +1619,10 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
               <div className="exterior-content">
                  <h2>{text("exterior", "headline", "Discreetly different.")}</h2>
                  <p>{text("exterior", "body", "Behind its composed allure, seven x seven residences Meydan Horizon extends everyday life beyond the home, revealing a connected sequence of wellness, social and outdoor spaces for every side of you.")}</p>
-                 <button className="everly-cta" type="button" onClick={() => navigateFromMenu(2, "about-sevenxseven")}>{t(locale, "sxs.exploreResidences")}</button>
+                 <SectionCta className="everly-cta" label={exteriorCtaLabel} target={exteriorCta} locale={locale} open={openSection} />
               </div>
               <div className="exterior-down-cue" aria-hidden="true">
-                <span>{t(locale, "sxs.disconnectAtArrival")}</span>
+                <span>{exteriorNote}</span>
                 <i />
               </div>
             </div>
@@ -1643,28 +1634,28 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
                 {amenitySceneData.map((scene, index) => (
                   <figure className="amenity-visual" key={scene.src} style={{ "--amenity-layer": index } as CSSProperties}>
                     <img src={scene.src} alt={scene.alt} />
-                    <figcaption>{scene.label}</figcaption>
+                    <figcaption>{scene.caption || scene.label}</figcaption>
                   </figure>
                 ))}
               </div>
               <div className="amenities-panel">
                 <div className="amenities-panel-heading">
-                   <p>{t(locale, "sxs.ownYourRitual")}</p>
+                   <p>{amenitiesEyebrow}</p>
                    <h2>{text("amenities", "headline", "amenities")}</h2>
                 </div>
                 <div className="amenity-grid">
-                  {amenities.map((amenity, index) => {
-                    const AmenityIcon = amenity.icon;
+                  {amenitySceneData.map((amenity, index) => {
+                    const AmenityIcon = AMENITY_ICONS[amenity.icon];
 
                     return (
                       <div
                         className="amenity-grid-item"
-                        data-active={amenity.scene === 0 ? "true" : "false"}
-                        data-scene={amenity.scene}
+                        data-active={index === 0 ? "true" : "false"}
+                        data-scene={index}
                         key={`${amenity.label}-${index}`}
                       >
                         <AmenityIcon aria-hidden="true" />
-                         <p>{amenityLabels[index] ?? amenity.label}</p>
+                         <p>{amenity.label}</p>
                       </div>
                     );
                   })}

@@ -8,6 +8,8 @@ import { t } from "@/lib/i18n";
 import { getLocalizedGlobalSettings, getLocalizedNavDevelopments } from "@/lib/translations/store";
 import { articleShellWords } from "@/lib/article-shell-words";
 import { localizeShellWords } from "@/lib/shell-words";
+import { articleContact, loadNewsListingCopy } from "@/lib/news-listing";
+import { localizedSetting } from "@/lib/translations/store";
 import { ContactScript } from "./site-shell-footer";
 import { DeliveredScripts, DeliveredEarlyScripts } from "./delivered-scripts";
 import { DeliveredBodyClass } from "./delivered-body-class";
@@ -57,6 +59,8 @@ export async function ArticleView({ article, previewNote }: { article: ArticleVi
   const shown = (html: string) => (contact.headerCtaVisible === false ? withoutHeaderCta(html) : html);
   // Then the menu's "Broker registration", which the delivered header never had.
   const shellPart = (html: string) => injectBrokerRegistration(localizeShellWords(localizeHtmlLinks(injectNavDevelopments(shown(html), extras), locale), locale, words), locale);
+  // The button at the end of the article ("Contact KPD"): its text and link are edited under Pages → News.
+  const contactButton = articleContact(await localizedSetting("news_listing", await loadNewsListingCopy(), locale), locale);
   return <>
     {previewNote ? <div role="status" style={{ position: "fixed", insetInline: 0, bottom: 0, zIndex: 9999, padding: "10px 16px", background: "#14241f", color: "#fff", font: "600 13px/1.4 system-ui, sans-serif", textAlign: "center" }}>{previewNote}</div> : null}
     <DeliveredBodyClass bodyClass="home-development-page news-design-page article-page" />
@@ -74,7 +78,7 @@ export async function ArticleView({ article, previewNote }: { article: ArticleVi
         </div>
         <nav className="article-actions" aria-label={t(locale, "article.actions")}>
           <a className="btn-pill" href={localeHref("/news", locale)}>{t(locale, "nav.backToNews")}</a>
-          <a className="btn-pill" href={localeHref("/contact", locale)}>{t(locale, "article.contact")}</a>
+          <a className="btn-pill" href={contactButton.href}>{contactButton.label}</a>
         </nav>
       </article>
     </main>

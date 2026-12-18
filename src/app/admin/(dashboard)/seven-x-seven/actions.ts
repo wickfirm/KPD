@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { revalidatePublicContent } from "@/lib/revalidate";
 import { sxsDefaults } from "@/lib/sxs-defaults";
 import { applySxsMediaMap, sxsPreviewKey, sxsSettingKey, type SxsContent } from "@/lib/sxs-content";
+import { amenitiesFromForm, interiorImagesContent, sxsFormProblem } from "@/lib/sxs-form";
 import { recordVersion, snapshotFormData } from "@/lib/versions";
 import { revalidatePath } from "next/cache";
 import { DEFAULT_LOCALE, languageNames, type Locale } from "@/lib/locales";
@@ -85,23 +86,41 @@ function sxsContentFromForm(formData: FormData): SxsContent {
       media: text(formData, "heroMedia"),
       gallery: json(formData, "heroGalleryJson", sxsDefaults.hero.gallery),
     },
-    about: { headline: text(formData, "aboutHeadline"), body: text(formData, "aboutBody"), media: text(formData, "aboutMedia") },
+    // A text the editor emptied shows the page's designed wording; a link emptied is the designed one.
+    about: {
+      headline: text(formData, "aboutHeadline"),
+      body: text(formData, "aboutBody"),
+      media: text(formData, "aboutMedia"),
+      ctaUrl: text(formData, "aboutCtaUrl", String(sxsDefaults.about.ctaUrl)),
+      factLabel: text(formData, "aboutFactLabel", String(sxsDefaults.about.factLabel)),
+      factText: text(formData, "aboutFactText", String(sxsDefaults.about.factText)),
+    },
     manifesto: { body: text(formData, "manifestoBody") },
     apartments: {
       headline: text(formData, "apartmentsHeadline"),
       body: text(formData, "apartmentsBody"),
-      imageOne: text(formData, "apartmentOne"),
-      imageTwo: text(formData, "apartmentTwo"),
-      imageTen: text(formData, "apartmentTen"),
-      gallery: json(formData, "apartmentGalleryJson", sxsDefaults.apartments.gallery),
+      ...interiorImagesContent(formData),
+      ctaLabel: text(formData, "apartmentsCtaLabel", String(sxsDefaults.apartments.ctaLabel)),
+      ctaUrl: text(formData, "apartmentsCtaUrl", String(sxsDefaults.apartments.ctaUrl)),
     },
     gallery: {
       headline: text(formData, "galleryHeadline"),
       note: text(formData, "galleryNote"),
       gallery: json(formData, "exteriorGalleryJson", sxsDefaults.gallery.gallery),
     },
-    exterior: { headline: text(formData, "exteriorHeadline"), body: text(formData, "exteriorBody"), media: text(formData, "exteriorMedia") },
-    amenities: { headline: text(formData, "amenitiesHeadline"), items: json(formData, "amenityJson", sxsDefaults.amenities.items) },
+    exterior: {
+      headline: text(formData, "exteriorHeadline"),
+      body: text(formData, "exteriorBody"),
+      media: text(formData, "exteriorMedia"),
+      ctaLabel: text(formData, "exteriorCtaLabel", String(sxsDefaults.exterior.ctaLabel)),
+      ctaUrl: text(formData, "exteriorCtaUrl", String(sxsDefaults.exterior.ctaUrl)),
+      note: text(formData, "exteriorNote", String(sxsDefaults.exterior.note)),
+    },
+    amenities: {
+      headline: text(formData, "amenitiesHeadline"),
+      eyebrow: text(formData, "amenitiesEyebrow", String(sxsDefaults.amenities.eyebrow)),
+      items: amenitiesFromForm(formData),
+    },
     community: { headline: text(formData, "communityHeadline"), body: text(formData, "communityBody"), slides: json(formData, "communityJson", sxsDefaults.community.slides) },
     location: { headline: text(formData, "locationHeadline"), body: text(formData, "locationBody"), places: json(formData, "placesJson", sxsDefaults.location.places) },
     floorplans: {
@@ -129,6 +148,7 @@ function sxsContentFromForm(formData: FormData): SxsContent {
     brand: {
       logoWhite: text(formData, "logoWhite"),
       logoBlack: text(formData, "logoBlack"),
+      heroLogo: text(formData, "heroLogo"),
       markWhite: text(formData, "markWhite"),
       markBlack: text(formData, "markBlack"),
       intro: text(formData, "introImage"),
@@ -157,6 +177,9 @@ export async function applySxsSettings(formData: FormData) {
 
 export async function saveSxsPage(_prev: SxsFormState, formData: FormData): Promise<SxsFormState> {
   const { session } = await requirePermission("content.editLive");
+  // The lists have their limits and their needed parts; the message says which entry (src/lib/sxs-form.ts).
+  const problem = sxsFormProblem(formData);
+  if (problem) return { error: problem };
   await applySxsSettings(formData);
   await recordVersion({
     entityType: "SXS_PAGE",

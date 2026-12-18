@@ -807,6 +807,7 @@ img {
   line-height: 1.55;
 }
 
+.apartments-masthead-copy a.everly-cta,
 .apartments-masthead-copy button {
   min-height: 44px;
   margin-top: clamp(12px, 1.8vh, 20px);
@@ -1418,6 +1419,7 @@ img {
   line-height: 1.72;
 }
 
+.exterior-content a.everly-cta,
 .exterior-content button {
   display: inline-flex;
   min-width: 150px;
@@ -1436,6 +1438,7 @@ img {
   transition: background 220ms ease, border-color 220ms ease, color 220ms ease, transform 220ms ease;
 }
 
+.exterior-content a.everly-cta:hover,
 .exterior-content button:hover {
   border-color: #fff;
   background: var(--black);
@@ -2598,6 +2601,7 @@ img {
   color: var(--button-hover-accent);
 }
 
+.fresh-site a.everly-cta,
 .fresh-site button.everly-cta {
   display: inline-flex;
   width: min(210px, 100%);
@@ -2612,8 +2616,10 @@ img {
   letter-spacing: 1.1px;
   text-align: center;
   text-transform: uppercase;
+  text-decoration: none;
 }
 
+.fresh-site a.everly-cta:hover,
 .fresh-site button.everly-cta:hover {
   border-color: var(--accent);
   background: transparent;
@@ -2626,6 +2632,7 @@ img {
   color: #fff;
 }
 
+.fresh-site .apartments-masthead a.everly-cta:hover,
 .fresh-site .apartments-masthead button.everly-cta:hover,
 .fresh-site .community-copy button.everly-cta:hover,
 .fresh-site .interest-modal-card button.everly-cta:hover,
@@ -3021,6 +3028,7 @@ img {
     line-height: 1.42;
   }
 
+  .apartments-masthead-copy a.everly-cta,
   .apartments-masthead-copy button {
     min-height: 38px;
     margin-top: 8px;
@@ -3356,6 +3364,7 @@ img {
     -webkit-line-clamp: 3;
   }
 
+  .apartments-masthead-copy a.everly-cta,
   .apartments-masthead-copy button {
     min-height: 34px;
     margin-top: 9px;
@@ -3870,6 +3879,7 @@ img {
     line-height: 1.42;
   }
 
+  .apartments-masthead-copy a.everly-cta,
   .apartments-masthead-copy button {
     min-height: 38px;
     margin-top: 8px;
@@ -6387,4 +6397,45 @@ body.sxs-residence {
 }
 body.sxs-residence :where(button, input, textarea, select) {
   font-family: "arboria", Arial, sans-serif;
+}
+
+/* [CMS, 18 Dec 2026] The landing page's editor, after the client's feedback. */
+
+/* The hero's kicker reads as it is written in the CMS. The rule above put it in
+   capitals whatever was typed ("seven x seven Residences" came out in capitals). */
+.hero-intro-kicker {
+  text-transform: none;
+}
+
+/* A button whose link the editor changed to an address is a link in the same
+   clothes as the button it was: the button's rules above name both
+   (".fresh-site a.everly-cta" beside "button.everly-cta", and the same for the
+   two sections' buttons), so a link follows the button at every screen size. */
+
+/* The residences section's button takes a click. Its container ignores the
+   mouse so the picture behind it can be scrolled, and the button inherited
+   that: on a computer it did nothing when clicked until now. */
+.about-reveal-cta {
+  pointer-events: auto;
+}
+
+/* The hero logo can be set alone now, so it and the dark logo that takes its
+   place over the light sections may be pictures of different shapes: the dark
+   one is fitted into the light one's box. */
+.hero-logo-image-dark {
+  height: 100%;
+  object-fit: contain;
+}
+
+@media (max-width: 720px) {
+  /* The phone's kicker reads as it is written, the same way. */
+  .mobile-hero-copy > p {
+    text-transform: none;
+  }
+
+  /* The phone's section buttons, as links: the same clothes again. */
+  .mobile-public a.mobile-outline-button,
+  .mobile-public a.mobile-solid-button {
+    text-decoration: none;
+  }
 }

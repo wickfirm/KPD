@@ -3,13 +3,19 @@
 import { useActionState, useRef, useState } from "react";
 import { AssetUrlField } from "@/components/admin/asset-url-field";
 import { ListEditor } from "@/components/admin/list-editor";
-import type { SxsContent } from "@/lib/sxs-content";
+import { AMENITY_ICONS, AMENITY_ICON_LABELS, AMENITY_ICON_NAMES, amenityIcon, type AmenityIconName } from "@/lib/sxs-amenity-icons";
+import { MAX_AMENITIES, readInteriorImages, type SxsContent } from "@/lib/sxs-content";
+import { sxsDefaults } from "@/lib/sxs-defaults";
+import { t } from "@/lib/i18n";
 import { previewSxsDraft, saveSxsPage, saveSxsTranslation, type SxsFormState } from "./actions";
 import { useTranslationMode } from "@/components/admin/translation-mode";
 import { sxsTextFields, sxsSharedLabels } from "@/components/admin/translation-fields";
 import { languageNames, type Locale } from "@/lib/locales";
 
 type Media = { src: string; alt: string; label?: string; position?: string };
+/// A picture of the interiors section, as the editor's one list holds it.
+type InteriorImage = { src: string; alt: string; caption: string };
+type Amenity = { src: string; alt: string; label: string; caption: string; icon: AmenityIconName };
 type NavItem = { label: string; anchor: string };
 type Place = { name: string; minutes: string; lat: number; lng: number; reveal: number };
 type Milestone = { percent: number; title: string; detail: string; phase: "calendar" | "construction" | "handover" };
@@ -32,6 +38,31 @@ const asLegend = (value: unknown): LegendRow[] => Array.isArray(value) ? value.f
   const row = asRecord(item);
   return [{ number: asText(row.number), name: asText(row.name), size: asText(row.size) }];
 }) : [];
+const asAmenities = (value: unknown): Amenity[] => Array.isArray(value) ? value.flatMap((item, index) => {
+  const row = asRecord(item);
+  const label = asText(row.label);
+  // An amenity saved without an icon shows the one its name or its place is designed with: the
+  // chooser starts there.
+  return [{ src: asText(row.src), alt: asText(row.alt), label, caption: asText(row.caption), icon: amenityIcon(row.icon, label, index) }];
+}) : [];
+
+/// The line the computer page shows under an interiors picture where the editor wrote none, by
+/// the picture's place in the list: the third, the fourth, the sixth and the seventh have one.
+function designedCaption(position: number): string {
+  const key = position === 2 ? "sxs.designedForYourPace" : position === 3 ? "sxs.slowMornings" : position === 5 ? "sxs.precisionYouCanFeel" : position === 6 ? "sxs.oakAndWalnut" : null;
+  return key ? t("en", key) : "";
+}
+
+/// The page's own description of the pictures the layout is built around, shown in place of an
+/// empty description: the two that open the section and the one that closes it.
+function designedAlt(position: number, count: number): string {
+  const key = position === 0 ? "sxs.livingRoomWorkspaceAlt" : position === 1 ? "sxs.livingRoomWaterfrontAlt" : position === count - 1 ? "sxs.residentsLoungeAlt" : null;
+  return key ? t("en", key) : "";
+}
+
+/// Where a button of this page may lead, offered to the link boxes as a list to pick from.
+const SECTION_LINKS = "sxs-section-links";
+const sectionLinks = sxsDefaults.navigation.items as Array<{ label: string; anchor: string }>;
 
 function planOf(value: unknown): Plan {
   const row = asRecord(value);
@@ -55,9 +86,9 @@ export default function SxsForm({ content, lang = "en", englishId = "" }: { cont
   const [previewError, setPreviewError] = useState("");
   const [navigation, setNavigation] = useState<NavItem[]>(() => Array.isArray(content.navigation.items) ? content.navigation.items as NavItem[] : []);
   const [heroGallery, setHeroGallery] = useState<Media[]>(() => asMedia(content.hero.gallery));
-  const [apartments, setApartments] = useState<Media[]>(() => asMedia(content.apartments.gallery));
+  const [interiorImages, setInteriorImages] = useState<InteriorImage[]>(() => readInteriorImages(content.apartments).map((image) => ({ ...image })));
   const [gallery, setGallery] = useState<Media[]>(() => asMedia(content.gallery.gallery));
-  const [amenities, setAmenities] = useState<Media[]>(() => asMedia(content.amenities.items));
+  const [amenities, setAmenities] = useState<Amenity[]>(() => asAmenities(content.amenities.items));
   const [community, setCommunity] = useState<Media[]>(() => asMedia(content.community.slides));
   const [places, setPlaces] = useState<Place[]>(() => Array.isArray(content.location.places) ? content.location.places as Place[] : []);
   const [milestones, setMilestones] = useState<Milestone[]>(() => Array.isArray(content.payment.milestones) ? content.payment.milestones as Milestone[] : []);
@@ -93,7 +124,7 @@ export default function SxsForm({ content, lang = "en", englishId = "" }: { cont
     {previewError ? <p className="cms-error">{previewError}</p> : null}
     <input type="hidden" name="navigationJson" value={JSON.stringify(navigation)} />
     <input type="hidden" name="heroGalleryJson" value={JSON.stringify(heroGallery)} />
-    <input type="hidden" name="apartmentGalleryJson" value={JSON.stringify(apartments)} />
+    <input type="hidden" name="interiorImagesJson" value={JSON.stringify(interiorImages)} />
     <input type="hidden" name="exteriorGalleryJson" value={JSON.stringify(gallery)} />
     <input type="hidden" name="amenityJson" value={JSON.stringify(amenities)} />
     <input type="hidden" name="communityJson" value={JSON.stringify(community)} />
@@ -132,6 +163,12 @@ export default function SxsForm({ content, lang = "en", englishId = "" }: { cont
       <label className="cms-field"><span>Headline</span><input name="aboutHeadline" defaultValue={asText(content.about.headline)} /></label>
       <label className="cms-field"><span>Body</span><textarea name="aboutBody" rows={4} defaultValue={asText(content.about.body)} /></label>
       <div className="cms-field"><span>Image</span><AssetUrlField name="aboutMedia" defaultValue={asText(content.about.media)} accept="image/*" fileLabel="residences image" /></div>
+      <div className="cms-grid">
+        <label className="cms-field"><span>Button text</span><input name="ctaSecondary" defaultValue={asText(content.cta.secondary)} /></label>
+        <label className="cms-field"><span>Button link</span><input name="aboutCtaUrl" list={SECTION_LINKS} defaultValue={asText(content.about.ctaUrl)} placeholder={String(sxsDefaults.about.ctaUrl)} /><small>A section of this page (#apartments) or a web address (https://…).</small></label>
+        <label className="cms-field"><span>Unit types label</span><input name="aboutFactLabel" defaultValue={asText(content.about.factLabel)} /></label>
+        <label className="cms-field"><span>Unit types</span><input name="aboutFactText" defaultValue={asText(content.about.factText)} /></label>
+      </div>
       <label className="cms-field"><span>Manifesto</span><textarea name="manifestoBody" rows={3} defaultValue={asText(content.manifesto.body)} /></label>
     </section>
 
@@ -140,12 +177,13 @@ export default function SxsForm({ content, lang = "en", englishId = "" }: { cont
       <label className="cms-field"><span>Headline</span><input name="apartmentsHeadline" defaultValue={asText(content.apartments.headline)} /></label>
       <label className="cms-field"><span>Body</span><textarea name="apartmentsBody" rows={3} defaultValue={asText(content.apartments.body)} /></label>
       <div className="cms-grid">
-        <div className="cms-field"><span>Opening image</span><AssetUrlField name="apartmentOne" defaultValue={asText(content.apartments.imageOne)} accept="image/*" fileLabel="opening interior" /></div>
-        <div className="cms-field"><span>Second image</span><AssetUrlField name="apartmentTwo" defaultValue={asText(content.apartments.imageTwo)} accept="image/*" fileLabel="second interior" /></div>
-        <div className="cms-field"><span>Closing image</span><AssetUrlField name="apartmentTen" defaultValue={asText(content.apartments.imageTen)} accept="image/*" fileLabel="closing interior" /></div>
+        <label className="cms-field"><span>Button text</span><input name="apartmentsCtaLabel" defaultValue={asText(content.apartments.ctaLabel)} /></label>
+        <label className="cms-field"><span>Button link</span><input name="apartmentsCtaUrl" list={SECTION_LINKS} defaultValue={asText(content.apartments.ctaUrl)} placeholder={String(sxsDefaults.apartments.ctaUrl)} /><small>A section of this page (#floor-plans) or a web address (https://…).</small></label>
       </div>
-      <ListEditor items={apartments} onChange={setApartments} addLabel="Add interior image" newItem={() => ({ src: "", alt: "" })} itemLabel={(item, index) => item.alt || `Interior ${index + 1}`}
-        renderItem={(item, update) => <><div className="cms-field"><span>Image</span><AssetUrlField value={item.src} onChange={(src) => update({ src })} accept="image/*" fileLabel="interior" /></div><label className="cms-field"><span>Alt text</span><input value={item.alt} onChange={(event) => update({ alt: event.target.value })} /></label></>} />
+      <p className="cms-muted">The pictures in the order they are shown. The first two open the section side by side, the last one closes it and the ones between scroll past. At least three. A caption is the line under its picture; where none is written, the 3rd, 4th, 6th and 7th carry the page’s own lines.</p>
+      <ListEditor items={interiorImages} onChange={setInteriorImages} addLabel="Add interior picture" newItem={() => ({ src: "", alt: "", caption: "" })}
+        itemLabel={(item, index) => (index === 0 ? "Opening picture, left" : index === 1 ? "Opening picture, right" : index === interiorImages.length - 1 ? "Closing picture" : `Picture ${index + 1}`) + (item.alt ? `: ${item.alt}` : "")}
+        renderItem={(item, update, index) => <><div className="cms-field"><span>Image</span><AssetUrlField value={item.src} onChange={(src) => update({ src })} accept="image/*" fileLabel="interior picture" /></div><label className="cms-field"><span>Alt text</span><input value={item.alt} placeholder={designedAlt(index, interiorImages.length)} onChange={(event) => update({ alt: event.target.value })} /></label><label className="cms-field"><span>Caption</span><input value={item.caption} placeholder={designedCaption(index)} onChange={(event) => update({ caption: event.target.value })} /></label></>} />
     </section>
 
     <section className="cms-editor-section">
@@ -159,13 +197,20 @@ export default function SxsForm({ content, lang = "en", englishId = "" }: { cont
       <label className="cms-field"><span>Architecture headline</span><input name="exteriorHeadline" defaultValue={asText(content.exterior.headline)} /></label>
       <label className="cms-field"><span>Architecture body</span><textarea name="exteriorBody" rows={4} defaultValue={asText(content.exterior.body)} /></label>
       <div className="cms-field"><span>Architecture image</span><AssetUrlField name="exteriorMedia" defaultValue={asText(content.exterior.media)} accept="image/*" fileLabel="architecture image" /></div>
+      <div className="cms-grid">
+        <label className="cms-field"><span>Button text</span><input name="exteriorCtaLabel" defaultValue={asText(content.exterior.ctaLabel)} /></label>
+        <label className="cms-field"><span>Button link</span><input name="exteriorCtaUrl" list={SECTION_LINKS} defaultValue={asText(content.exterior.ctaUrl)} placeholder={String(sxsDefaults.exterior.ctaUrl)} /><small>A section of this page (#about-sevenxseven) or a web address (https://…).</small></label>
+      </div>
+      <label className="cms-field"><span>Line under the button</span><input name="exteriorNote" defaultValue={asText(content.exterior.note)} /></label>
     </section>
 
     <section className="cms-editor-section">
       <h2 className="cms-form-heading">Amenities</h2>
+      <label className="cms-field"><span>Small heading</span><input name="amenitiesEyebrow" defaultValue={asText(content.amenities.eyebrow)} /></label>
       <label className="cms-field"><span>Headline</span><input name="amenitiesHeadline" defaultValue={asText(content.amenities.headline)} /></label>
-      <ListEditor items={amenities} onChange={setAmenities} addLabel="Add amenity" newItem={() => ({ src: "", alt: "", label: "" })} itemLabel={(item, index) => item.label || `Amenity ${index + 1}`}
-        renderItem={(item, update) => <><label className="cms-field"><span>Name</span><input value={item.label} onChange={(event) => update({ label: event.target.value })} /></label><div className="cms-field"><span>Image</span><AssetUrlField value={item.src} onChange={(src) => update({ src })} accept="image/*" fileLabel="amenity image" /></div><label className="cms-field"><span>Alt text</span><input value={item.alt} onChange={(event) => update({ alt: event.target.value })} /></label></>} />
+      <p className="cms-muted">The list is the grid, in this order, and the pictures change with it. Up to {MAX_AMENITIES}. After you move an amenity, check its name on the Arabic and Japanese tabs: a translation stays with the place in the list, not with the picture.</p>
+      <ListEditor items={amenities} onChange={setAmenities} addLabel="Add amenity" newItem={(): Amenity => ({ src: "", alt: "", label: "", caption: "", icon: "leaf" })} max={MAX_AMENITIES} itemLabel={(item, index) => item.label || `Amenity ${index + 1}`}
+        renderItem={(item, update) => <><label className="cms-field"><span>Name</span><input value={item.label} onChange={(event) => update({ label: event.target.value })} /></label><label className="cms-field"><span>Caption</span><input value={item.caption} placeholder={item.label} onChange={(event) => update({ caption: event.target.value })} /><small>The line under the picture. Leave empty to show the name.</small></label><div className="cms-grid"><label className="cms-field"><span>Icon</span><IconChoice icon={item.icon} onChange={(icon) => update({ icon })} /></label><div className="cms-field"><span>Image</span><AssetUrlField value={item.src} onChange={(src) => update({ src })} accept="image/*" fileLabel="amenity picture" /></div></div><label className="cms-field"><span>Alt text</span><input value={item.alt} onChange={(event) => update({ alt: event.target.value })} /></label></>} />
     </section>
 
     <section className="cms-editor-section">
@@ -200,7 +245,6 @@ export default function SxsForm({ content, lang = "en", englishId = "" }: { cont
       <div className="cms-grid">
         <label className="cms-field"><span>Form headline</span><input name="registerHeadline" defaultValue={asText(content.register.headline)} /></label>
         <label className="cms-field"><span>Primary button</span><input name="ctaPrimary" defaultValue={asText(content.cta.primary)} /></label>
-        <label className="cms-field"><span>Secondary button</span><input name="ctaSecondary" defaultValue={asText(content.cta.secondary)} /></label>
         <label className="cms-field"><span>Submit button</span><input name="ctaSubmit" defaultValue={asText(content.cta.submit)} /></label>
       </div>
       <label className="cms-field"><span>Form introduction</span><textarea name="registerBody" rows={3} defaultValue={asText(content.register.body)} /></label>
@@ -212,13 +256,16 @@ export default function SxsForm({ content, lang = "en", englishId = "" }: { cont
 
     <section className="cms-editor-section">
       <h2 className="cms-form-heading">Brand images</h2>
+      <div className="cms-field"><span>Hero logo</span><AssetUrlField name="heroLogo" defaultValue={asText(content.brand.heroLogo)} accept="image/*" fileLabel="hero logo" specs="The large logo over the first screen, and the small one in a phone's header: a white logo on a transparent background, about 1000 x 500px, under 2 MB. Leave empty to show the white logo." /></div>
       <div className="cms-grid">
-        <div className="cms-field"><span>White logo</span><AssetUrlField name="logoWhite" defaultValue={asText(content.brand.logoWhite)} accept="image/*" fileLabel="white logo" specs="Transparent PNG, about 360 × 180px, under 1 MB." /></div>
-        <div className="cms-field"><span>Black logo</span><AssetUrlField name="logoBlack" defaultValue={asText(content.brand.logoBlack)} accept="image/*" fileLabel="black logo" specs="Transparent PNG, about 360 × 180px, under 1 MB." /></div>
+        <div className="cms-field"><span>White logo</span><AssetUrlField name="logoWhite" defaultValue={asText(content.brand.logoWhite)} accept="image/*" fileLabel="white logo" specs="For dark backgrounds: the menu, a phone's header and the footer, and the hero while no hero logo is set. A white logo on a transparent background, about 360 x 180px, under 1 MB." /></div>
+        <div className="cms-field"><span>Black logo</span><AssetUrlField name="logoBlack" defaultValue={asText(content.brand.logoBlack)} accept="image/*" fileLabel="black logo" specs="For light backgrounds: the logo that travels down the page over the light sections. A black logo on a transparent background, about 360 x 180px, under 1 MB." /></div>
         <div className="cms-field"><span>White mark</span><AssetUrlField name="markWhite" defaultValue={asText(content.brand.markWhite)} accept="image/*" fileLabel="white mark" specs="Transparent PNG, about 200 × 200px, under 500 KB." /></div>
         <div className="cms-field"><span>Black mark</span><AssetUrlField name="markBlack" defaultValue={asText(content.brand.markBlack)} accept="image/*" fileLabel="black mark" specs="Transparent PNG, about 200 × 200px, under 500 KB." /></div>
         <div className="cms-field"><span>Intro image</span><AssetUrlField name="introImage" defaultValue={asText(content.brand.intro)} accept="image/*" fileLabel="intro image" /></div>
       </div>
+      {/* The sections a button's link can point at, offered by the link boxes. */}
+      <datalist id={SECTION_LINKS}>{sectionLinks.map((section) => <option value={`#${section.anchor}`} key={section.anchor}>{section.label}</option>)}</datalist>
     </section>
 
     <div className="cms-actions">
@@ -226,6 +273,12 @@ export default function SxsForm({ content, lang = "en", englishId = "" }: { cont
       <button className="cms-btn cms-btn--ghost" type="button" onClick={preview} disabled={previewing}>{previewing ? "Opening…" : "Preview"}</button>
     </div>
   </form>;
+}
+
+/// The icon of an amenity, shown beside the menu that chooses it.
+function IconChoice({ icon, onChange }: { icon: AmenityIconName; onChange: (icon: AmenityIconName) => void }) {
+  const Icon = AMENITY_ICONS[icon];
+  return <span className="cms-icon-choice"><Icon aria-hidden="true" /><select value={icon} onChange={(event) => onChange(event.target.value as AmenityIconName)}>{AMENITY_ICON_NAMES.map((name) => <option value={name} key={name}>{AMENITY_ICON_LABELS[name]}</option>)}</select></span>;
 }
 
 function MilestoneFields({ item, update }: { item: Milestone; update: (changes: Partial<Milestone>) => void }) {

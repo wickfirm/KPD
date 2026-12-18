@@ -246,9 +246,9 @@ describe("translationSettingKey", () => {
 const SHARED_KEYS = new Set([
   // media and links
   "image", "images", "src", "media", "heroVideo", "heroImage", "storyImage", "chairmanImage", "ceoImage", "visitImage", "bandImage",
-  "imageOne", "imageTwo", "imageTen", "map", "intro", "logoWhite", "logoBlack", "markWhite", "markBlack",
+  "imageOne", "imageTwo", "imageTen", "map", "intro", "logoWhite", "logoBlack", "markWhite", "markBlack", "heroLogo",
   "url", "href", "ctaUrl", "heroCtaUrl", "heroSecondaryUrl", "visitLinkUrl", "bandLinkUrl", "ctaUrl", "directionsUrl", "mapUrl",
-  "statsNoteUrl", "pressLinkUrl",
+  "statsNoteUrl", "pressLinkUrl", "articleContactUrl",
   // contact details, which are the same in every language
   "email", "phone", "whatsapp", "facebook", "x", "instagram", "youtube", "linkedin",
   // identity and structure

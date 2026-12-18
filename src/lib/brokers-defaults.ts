@@ -19,6 +19,10 @@ export type BrokerRegistrationContent = {
   /// One document per entry, in the order shown. The form offers one upload for
   /// each and requires none: no field of the form is required.
   documents: string[];
+  /// The form's field for anything else a broker sends, such as a signed
+  /// agreement: its name, and two uploads under it (18 Dec 2026). Saved empty,
+  /// the field is not shown; saved by an older version, it has the standard name.
+  extraDocumentsLabel: string;
   formHeading: string;
   /// The button in the hero that jumps to the form.
   formCtaLabel: string;
@@ -47,6 +51,7 @@ export const brokerRegistrationDefaults: BrokerRegistrationContent = {
     "Emirates ID copies of the company owner and authorized signatory",
     "Company bank details on the bank's letterhead",
   ],
+  extraDocumentsLabel: "Additional documents",
   formHeading: "Register your brokerage",
   formCtaLabel: "Register now",
   messagePrompt: "Anything our team should know about your brokerage.",
@@ -77,6 +82,8 @@ export function mergeBrokerRegistrationContent(value: unknown): BrokerRegistrati
     documentsHeading: text(source.documentsHeading, defaults.documentsHeading),
     documentsNote: text(source.documentsNote, defaults.documentsNote),
     documents: lines(source.documents, defaults.documents),
+    // Not `text`: an empty name is the editor hiding the field, not a blank to fill.
+    extraDocumentsLabel: typeof source.extraDocumentsLabel === "string" ? source.extraDocumentsLabel.trim() : defaults.extraDocumentsLabel,
     formHeading: text(source.formHeading, defaults.formHeading),
     formCtaLabel: text(source.formCtaLabel, defaults.formCtaLabel),
     messagePrompt: text(source.messagePrompt, defaults.messagePrompt),

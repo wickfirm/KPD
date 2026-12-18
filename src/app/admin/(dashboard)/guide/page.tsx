@@ -171,10 +171,14 @@ const sections: Section[] = [
         <li><strong>About, Legacy, Contact:</strong> introduction, and the page’s own sections (mission and team, timeline).</li>
         <li><strong>Investor guide:</strong> every section of the Invest in Dubai page.</li>
         <li><strong>Terms, Privacy, Cookie policy:</strong> heading, intro and body. Start a line with <code>## </code> to make it a section heading.</li>
+        <li><strong>News page:</strong> the page’s headings and filters, and the button at the end of every article (“Contact KPD”): its text and its link.</li>
+        <li><strong>Brokers:</strong> the page’s text, the list of documents a brokerage uploads, and the <strong>Additional documents</strong> field: two more files, with a name you can change. Leave the name empty to hide the field.</li>
+        <li><strong>seven x seven</strong> has its own editor. Amenities are one list: each entry is an amenity with its picture, name, caption and icon, and the grid follows the list’s order. The interiors pictures are one list, in the order they are shown. The buttons in The residences, Interiors and Gallery and architecture each have a text and a link: a section of the page (for example <code>#floor-plans</code>) or a web address. The logo of the first screen is the <strong>Hero logo</strong> box under Brand images.</li>
       </ul>
       <p>The address (URL) of a fixed page can’t be changed. New page types need the development team. Editors and Administrators edit these pages; Contributors don’t see them, because saving here puts the change live. Only Administrators can delete an additional page.</p>
       <h3>Lists and cards</h3>
       <p>Where a page has a list (slides, figures, timeline, FAQs), each item is a card. Use <strong>Add</strong> to create one, <strong>Remove</strong> to delete it, and <strong>drag the ⠿ handle</strong> or Move up / Move down to reorder.</p>
+      <p className="cms-guide__note">After you move an item on a page that has Arabic and Japanese tabs, check its name on those tabs: a translation stays with the item’s place in the list, not with the item itself.</p>
     </>,
   },
   {
@@ -213,6 +217,7 @@ const sections: Section[] = [
     body: <>
       <p><Link href="/admin/submissions">Messages</Link> shows every enquiry sent through the contact form, the booking form, floor-plan requests and the newsletter sign-up. Each card lists what the visitor filled in. Filter by type or status to find what you need.</p>
       <p>Every enquiry is saved here first and then sent on to Salesforce. If sending fails, the message is marked <strong>Failed</strong> but is never lost. Once Salesforce is working, use <strong>Retry sync</strong> on the message to send it again.</p>
+      <p>Each message also says where the team’s copy was emailed, in its last line: the address it went to and a reference from the mail service. It is shown in red when the email could not be sent, and the <strong>Email not sent</strong> filter lists those. “None recorded” means no email was tried for that message: its form has no recipient, or emails are switched off. Who receives each form’s email is set under Site settings.</p>
       <p>Enquiries contain visitors’ personal details, so access is limited: Administrators, Editors and Viewers can read Messages, only Administrators and Editors can retry a sync, and Contributors don’t see Messages at all.</p>
     </>,
   },
@@ -254,6 +259,7 @@ const sections: Section[] = [
       <ul>
         <li><strong>I saved but the site hasn’t changed.</strong> Refresh with Ctrl+Shift+R (Cmd+Shift+R on Mac). If it is a legal page or an article, check it is set to <strong>Published</strong>. Wait up to 5 minutes if it still looks old.</li>
         <li><strong>An image won’t upload.</strong> Check the file type and that it is 25 MB or smaller.</li>
+        <li><strong>I changed a logo on the seven x seven page but the first screen shows the old one.</strong> The first screen uses the <strong>Hero logo</strong> box (or the White logo while that is empty). The Black logo is the one shown while the page scrolls over its light sections, so a white logo put there does not appear at the top.</li>
         <li><strong>“A page/module with this slug already exists.”</strong> Another item already uses that web address. Change the title or the address slightly.</li>
         <li><strong>A new development isn’t in the menu.</strong> It must be <strong>Published</strong>, and only the first 6 additional developments are shown.</li>
         <li><strong>I lost my edits.</strong> Use Version history to restore an earlier save. Unsaved text can’t be recovered.</li>

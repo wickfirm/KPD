@@ -60,10 +60,14 @@ export const TEXT_KEYS: ReadonlySet<string> = new Set([
   "featureCta", "cardCta", "emptyText", "pressLabel", "pressHeading", "pressText",
   "pressLinkLabel", "pressLinkText", "filterAll", "filterPerspective", "filterAnnouncement",
   "pressCardCta", "coverageLabel", "coverageHeading",
+  // the button at the end of an article (its link is shared with English)
+  "articleContactLabel",
   // seven x seven landing
   "headline", "alt", "note", "minutes", "tabOne", "tabTwo", "tabThree", "tabPenthouse", "unit",
   "consent", "copyright", "primary", "secondary", "submit", "description",
   "detail", "size", "number", "legend",
+  // the box over the residences picture: its small label and its line (its button's link is shared)
+  "factLabel", "factText",
   // Contact page wording
   "salesLabel", "customerLabel", "channelLabel", "jobLabel",
   "salesMessagePrompt", "customerMessagePrompt", "channelMessagePrompt", "jobMessagePrompt", "pressMessagePrompt",
@@ -71,6 +75,7 @@ export const TEXT_KEYS: ReadonlySet<string> = new Set([
   "termsText", "marketingText", "quickCallLabel", "quickEmailLabel",
   // Brokers page wording (its block is "broker-registration")
   "documentsKicker", "documentsHeading", "documentsNote", "formCtaLabel", "messagePrompt", "authorityText",
+  "extraDocumentsLabel",
   // The choices of a form, one entry to a line (the Contact page's three lists,
   // the pop-up's interests, the landing page's). The page shows an entry in its
   // language and posts the English entry at the same position of the list.
