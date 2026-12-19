@@ -11,7 +11,15 @@ import { t } from "@/lib/i18n";
 /// - header: the current language as a small trigger that opens a panel with
 ///   every published language. It takes the room of one menu link, and is
 ///   made after the delivered Media menu (since 18 Dec 2026: two inline links
-///   took too much of the delivered header).
+///   took too much of the delivered header). The header renders it twice, and
+///   the stylesheet (public/locales/language-switcher.css) shows one: from
+///   1181px the one that is last of the header's row, at its outer end (the
+///   user's word of 19 Dec 2026), and from 768 to 1180px the one after About,
+///   where the delivered header has no room for it at that end. So the
+///   keyboard's order of focus is the order the eye reads at every width.
+///   `last` tells the two apart; `withButton` says the header shows its
+///   button ("Enquire now" in Site settings), which leaves room for the last
+///   place only from 1600px.
 /// - menu: the mobile menu panel of the main site, a white list.
 /// - overlay: the dark full-screen menus of the seven x seven landing.
 /// - footer: the legal row.
@@ -29,7 +37,7 @@ import { t } from "@/lib/i18n";
 /// src/lib/locale.ts): the published ones once the switcher is switched on with
 /// them, none before. So a language can be reached at its address while English
 /// pages stay exactly as they were.
-export function LanguageSwitcher({ locale, published, variant }: { locale: Locale; published: Locale[]; variant: "header" | "menu" | "overlay" | "footer" }) {
+export function LanguageSwitcher({ locale, published, variant, last = false, withButton = false }: { locale: Locale; published: Locale[]; variant: "header" | "menu" | "overlay" | "footer"; last?: boolean; withButton?: boolean }) {
   const pathname = usePathname();
   const languages = ["en", ...published] as Locale[];
   /// The first link of the header's panel, where the down arrow from the trigger leads.
@@ -144,7 +152,14 @@ export function LanguageSwitcher({ locale, published, variant }: { locale: Local
       <div
         ref={root}
         role="group"
-        className={`kpd-lang kpd-lang--${variant}${dropdown && open ? " is-open" : ""}`}
+        className={[
+          "kpd-lang",
+          `kpd-lang--${variant}`,
+          // Which of the header's two words this is (see the head comment).
+          dropdown ? (last ? "kpd-lang--last" : "kpd-lang--after-about") : "",
+          dropdown && withButton ? "kpd-lang--with-button" : "",
+          dropdown && open ? "is-open" : "",
+        ].filter(Boolean).join(" ")}
         aria-label={t(locale, "nav.language")}
         onMouseEnter={dropdown && hoverOpens() ? () => { cancelClose(); setOpen(true); } : undefined}
         onMouseLeave={dropdown && hoverOpens() ? () => { if (!pinned) queueClose(); } : undefined}

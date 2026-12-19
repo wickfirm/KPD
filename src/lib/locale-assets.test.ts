@@ -77,13 +77,53 @@ describe("the Arabic and Japanese stylesheets", () => {
     }
   });
 
-  // On a phone the delivered desktop navigation is gone, and the header's language trigger goes
-  // with it. The rule that hides it is the last one that lays the trigger out, so that it wins.
-  it("hides the header's language trigger on a phone", () => {
+  // The header holds the language word twice, after About and last of its row, and shows exactly
+  // one of them at each width: the last one from 1181px, the other from 768 to 1180px, and none
+  // on a phone, where the delivered desktop navigation is gone (with the header's button the last
+  // place needs 1600px). The rules are resolved here as a browser resolves `display` for the two
+  // elements, so that a rule added later cannot show both, or neither, at some width.
+  it("shows one language word in the header at every width, and none on a phone", () => {
     const css = localeStylesheet("language-switcher.css").replace(/\/\*[\s\S]*?\*\//g, "");
-    const rules = [...css.matchAll(/\.kpd-lang--header \{([^}]*)\}/g)];
-    expect(rules.length).toBeGreaterThan(1);
-    expect(rules.at(-1)?.[1]).toMatch(/display:\s*none/);
-    expect(css.slice(0, css.lastIndexOf(rules.at(-1)![0]))).toMatch(/@media \(max-width: 767px\)\s*\{\s*$/);
+    type Rule = { media: string; selector: string; weight: number; order: number; display: string };
+    const rules: Rule[] = [];
+    let media = "";
+    // A media block's opening, its closing brace, or one rule (its braces included).
+    const pattern = /(@media\s*([^{]+)\{\s*)|(\})|(([^{}]+)\{([^{}]*)\})/g;
+    for (const match of css.matchAll(pattern)) {
+      if (match[1]) media = match[2].trim();
+      else if (match[3]) media = "";
+      else if (match[4]) {
+        const selector = match[5].trim();
+        if (selector.startsWith("@")) continue;
+        const display = /(?:^|;)\s*display\s*:\s*([^;]+);?/.exec(match[6])?.[1].trim();
+        if (!display) continue;
+        for (const part of splitSelectors(selector)) {
+          // Only a rule that lays out the word's own root (a class or an attribute counts).
+          if (!/^\.kpd-lang--header[\w.\[\]="-]*$/.test(part)) continue;
+          rules.push({ media, selector: part, weight: (part.match(/\.[\w-]+|\[[^\]]*\]/g) ?? []).length, order: rules.length, display });
+        }
+      }
+    }
+    expect(rules.map((rule) => rule.selector)).toContain(".kpd-lang--header");
+    const shownAt = (width: number, classes: string[]) => {
+      const applies = (text: string) => {
+        const min = /\(min-width:\s*(\d+)px\)/.exec(text)?.[1], max = /\(max-width:\s*(\d+)px\)/.exec(text)?.[1];
+        return (!min || width >= Number(min)) && (!max || width <= Number(max));
+      };
+      const matching = rules.filter((rule) => applies(rule.media) && (rule.selector.match(/\.[\w-]+/g) ?? []).every((name) => classes.includes(name.slice(1))));
+      matching.sort((a, b) => a.weight - b.weight || a.order - b.order);
+      return matching.at(-1)?.display ?? "(no rule)";
+    };
+    for (const button of [false, true]) {
+      const state = [...(button ? ["kpd-lang--with-button"] : [])];
+      const afterAbout = (width: number) => shownAt(width, ["kpd-lang", "kpd-lang--header", "kpd-lang--after-about", ...state]);
+      const last = (width: number) => shownAt(width, ["kpd-lang", "kpd-lang--header", "kpd-lang--last", ...state]);
+      const name = `button ${button ? "on" : "off"}`;
+      for (const width of [320, 390, 767, 768, 800, 1024, 1180, 1181, 1280, 1366, 1367, 1440, 1599, 1600, 1601, 1920, 2560, 3840]) {
+        if (width < 768) { expect(last(width), `${name}, ${width}px`).toBe("none"); expect(afterAbout(width), `${name}, ${width}px`).toBe("none"); }
+        else if (width < 1181 || (button && width < 1600)) { expect(afterAbout(width), `${name}, ${width}px`).toBe("inline-flex"); expect(last(width), `${name}, ${width}px`).toBe("none"); }
+        else { expect(last(width), `${name}, ${width}px`).toBe("inline-flex"); expect(afterAbout(width), `${name}, ${width}px`).toBe("none"); }
+      }
+    }
   });
 });
