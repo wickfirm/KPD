@@ -424,9 +424,9 @@ The bucket is public (the user's choice: the existing one). So a file is stored 
 
 **Key files:** `src/lib/{brokers-defaults,broker-registration,attachments,broker-nav}.ts` and their tests; `src/components/public/{broker-registration-form,page-views,site-shell-header,article-view}.tsx`; `src/app/(public)/brokers/page.tsx`; `src/app/api/brokers/document/route.ts`; `src/app/api/admin/submission-attachment/route.ts`; `src/lib/news-shell.ts` (`withoutHeaderCta`); `src/lib/{salesforce,form-notify,site-contact,r2,llms,seo,seo-overrides}.ts`; the Pages editor (`page-form.tsx`, `(dashboard)/actions.ts`, `preview/pages/[slug]/page.tsx`, `layout.tsx`); Messages (`submissions/page.tsx`, `submissions/actions.ts`); `editable-pages.ts`; `section-visibility.ts`; `translations/merge-locale.ts`; `i18n/{en,ar,ja}.ts`; `sitemap.ts`; `public.css`; `redesign-pages.css`; `rtl.css`; `docs/translations/broker-registration-strings.csv`.
 
-## 14. `form_success`: one Tag Manager event for an accepted form — PULL REQUEST OPEN (17 Dec 2026)
+## 14. `form_success`: one Tag Manager event for an accepted form — LIVE (merged 17 Dec 2026)
 
-Brief (the paid media team, OMC, 16–17 Dec 2026, through the user): "Please create a unique backend event for form submissions to improve tracking accuracy." Until now the only sign that a form was used was the tag container's own form-submit event. It fires for every form on the site at the click, before the server has accepted anything, so their Meta "Lead" counted a newsletter sign-up, a job application and a failed send like an enquiry. Branch `tracking/form-success-event`, from `main` `75fd79a`; **pull request #61 (https://github.com/wickfirm/KPD/pull/61), open for the user's word when this was written.**
+Brief (the paid media team, OMC, 16–17 Dec 2026, through the user): "Please create a unique backend event for form submissions to improve tracking accuracy." Until now the only sign that a form was used was the tag container's own form-submit event. It fires for every form on the site at the click, before the server has accepted anything, so their Meta "Lead" counted a newsletter sign-up, a job application and a failed send like an enquiry. Branch `tracking/form-success-event`, from `main` `75fd79a`; **pull request #61 (https://github.com/wickfirm/KPD/pull/61), merged on the user's word on 17 Dec 2026 as `a766499`.**
 
 **What it is**
 - Every public form posts to `/api/contact`. When the server answers 201, the form pushes **one** event to the data layer. The site sends nothing anywhere itself: Tag Manager reads the event and fires what the paid media team hung on it.
@@ -459,15 +459,21 @@ Brief (the paid media team, OMC, 16–17 Dec 2026, through the user): "Please cr
 - The website loads one container, set in `src/components/public/GoogleTagManager.tsx`. `GTM-5D5QGWKW`, which Google Ads showed the team during their conversion setup, has never been in the repo, the CMS or any live page: it is a container at version 1 holding only the Google tag of Ads account `AW-18612889768`.
 - Versions 1–2 (12 Nov 2026) were published by mohamed@thewickfirm.com. Versions 3–5 (16–17 Dec 2026) were published by OMC (elias.chedid@omc.com), who therefore has Publish access.
 - Version 5 holds GA4, the Google Ads tag `AW-18612889768`, a Meta pixel (a page view, and "Lead" on the generic form-submit event) and a Floodlight page-view tag for `DC-18321887`, which the team said was not needed. Version 4's second Google tag for the same GA4 property, which made GA4 count every page view twice, is gone in version 5.
-- Still open with the team: hang the Meta "Lead" and their Google Ads conversion on `form_success` once this is live, and remove the Floodlight page-view tag.
+- Still open with the team: hang the Meta "Lead" and their Google Ads conversion on `form_success` (live since 17 Dec 2026), and remove the Floodlight page-view tag.
 
 **Verified (17 Dec 2026)**
 - `tsc --noEmit` clean; **752 tests in 73 files pass (17 of them new)**; lint 0 errors; `npm run build` passes.
 - **In a browser on the real build, against a private copy of the database** (`rehearse-forms.mjs`, 21 checks, the server's answer stubbed so that nothing was written or emailed): each form pushes exactly one event with the intended values — the Contact page's five tabs (sales as a client and as a broker), the brochure request, the broker registration, the newsletter in English and in Arabic, the enquiry pop-up, the mortgage form on the Investor page, the two landing-page forms (desktop, phone, Japanese) and the floor-plan form placed on the page. The page posts once and stays where it is, and the visitor sees the thank-you in their language. A refused submission pushes nothing and shows the error. Where a data layer already exists, the event is appended to it.
 - **Against a build of `main` on the same database:** 53 addresses in the three languages, all identical. The one difference in the HTML is the script's `?v=`.
 
+**On production (17 Dec 2026, after Vercel's deployment of `a766499`, completed at 14:06 UTC)**
+- The 53 addresses were captured just before the merge and just after the deployment: 48 answer 200 on both sides. **52 are identical.** The Japanese landing page differs only in where its two preconnect lines stand beside the title, which that page changes between any two captures; its title and description are the same.
+- The script's address is `site-cms.js?v=20261217-form-success` on the 39 pages that load it, on none the old one, and the file served holds the event.
+- **On the live site, in a browser, the form endpoint answered by a stub and every tracker refused** (`rehearse-forms.mjs` again, so nothing was written, emailed or counted): **19 of 19 checks.** Each of these pushes exactly one event with the intended values — the Contact page's five tabs (sales as a client and as a broker), the broker registration, the newsletter in English and in Arabic, the enquiry pop-up, the mortgage form on the Investor page, and the two landing-page forms (desktop, phone, Japanese); a refused submission pushes nothing; where a data layer already exists the event is appended.
+- **Not reachable in production today, so not run there:** the brochure request (it sits on development pages, and no development is published) and the floor-plan request (no page opens it). Both were covered on the private copy.
+
 **Not verified**
-- With the real container: the rehearsal refused every request to a tracker, so whether Tag Manager fires a tag on `form_success` is the team's to see once this is live.
+- With the real container: both rehearsals refused every request to a tracker, so whether Tag Manager fires a tag on `form_success` is the team's to see with a test submission of their own.
 - Safari and WebKit.
 
 **For the user to know**
