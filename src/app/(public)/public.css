@@ -1871,11 +1871,23 @@ a.brochure-request__done { box-sizing: border-box; text-decoration: none; }
    spacing, closer still in Arabic and Japanese, whose words are wider; and
    from 1400px down the item is left out of the header (it stays in the phone
    menu), which leaves the header as the client delivered it. Measured with the
-   button switched on, in the three languages, from 1920 to 1280. */
-@media (max-width: 1919px) {
+   button switched on, in the three languages, from 1920 to 1280.
+   Since 19 Dec 2026 the closer spacing is kept up to 1959px (once 1919px):
+   with the button the language word stands last of the header only from
+   1600px, and at 1920px, where the item is on one line again, that spacing is
+   what leaves room for it beside the logo (see "The language word at the end
+   of the header" below). */
+@media (max-width: 1959px) {
   .home-development-page .development-site-header .header-right-cluster:has(.header-book-call) .header-nav-right {
     gap: clamp(24px, 2.4vw, 40px);
   }
+  html[lang="ar"] .home-development-page .development-site-header .header-right-cluster:has(.header-book-call) .header-nav-right,
+  html[lang="ja"] .home-development-page .development-site-header .header-right-cluster:has(.header-book-call) .header-nav-right {
+    gap: clamp(16px, 1.7vw, 32px);
+  }
+}
+
+@media (max-width: 1919px) {
   .home-development-page .development-site-header .header-right-cluster:has(.header-book-call) .header-nav a.header-brokers {
     flex-direction: row;
     white-space: nowrap;
@@ -1886,14 +1898,32 @@ a.brochure-request__done { box-sizing: border-box; text-decoration: none; }
   .home-development-page .development-site-header .header-right-cluster:has(.header-book-call) .header-nav a.header-brokers .header-brokers__short {
     display: inline;
   }
-  html[lang="ar"] .home-development-page .development-site-header .header-right-cluster:has(.header-book-call) .header-nav-right,
-  html[lang="ja"] .home-development-page .development-site-header .header-right-cluster:has(.header-book-call) .header-nav-right {
-    gap: clamp(16px, 1.7vw, 32px);
-  }
 }
 
 @media (max-width: 1400px) {
   .home-development-page .development-site-header .header-right-cluster:has(.header-book-call) .header-nav a.header-brokers {
     display: none;
+  }
+}
+
+/* ── The language word at the end of the header (19 Dec 2026) ──────────────────
+   On the user's word ("the last thing on the right") the language word stands
+   last in the header's row: the far right on an English or Japanese page, the
+   far left on an Arabic one. The word itself, and which of its two places is
+   shown at which width, is in public/locales/language-switcher.css; this rule
+   is for the delivered elements around it. site.css is untouched.
+   From 1181px the word stands at that end. Between 1181 and 1366px the
+   right-hand navigation closes its gaps, from 29px at 1181px to the delivered
+   58px at 1366px, so that the group, with the word after it, clears the
+   centred logo by about 10px in English (with the delivered gaps it ran 51px
+   into the logo's box at 1181px and 18px at 1280px). At 1367px the delivered
+   gap takes over. From 768 to 1180px there is no room at that end for
+   anything more, so the word stands after About, as it did at first. With the
+   header's button the word stands last only from 1600px, and this rule gives
+   way to the button's closer spacing above. Measured in the three languages
+   from 1920 to 768px, with the button off and on. */
+@media (min-width: 1181px) and (max-width: 1366px) {
+  .home-development-page .development-site-header .header-nav-right {
+    gap: clamp(29px, calc(15.5vw - 154px), 58px);
   }
 }

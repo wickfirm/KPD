@@ -26,7 +26,18 @@
    after the delivered Media menu (site.css: .header-nav-trigger and
    .header-media-menu): its 14px, corner, hairline and shadow. It opens as that
    menu does, on hover, on the keyboard's focus and on a press. On the user's word
-   of 18 Dec 2026 it replaced two inline links, which took too much of the header. */
+   of 18 Dec 2026 it replaced two inline links, which took too much of the header.
+
+   Where it stands (the user's word of 19 Dec 2026: "the last thing on the
+   right"). The header puts the word on the page twice, once after Home and About
+   (kpd-lang--after-about) and once last of the header's row, after the
+   right-hand cluster and its button (kpd-lang--last), and these rules show one of
+   the two. The last one stands at the outer end of the header: the far right on
+   an English or Japanese page, the far left on an Arabic one. It is shown from
+   1181px; from 768 to 1180px the delivered header has no room for anything at
+   that end, so the word stands after About, as it did at first. So the keyboard's
+   order of focus is the order the eye reads at every width. (A test in
+   locale-assets.test.ts works these rules out at many widths.) */
 .kpd-lang--header { position: relative; display: inline-flex; flex-direction: column; align-items: stretch; }
 .kpd-lang-trigger { appearance: none; display: inline-flex; align-items: center; margin: 0; padding: 0; border: 0; background: transparent; color: var(--black); cursor: pointer; font-family: inherit; font-size: 14px; font-weight: 400; line-height: 1; letter-spacing: 0; white-space: nowrap; transition: opacity 0.2s ease; }
 .kpd-lang-trigger:hover, .kpd-lang-trigger:focus-visible { opacity: 0.56; outline: 0; }
@@ -44,6 +55,25 @@
 .kpd-lang--header .kpd-lang-link:hover, .kpd-lang--header .kpd-lang-link:focus-visible { padding-inline-start: 10px; opacity: 1; outline: 0; }
 .kpd-lang--header .kpd-lang-current { opacity: 0.45; }
 .kpd-lang--header .kpd-lang-sep { display: none; }
+
+/* The word that is last of the row. It stands in the header's row after the right-hand cluster,
+   whose gap is clamp(24px, 3.2vw, 58px) (site.css): that gap is exchanged for 24px, so that the
+   word reads as apart from the menu and takes as little as may be of a full header (public.css
+   closes the right-hand navigation's own gaps a little from 1181 to 1366px for the same reason).
+   Its panel hangs from the word's outer edge inward, so that at the end of the header it never
+   leaves the window. */
+.kpd-lang--header.kpd-lang--last { display: none; margin-inline-start: calc(24px - clamp(24px, 3.2vw, 58px)); }
+.kpd-lang--last .kpd-lang-list { inset-inline-start: auto; inset-inline-end: 0; }
+@media (min-width: 1181px) {
+  .kpd-lang--header.kpd-lang--after-about { display: none; }
+  .kpd-lang--header.kpd-lang--last { display: inline-flex; }
+}
+/* When the header shows its button ("Show 'Enquire now'" in Site settings) there is less room:
+   the last place fits the word only from 1600px, so below that it stands after About again. */
+@media (min-width: 1181px) and (max-width: 1599px) {
+  .kpd-lang--header.kpd-lang--with-button.kpd-lang--last { display: none; }
+  .kpd-lang--header.kpd-lang--with-button.kpd-lang--after-about { display: inline-flex; }
+}
 /* After the rules above on purpose: the delivered desktop navigation gives way to the menu
    panel at 767px, and the header's trigger goes with it. */
 @media (max-width: 767px) {

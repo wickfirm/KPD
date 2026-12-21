@@ -18,7 +18,11 @@ export async function SiteShellHeader() {
   const href = (path: string) => localeHref(path, locale);
   const broker = brokerNavEntry(locale);
   // Nothing to offer until the client switches the switcher on.
-  const switcher = (variant: "header" | "menu") => (switcherLocales.length ? <LanguageSwitcher locale={locale} published={switcherLocales} variant={variant} /> : null);
+  // The header's word is rendered twice (after About, and last of the row): the switcher's
+  // stylesheet shows one at each width, so that the keyboard's order of focus is the order the
+  // eye reads (language-switcher.tsx).
+  const headerButton = contact.headerCtaVisible !== false;
+  const switcher = (variant: "header" | "menu", last = false) => (switcherLocales.length ? <LanguageSwitcher locale={locale} published={switcherLocales} variant={variant} last={last} withButton={headerButton} /> : null);
   return <>
     <header className="site-header development-site-header is-delayed-nav">
       <div className="header-wrap">
@@ -41,7 +45,9 @@ export async function SiteShellHeader() {
             </div>
           </div> : null}
           <Link href={href("/about")}>{t(locale, "nav.about")}</Link>
-          {/* Last item of the left group: the delivered header has no room for it beside the button on the right. */}
+          {/* After About: the word's place from 768 to 1180px, where the delivered header has no
+              room for it at its outer end, and below 1600px whenever the header shows its button
+              (public/locales/language-switcher.css). */}
           {switcher("header")}
         </nav>
         <Link href={href("/#top")} className="brand-link" aria-label={t(locale, "nav.homeLink")}>
@@ -66,6 +72,10 @@ export async function SiteShellHeader() {
           </nav>
           {contact.headerCtaVisible === false ? null : <button className="btn-pill header-book-call" type="button" data-booking-open>{contact.headerCtaLabel || t(locale, "nav.enquireNow")}</button>}
         </div>
+        {/* Last of the header's row, after the right-hand cluster and its button: the far right on
+            an English or Japanese page, the far left on an Arabic one (the user's word of 19 Dec
+            2026). Shown from 1181px; where the header shows its button, from 1600px. */}
+        {switcher("header", true)}
       </div>
     </header>
     <nav className="menu-panel" aria-label={t(locale, "nav.siteMenu")}>
