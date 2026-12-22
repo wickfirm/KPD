@@ -382,29 +382,17 @@ export function sxsHeroBuilding(hero: unknown): boolean {
 /// The mark of a record whose floor plans are stored as the editor left them.
 export const floorPlansAsEdited = "asEdited";
 
-const areaFields = ["totalSqft", "totalSqm", "suiteSqft", "suiteSqm", "balconySqft", "balconySqm"] as const;
-
-/// Whether a layout holds exactly the areas and the legend the page was
-/// designed with for its tab, and nothing of its own.
-function isDesignedSample(plan: SxsFloorPlan, tab: FloorPlanKey): boolean {
-  const sample = sxsDefaults.floorplans.plans as Record<FloorPlanKey, { totalSqft: string; totalSqm: string; suiteSqft: string; suiteSqm: string; balconySqft: string; balconySqm: string; legend: string[][] }>;
-  const areas = areaFields.every((field) => plan[field].trim() === sample[tab][field].trim());
-  const rows = legendOf(sample[tab].legend, []);
-  return areas && plan.legend.length === rows.length && plan.legend.every((row, index) => row.every((cell, column) => cell.trim() === rows[index][column].trim()));
-}
-
-/// The layouts of each tab as the page and the editor show them. A tab whose
-/// saved list is not a list has none here (`undefined`) and the page shows the
-/// tab's own plan, as it did before layouts existed.
+/// The layouts saved beside each tab's plan, as they are stored: nothing is
+/// filled in and nothing is left out, so until the editor clears a box the page
+/// shows what it showed before (the user's word of 22 Dec 2026: nothing
+/// disappears until the client decides). A tab whose saved list is no list of
+/// objects has none here (`undefined`) and the page shows the tab's own plan,
+/// as it did before layouts existed.
 ///
-/// Until 22 Dec 2026 a save refilled every field the editor had cleared, and an
-/// emptied legend, from the tab's designed plan: the penthouse, designed with
-/// no areas and no legend, could be cleared and the other tabs could not. A
-/// record last saved then (it has no `asEdited`) is read with that put right: a
-/// layout that still holds exactly the designed areas and legend never had its
-/// own, so it has none. A layout the editor changed in any way keeps what it
-/// holds. The first save from the editor of 22 Dec 2026 stores all of it as it
-/// is shown, and nothing is touched again.
+/// A list saved by the editor since 22 Dec 2026 (the record carries `asEdited`)
+/// is the tab's layouts as the editor left them, an empty one included: a tab
+/// whose every layout was removed has none. A list saved before that day is
+/// used only while it holds something, as the page always read it.
 export function readFloorPlanLayouts(value: unknown): Partial<Record<FloorPlanKey, SxsFloorPlan[]>> {
   const source = sectionRecord(value);
   const layouts = sectionRecord(source.layouts);
@@ -412,24 +400,9 @@ export function readFloorPlanLayouts(value: unknown): Partial<Record<FloorPlanKe
   const read = (tab: FloorPlanKey): SxsFloorPlan[] | undefined => {
     const list = layouts[tab];
     if (!Array.isArray(list)) return undefined;
-    return list.map((item) => {
-      const plan = readFloorPlanLayout(item);
-      if (edited || !isDesignedSample(plan, tab)) return plan;
-      return { ...plan, totalSqft: "", totalSqm: "", suiteSqft: "", suiteSqm: "", balconySqft: "", balconySqm: "", legend: [] };
-    });
+    const objects = list.filter((item) => item && typeof item === "object");
+    if (edited) return objects as SxsFloorPlan[];
+    return objects.length && objects.length === list.length ? (objects as SxsFloorPlan[]) : undefined;
   };
   return { one: read("one"), two: read("two"), three: read("three"), penthouse: read("penthouse") };
-}
-
-/// The rows of the areas table under a plan's title, in its order: the unit with the
-/// total area, the suite area, the balcony area. A row whose two measures are empty is
-/// left out, so the table says what the editor left and no more (22 Dec 2026); the
-/// unit's own row stays while the plan has a unit.
-export function floorPlanAreaRows(plan: { unit: string; totalSqft: string; totalSqm: string; suiteSqft: string; suiteSqm: string; balconySqft: string; balconySqm: string }, suiteLabel: string, balconyLabel: string): [string, string, string][] {
-  const rows: [string, string, string][] = [
-    [plan.unit, plan.totalSqft, plan.totalSqm],
-    [suiteLabel, plan.suiteSqft, plan.suiteSqm],
-    [balconyLabel, plan.balconySqft, plan.balconySqm],
-  ];
-  return rows.filter(([, sqft, sqm], index) => (index === 0 ? Boolean(rows[0][0] || sqft || sqm) : Boolean(sqft || sqm)));
 }

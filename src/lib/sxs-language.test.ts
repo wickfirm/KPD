@@ -119,8 +119,8 @@ describe("the landing page's lists in another language", () => {
 
     it("and the page words a saved layout with it", () => {
       const source = readFileSync(join(process.cwd(), "src/components/public/sxs/SevenXSevenFresh.tsx"), "utf8");
-      // Since 22 Dec 2026 the layouts come from the one reader the editor has too; each still goes through sxsFloorPlan on another language's page.
-      expect(source).toMatch(/\.map\(\(plan\) => \(locale === DEFAULT_LOCALE \? plan : sxsFloorPlan\(locale, plan\)\)\)/);
+      // Since 22 Dec 2026 the layouts come from the one reader the editor has too, as they are stored; each still goes through sxsFloorPlan on another language's page.
+      expect(source).toMatch(/saved\.map\(\(item\) => sxsFloorPlan\(locale, readFloorPlanLayout\(item\)\)\)/);
       expect(source).toMatch(/readFloorPlanLayouts\(content\.floorplans\)/);
     });
   });

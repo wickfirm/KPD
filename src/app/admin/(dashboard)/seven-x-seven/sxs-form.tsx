@@ -93,12 +93,12 @@ export default function SxsForm({ content, lang = "en", englishId = "" }: { cont
   const [places, setPlaces] = useState<Place[]>(() => Array.isArray(content.location.places) ? content.location.places as Place[] : []);
   const [milestones, setMilestones] = useState<Milestone[]>(() => Array.isArray(content.payment.milestones) ? content.payment.milestones as Milestone[] : []);
   const floorPlans = asRecord(content.floorplans.plans);
-  // The layouts as the page shows them (src/lib/sxs-content.ts): a record saved before 22 Dec 2026 is
-  // read without the areas and the legend its save had copied from the designed plan.
+  // The layouts as saved (src/lib/sxs-content.ts): nothing is filled in here, so the boxes hold what the
+  // page shows until the editor clears them; a tab whose saved list holds nothing has the tab's own plan.
   const savedLayouts = readFloorPlanLayouts(content.floorplans);
   const layoutList = (key: "one" | "two" | "three" | "penthouse", fallbackKey: "one" | "two" | "three" | "penthouse"): Plan[] => {
     const saved = savedLayouts[key];
-    if (saved) return saved.map((plan) => ({ ...plan, legend: plan.legend.map(([number, name, size]) => ({ number, name, size })) }));
+    if (saved) return saved.map((item) => planOf(item));
     return [planOf(floorPlans[fallbackKey])];
   };
   const [one, setOne] = useState<Plan[]>(() => layoutList("one", "one"));
@@ -300,7 +300,7 @@ function FloorPlanLayoutsEditor({ title, layouts, onChange, tabName, tabDefault 
     <div className="cms-grid">
       <label className="cms-field"><span>Tab label</span><input name={tabName} defaultValue={tabDefault} /></label>
     </div>
-    <p className="cms-muted">Each layout becomes a chip on the public page under the tab. The first one shows by default. A box left empty is left out on the page, and so is a legend with no rows; remove every layout and the tab itself is not shown.</p>
+    <p className="cms-muted">Each layout becomes a chip on the public page under the tab. The first one shows by default. The page shows what these boxes hold, so to take something off the page clear its boxes and save: an area left empty shows no figure (as the penthouse’s do), and a legend row left empty is left out. Remove every layout and the tab itself is not shown.</p>
     <ListEditor items={layouts} onChange={onChange} addLabel="Add layout" newItem={() => ({ image: "", alt: "", title: "", unit: "", totalSqft: "", totalSqm: "", suiteSqft: "", suiteSqm: "", balconySqft: "", balconySqm: "", legend: [] })} itemLabel={(item, index) => item.title || `Layout ${index + 1}`}
       renderItem={(plan, update) => <>
         <div className="cms-grid">

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { sxsDefaults } from "./sxs-defaults";
 import {
-  amenitySnapPoints, applySxsMediaMap, designedInteriors, floorPlanAreaRows, interiorImagesFields, mergeSxsContent,
+  amenitySnapPoints, applySxsMediaMap, designedInteriors, interiorImagesFields, mergeSxsContent,
   liveSnapPoints, readAmenities, readFloorPlanLayouts, readFloorPlans, readInteriorImages, scrollSnapPoints,
   sxsDesignedProgress, sxsHeroBuilding, sxsLiveProgress, sxsStageLength, sxsStages, SXS_STAGE_END,
   type FloorPlanKey, type SxsAmenity, type SxsFloorPlan,
@@ -223,55 +223,31 @@ describe("the building of the opening screen", () => {
 describe("the floor plans as the editor leaves them (22 Dec 2026)", () => {
   const sample = sxsDefaults.floorplans.plans as Record<FloorPlanKey, SxsFloorPlan>;
   const layout = (tab: FloorPlanKey, changes: Partial<SxsFloorPlan> = {}): SxsFloorPlan => ({ ...sample[tab], image: "/plan.jpg", alt: "plan", title: "type a", unit: "unit", ...changes });
-  const cleared = { totalSqft: "", totalSqm: "", suiteSqft: "", suiteSqm: "", balconySqft: "", balconySqm: "", legend: [] };
 
-  it("keeps a record's layouts as they are once it was saved as edited", () => {
-    const layouts = { one: [layout("one", { legend: [] })], two: [], three: [layout("three")], penthouse: [layout("penthouse")] };
+  it("gives a record's layouts back as they are stored: nothing is filled in and nothing is left out", () => {
+    const layouts = { one: [layout("one", { legend: [] })], two: [layout("two"), layout("two", { legend: [["01", "x", ""]] })], three: [], penthouse: [layout("penthouse")] };
+    // Saved as edited: an emptied tab is a tab with no layout.
     expect(readFloorPlanLayouts({ layouts, asEdited: true })).toEqual(layouts);
     // The designed lists (nothing saved) are read as they are.
     expect(readFloorPlanLayouts(sxsDefaults.floorplans)).toEqual(sxsDefaults.floorplans.layouts);
   });
 
-  it("reads a record saved before that day without the areas and the legend the old save had copied from the designed plan", () => {
+  it("keeps the areas and the legend a record saved before that day holds: nothing disappears until the client clears the boxes", () => {
     // What production held on 11 Dec 2026: the client's pictures and names, and under every layout the designed areas and legend.
     const layouts = {
       one: [layout("one", { title: "02 Series", unit: "1 Bedroom Apartment" })],
       two: Array.from({ length: 9 }, (_, index) => layout("two", { image: `/2-${index}.jpg` })),
-      three: [layout("three"), layout("three", { title: "type b" })],
+      three: [layout("three"), layout("three", { title: "type b", legend: [] })],
       penthouse: [layout("penthouse")],
     };
-    const read = readFloorPlanLayouts({ layouts });
-    for (const tab of ["one", "two", "three"] as const) {
-      expect(read[tab]).toHaveLength(layouts[tab].length);
-      for (const plan of read[tab] ?? []) expect(plan).toEqual({ ...cleared, image: plan.image, alt: "plan", title: plan.title, unit: plan.unit });
-    }
-    expect(read.one?.[0]).toMatchObject({ title: "02 Series", unit: "1 Bedroom Apartment" });
-    expect(read.two?.map((plan) => plan.image)).toEqual(layouts.two.map((plan) => plan.image));
-    expect(read.penthouse?.[0]).toEqual(layout("penthouse"));
+    expect(readFloorPlanLayouts({ layouts })).toEqual(layouts);
   });
 
-  it("keeps what the editor changed in any way", () => {
-    const changed = [
-      layout("two", { totalSqft: "1300 sqft" }),
-      layout("two", { legend: [["01", "powder room", "1.95m x 1.69m"], ["02", "kitchen", "open plan"]] }),
-      layout("two", { legend: [...sample.two.legend.slice(0, 4).map(([number, name, size]) => [number, name, size] as [string, string, string])] }),
-    ];
-    expect(readFloorPlanLayouts({ layouts: { two: changed } }).two).toEqual(changed);
-  });
-
-  it("has nothing for a tab whose saved list is not a list, and a tab saved with no layout has none", () => {
+  it("has nothing for a tab whose saved list is no list of objects, and a list saved before that day only while it holds something", () => {
     expect(readFloorPlanLayouts({ layouts: { one: "x" } }).one).toBeUndefined();
     expect(readFloorPlanLayouts({}).one).toBeUndefined();
-    expect(readFloorPlanLayouts({ layouts: { one: [] }, asEdited: true }).one).toEqual([]);
-  });
-
-  it("shows under a plan only the area rows that say something: a measure left empty is not drawn, the unit's own row stays", () => {
-    const filled = { unit: "3 bhk apartment", totalSqft: "2560 sqft", totalSqm: "237.83 sqm", suiteSqft: "1900 sqft", suiteSqm: "176.52 sqm", balconySqft: "660 sqft", balconySqm: "61.32 sqm" };
-    expect(floorPlanAreaRows(filled, "suite area", "balcony area")).toEqual([["3 bhk apartment", "2560 sqft", "237.83 sqm"], ["suite area", "1900 sqft", "176.52 sqm"], ["balcony area", "660 sqft", "61.32 sqm"]]);
-    // The penthouse as designed: a unit and no measures.
-    expect(floorPlanAreaRows({ ...cleared, unit: "4 bhk penthouse" }, "suite area", "balcony area")).toEqual([["4 bhk penthouse", "", ""]]);
-    // One measure written is a row; a row with a label and nothing else is not.
-    expect(floorPlanAreaRows({ ...cleared, unit: "type b", suiteSqm: "94 m2" }, "suite area", "balcony area")).toEqual([["type b", "", ""], ["suite area", "", "94 m2"]]);
-    expect(floorPlanAreaRows({ ...cleared, unit: "" }, "suite area", "balcony area")).toEqual([]);
+    // An emptied tab, saved by the editor of before: the page shows the tab's own plan, as it always did.
+    expect(readFloorPlanLayouts({ layouts: { one: [] } }).one).toBeUndefined();
+    expect(readFloorPlanLayouts({ layouts: { two: [layout("two"), null] } }).two).toBeUndefined();
   });
 });

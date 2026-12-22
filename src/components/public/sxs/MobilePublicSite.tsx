@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Maximize2, Menu, X } from "lucide-react";
 import { AMENITY_ICONS, type AmenityIconName } from "@/lib/sxs-amenity-icons";
-import { floorPlanAreaRows } from "@/lib/sxs-content";
 import type { CtaTarget } from "@/lib/cta-link";
 import { arrowGlyph, localeHref, type Locale } from "@/lib/locales";
 import { formMessage, t } from "@/lib/i18n";
@@ -175,10 +174,6 @@ export function MobilePublicSite(props: MobilePublicSiteProps) {
   const sortedDistancePlaces = [...props.distancePlaces].sort((first, second) => Number.parseInt(first.minutes, 10) - Number.parseInt(second.minutes, 10));
   /// Sections the editor switched off are not drawn.
   const shown = (id: string) => !props.hidden?.includes(id);
-  /// The areas under the plan's title: the rows that say something, as the editor left them.
-  const areaRows = props.floorPlan
-    ? floorPlanAreaRows(props.floorPlan, t(props.locale, "sxs.suiteArea"), t(props.locale, "sxs.balconyArea"))
-    : [];
 
   useEffect(() => {
     let frame = 0;
@@ -346,9 +341,10 @@ export function MobilePublicSite(props: MobilePublicSiteProps) {
         <div className="mobile-section-copy mobile-light-copy"><p>{t(props.locale, "sxsFallback.floorplansHeadline")}</p><h2>{props.floorPlan.title}</h2></div>
         <div className="mobile-floor-tabs" role="tablist">{props.floorPlanTabs.map((tab) => <button className={props.floorPlanKey === tab.key ? "is-active" : ""} type="button" role="tab" aria-selected={props.floorPlanKey === tab.key} onClick={() => props.onFloorPlanChange(tab.key)} key={tab.key}>{tab.label}</button>)}</div>
         {props.floorPlanTypes.length > 1 ? <div className="mobile-floor-tabs mobile-floor-types" role="tablist" aria-label={t(props.locale, "sxs.selectLayout")}>{props.floorPlanTypes.map((label, index) => <button className={index === props.floorType ? "is-active" : ""} type="button" role="tab" aria-selected={index === props.floorType} onClick={() => props.onFloorTypeChange(index)} key={`${label}-${index}`}>{label}</button>)}</div> : null}
-        {areaRows.length ? <div className="mobile-area-table"><header><span>{t(props.locale, "sxs.unit")}</span><span>{t(props.locale, "sxs.totalArea")}</span></header>{areaRows.map(([label, sqft, sqm]) => <p key={label}><strong>{label}</strong><span>{sqft}</span><span>{sqm}</span></p>)}</div> : null}
+        {/* The areas and the legend are always drawn, each with what the editor left in its box (22 Dec 2026), as on a computer. */}
+        <div className="mobile-area-table"><header><span>{t(props.locale, "sxs.unit")}</span><span>{t(props.locale, "sxs.totalArea")}</span></header><p><strong>{props.floorPlan.unit}</strong><span>{props.floorPlan.totalSqft}</span><span>{props.floorPlan.totalSqm}</span></p><p><strong>{t(props.locale, "sxs.suiteArea")}</strong><span>{props.floorPlan.suiteSqft}</span><span>{props.floorPlan.suiteSqm}</span></p><p><strong>{t(props.locale, "sxs.balconyArea")}</strong><span>{props.floorPlan.balconySqft}</span><span>{props.floorPlan.balconySqm}</span></p></div>
         <button className="mobile-plan-image" type="button" onClick={() => props.onLightbox({ src: props.floorPlan?.image ?? "", alt: props.floorPlan?.alt ?? "" })}><img src={props.floorPlan.image} alt={props.floorPlan.alt} /><span>{t(props.locale, "sxs.tapPlanToEnlarge")}</span></button>
-        {props.floorPlan.legend.length ? <div className="mobile-plan-legend"><h3>{t(props.locale, "sxs.legend")}</h3>{props.floorPlan.legend.map(([number, name, size], index) => <p key={`${index}-${number}`}><b>{number}</b><span>{name}</span><small>{size}</small></p>)}</div> : null}
+        <div className="mobile-plan-legend"><h3>{t(props.locale, "sxs.legend")}</h3>{props.floorPlan.legend.map(([number, name, size]) => <p key={number}><b>{number}</b><span>{name}</span><small>{size}</small></p>)}</div>
       </section> : null}
 
       {shown("payment-plan") ? <>

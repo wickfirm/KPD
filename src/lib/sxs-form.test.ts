@@ -170,7 +170,8 @@ describe("the floor plans the editor posts", () => {
     expect(stored.plans.one.title).toBe("02 Series");
     expect(stored.layouts.one).toHaveLength(1);
     // A tab with no layout keeps the designed plan there, for a page that reads no lists.
-    expect(stored.plans.two).toEqual((sxsDefaults.floorplans.plans as Record<string, unknown>).two);    // A page reads back exactly what was stored.
+    expect(stored.plans.two).toEqual((sxsDefaults.floorplans.plans as Record<string, unknown>).two);
+    // A page reads back exactly what was stored, an emptied tab included.
     expect(readFloorPlanLayouts(stored)).toEqual(stored.layouts);
   });
 });

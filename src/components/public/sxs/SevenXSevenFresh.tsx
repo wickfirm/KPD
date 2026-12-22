@@ -13,9 +13,9 @@ import {
 import { AMENITY_ICONS, amenityIcon } from "@/lib/sxs-amenity-icons";
 import {
   applySxsMediaMap,
-  floorPlanAreaRows,
   liveSnapPoints,
   readAmenities,
+  readFloorPlanLayout,
   readFloorPlanLayouts,
   readFloorPlans,
   readInteriorImages,
@@ -283,13 +283,17 @@ export function SevenXSevenFresh({ content, english, hidden, preview = false, lo
   const communitySceneData = sxsScenes(locale, mediaItems("community", "slides", communitySlides));
   const liveFloorPlans = sxsFloorPlans(locale, readFloorPlans(content.floorplans?.plans, defaultFloorPlans));
   // Layouts per tab (client round three): an explicit list of plans switches the tab through type
-  // chips; a tab saved before the lists keeps its single plan. The lists are read as the editor left
-  // them (22 Dec 2026), and a tab whose every layout was removed is not on the page. On another
-  // language's page a saved layout is worded like the plan it stands beside; an English page has it
-  // as it was saved.
+  // chips; a tab saved before the lists keeps its single plan. The lists are read as they are stored
+  // (22 Dec 2026): the areas and the legend a layout holds are the client's to clear in the editor,
+  // so the page keeps showing them until then, and a tab whose every layout was removed is not on the
+  // page. On another language's page a saved layout is worded like the plan it stands beside; an
+  // English page has it as it was saved.
   const savedLayouts = readFloorPlanLayouts(content.floorplans);
   const floorPlanLayouts = (Object.keys(floorPlanTabLabels) as FloorPlanKey[]).reduce((map, key) => {
-    map[key] = (savedLayouts[key] ?? [liveFloorPlans[key]]).map((plan) => (locale === DEFAULT_LOCALE ? plan : sxsFloorPlan(locale, plan)));
+    const saved = savedLayouts[key];
+    map[key] = (saved
+      ? (locale === DEFAULT_LOCALE ? saved : saved.map((item) => sxsFloorPlan(locale, readFloorPlanLayout(item))))
+      : [liveFloorPlans[key]]) as (typeof liveFloorPlans)[FloorPlanKey][];
     return map;
   }, {} as Record<FloorPlanKey, (typeof liveFloorPlans)[FloorPlanKey][]>);
   const floorPlanTabsList = (Object.keys(floorPlanTabLabels) as FloorPlanKey[]).filter((key) => floorPlanLayouts[key].length > 0);
@@ -459,8 +463,6 @@ export function SevenXSevenFresh({ content, english, hidden, preview = false, lo
   const currentFloorPlan = floorPlanTabsList.includes(activeFloorPlan) ? activeFloorPlan : floorPlanTabsList[0];
   const activeTabLayouts = floorPlanLayouts[currentFloorPlan ?? "three"] ?? [];
   const floorPlan = activeTabLayouts[Math.min(activeFloorType, activeTabLayouts.length - 1)];
-  // The areas under the plan's title: the rows that say something, as the editor left them.
-  const areaRows = floorPlan ? floorPlanAreaRows(floorPlan, t(locale, "sxs.suiteArea"), t(locale, "sxs.balconyArea")) : [];
   useLayoutEffect(() => {
     const query = window.matchMedia("(max-width: 720px)");
     const update = () => setIsMobile(query.matches);
@@ -1361,7 +1363,7 @@ export function SevenXSevenFresh({ content, english, hidden, preview = false, lo
         floorPlan={floorPlan}
         floorPlanTabs={floorPlanTabsList.map((key) => ({ key, label: floorPlanTabs[key] }))}
         floorPlanKey={currentFloorPlan ?? ""}
-        onFloorPlanChange={(key) => setActiveFloorPlan(key as FloorPlanKey)}
+        onFloorPlanChange={(key) => { setActiveFloorPlan(key as FloorPlanKey); setActiveFloorType(0); }}
         floorPlanTypes={activeTabLayouts.map((layout, index) => String(layout.title || t(locale, "sxs.layoutType", { index: index + 1 })))}
         floorType={activeTabLayouts.length ? Math.min(activeFloorType, activeTabLayouts.length - 1) : 0}
         onFloorTypeChange={setActiveFloorType}
@@ -1856,37 +1858,41 @@ export function SevenXSevenFresh({ content, english, hidden, preview = false, lo
                   </div>
                 ) : null}
 
-                {/* The areas and the legend as the editor left them (22 Dec 2026): a row that says nothing is not drawn, and nor is a table or a legend with no row. */}
-                {areaRows.length ? (
-                  <div className="floor-plan-areas">
-                    <div className="floor-plan-area-head">
-                      <span>{t(locale, "sxs.unit")}</span>
-                      <span>{t(locale, "sxs.totalArea")}</span>
-                    </div>
-                    {areaRows.map(([label, sqft, sqm]) => (
-                      <div className="floor-plan-area-row" key={label}>
-                        <strong>{label}</strong>
-                        <span>{sqft}</span>
-                        <span>{sqm}</span>
+                {/* The areas and the legend are always drawn, each with what the editor left in its box (22 Dec 2026): a cleared box is an empty figure, as the penthouse's always was, and nothing more is taken off the page. */}
+                <div className="floor-plan-areas">
+                  <div className="floor-plan-area-head">
+                    <span>{t(locale, "sxs.unit")}</span>
+                    <span>{t(locale, "sxs.totalArea")}</span>
+                  </div>
+                  <div className="floor-plan-area-row">
+                    <strong>{floorPlan?.unit}</strong>
+                    <span>{floorPlan?.totalSqft}</span>
+                    <span>{floorPlan?.totalSqm}</span>
+                  </div>
+                  <div className="floor-plan-area-row">
+                    <strong>{t(locale, "sxs.suiteArea")}</strong>
+                    <span>{floorPlan?.suiteSqft}</span>
+                    <span>{floorPlan?.suiteSqm}</span>
+                  </div>
+                  <div className="floor-plan-area-row">
+                    <strong>{t(locale, "sxs.balconyArea")}</strong>
+                    <span>{floorPlan?.balconySqft}</span>
+                    <span>{floorPlan?.balconySqm}</span>
+                  </div>
+                </div>
+
+                <div className="floor-plan-legend-wrap">
+                  <h3>{t(locale, "sxs.legend")}</h3>
+                  <div className="floor-plan-legend">
+                    {(floorPlan?.legend ?? []).map(([number, name, size], index) => (
+                      <div className="floor-plan-legend-row" key={`${currentFloorPlan}-${index}-${number}`}>
+                        <span className="legend-number">{number}</span>
+                        <span className="legend-name">{name}</span>
+                        <span className="legend-size">{size}</span>
                       </div>
                     ))}
                   </div>
-                ) : null}
-
-                {floorPlan?.legend.length ? (
-                  <div className="floor-plan-legend-wrap">
-                    <h3>{t(locale, "sxs.legend")}</h3>
-                    <div className="floor-plan-legend">
-                      {floorPlan.legend.map(([number, name, size], index) => (
-                        <div className="floor-plan-legend-row" key={`${currentFloorPlan}-${index}-${number}`}>
-                          <span className="legend-number">{number}</span>
-                          <span className="legend-name">{name}</span>
-                          <span className="legend-size">{size}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
+                </div>
               </div>
 
               <div className="floor-plan-stage">
