@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { sxsDefaults } from "./sxs-defaults";
 import {
   amenitySnapPoints, applySxsMediaMap, designedInteriors, interiorImagesFields, mergeSxsContent,
-  readAmenities, readFloorPlans, readInteriorImages, scrollSnapPoints, type SxsAmenity, type SxsFloorPlan,
+  liveSnapPoints, readAmenities, readFloorPlanLayouts, readFloorPlans, readInteriorImages, scrollSnapPoints,
+  sxsDesignedProgress, sxsHeroBuilding, sxsLiveProgress, sxsStageLength, sxsStages, SXS_STAGE_END,
+  type FloorPlanKey, type SxsAmenity, type SxsFloorPlan,
 } from "./sxs-content";
 import mediaMap from "./sxs-r2-map.json";
 
@@ -132,5 +134,120 @@ describe("where the scroll of the landing page rests", () => {
     expect(sixteen.slice(24)).toEqual([22.3, 23.3, 24.3, 25.3, 30.3, 31.3]);
     expect(amenitySnapPoints(1)).toEqual([16.3]);
     expect(amenitySnapPoints(0)).toEqual([16.3]);
+  });
+});
+
+// ── Client feedback of 22 Dec 2026: sections switched off, the building of the opening screen, the floor plans ──
+
+describe("the scroll of the desktop page with sections switched off", () => {
+  it("is the designed timeline, in stretches that follow one another from 0 to its end", () => {
+    expect(sxsStages[0]).toEqual({ id: "home", from: 0, to: 1 });
+    sxsStages.forEach((stage, index) => {
+      if (index) expect(stage.from).toBe(sxsStages[index - 1].to);
+    });
+    expect(sxsStages.at(-1)?.to).toBe(SXS_STAGE_END);
+    expect(sxsStageLength([])).toBeCloseTo(SXS_STAGE_END, 10);
+  });
+
+  it("with nothing hidden, leaves the designed numbers as they are", () => {
+    for (const point of [...scrollSnapPoints(16), 0, SXS_STAGE_END]) {
+      expect(sxsDesignedProgress(point, [])).toBe(point);
+      expect(sxsLiveProgress(point, [])).toBe(point);
+    }
+    expect(liveSnapPoints(16, [])).toEqual(scrollSnapPoints(16));
+  });
+
+  it("takes a hidden stretch out: the scroll before it is as it was, and after it is that much sooner", () => {
+    const hidden = ["floor-plans"];
+    expect(sxsStageLength(hidden)).toBeCloseTo(30.3, 10);
+    // The end of the location (23.3) is now also the place the payment plan starts from (designed 24.3).
+    expect(sxsDesignedProgress(22.8, hidden)).toBeCloseTo(22.8, 10);
+    expect(sxsDesignedProgress(23.3, hidden)).toBe(24.3);
+    // The payment plan, designed from 24.3, follows the location: half a screen on it is designed 24.8.
+    expect(sxsDesignedProgress(23.8, hidden)).toBeCloseTo(24.8, 10);
+    expect(sxsDesignedProgress(29.3, hidden)).toBeCloseTo(30.3, 10);
+    expect(sxsLiveProgress(23.3, hidden)).toBeCloseTo(23.3, 10);
+    expect(sxsLiveProgress(24.3, hidden)).toBeCloseTo(23.3, 10);
+    expect(sxsLiveProgress(25.3, hidden)).toBeCloseTo(24.3, 10);
+    expect(sxsLiveProgress(SXS_STAGE_END, hidden)).toBeCloseTo(30.3, 10);
+  });
+
+  it("moves back and forth without drift", () => {
+    for (const hidden of [["floor-plans"], ["amenities", "contact"], ["about-sevenxseven", "gallery", "payment-plan", "location"]]) {
+      for (let live = 0; live <= sxsStageLength(hidden) + 1e-9; live = Math.round((live + 0.37) * 100) / 100) {
+        expect(sxsLiveProgress(sxsDesignedProgress(live, hidden), hidden)).toBeCloseTo(live, 9);
+      }
+    }
+  });
+
+  it("rests where it did before a hidden stretch, and that much sooner after it", () => {
+    const designed = scrollSnapPoints(15);
+    const near = (point: number) => Math.round(point * 1e6) / 1e6;
+    const withoutFloorPlans = liveSnapPoints(15, ["floor-plans"]);
+    expect(withoutFloorPlans.filter((point) => point <= 23.3)).toEqual(designed.filter((point) => point <= 23.3));
+    // The floor plans' own resting point (24.3) has fallen onto the location's (23.3), and the rest is a screen sooner.
+    expect(withoutFloorPlans.filter((point) => point === 23.3)).toHaveLength(1);
+    expect(withoutFloorPlans.filter((point) => point > 23.3).map(near)).toEqual(designed.filter((point) => point > 24.3).map((point) => near(point - 1)));
+
+    // The amenities' fifteen resting points fall onto the one before them; what follows is six screens sooner.
+    const withoutAmenities = liveSnapPoints(15, ["amenities"]);
+    expect(withoutAmenities.slice(0, withoutAmenities.indexOf(15.3) + 1)).toEqual(designed.filter((point) => point <= 15.3));
+    expect(withoutAmenities.slice(withoutAmenities.indexOf(15.3)).map(near)).toEqual([15.3, 16.3, 17.3, 18.3, 19.3, 24.3, 25.3]);
+  });
+
+  it("ends a screen sooner when the last section is switched off, and never takes out the opening screen", () => {
+    expect(sxsStageLength(["contact"])).toBeCloseTo(30.3, 10);
+    expect(liveSnapPoints(15, ["contact"]).at(-1)).toBeCloseTo(30.3, 10);
+    expect(sxsStageLength(["home"])).toBeCloseTo(SXS_STAGE_END, 10);
+    expect(sxsDesignedProgress(0.5, ["home", "contact"])).toBe(0.5);
+  });
+
+  it("takes several out at once", () => {
+    const hidden = ["about-sevenxseven", "gallery", "payment-plan"];
+    expect(sxsStageLength(hidden)).toBeCloseTo(31.3 - 2 - 6.5 - 6, 10);
+    // The interiors (designed from 3) begin right after the opening screen; architecture (designed 14.3) stands at 5.8.
+    expect(sxsDesignedProgress(1, hidden)).toBe(3);
+    expect(sxsLiveProgress(14.3, hidden)).toBeCloseTo(5.8, 10);
+  });
+});
+
+describe("the building of the opening screen", () => {
+  it("is shown until the editor switches it off", () => {
+    expect(sxsHeroBuilding(undefined)).toBe(true);
+    expect(sxsHeroBuilding({ eyebrow: "Meydan Horizon" })).toBe(true);
+    expect(sxsHeroBuilding({ building: false })).toBe(false);
+    expect(sxsHeroBuilding({ building: true })).toBe(true);
+  });
+});
+
+describe("the floor plans as the editor leaves them (22 Dec 2026)", () => {
+  const sample = sxsDefaults.floorplans.plans as Record<FloorPlanKey, SxsFloorPlan>;
+  const layout = (tab: FloorPlanKey, changes: Partial<SxsFloorPlan> = {}): SxsFloorPlan => ({ ...sample[tab], image: "/plan.jpg", alt: "plan", title: "type a", unit: "unit", ...changes });
+
+  it("gives a record's layouts back as they are stored: nothing is filled in and nothing is left out", () => {
+    const layouts = { one: [layout("one", { legend: [] })], two: [layout("two"), layout("two", { legend: [["01", "x", ""]] })], three: [], penthouse: [layout("penthouse")] };
+    // Saved as edited: an emptied tab is a tab with no layout.
+    expect(readFloorPlanLayouts({ layouts, asEdited: true })).toEqual(layouts);
+    // The designed lists (nothing saved) are read as they are.
+    expect(readFloorPlanLayouts(sxsDefaults.floorplans)).toEqual(sxsDefaults.floorplans.layouts);
+  });
+
+  it("keeps the areas and the legend a record saved before that day holds: nothing disappears until the client clears the boxes", () => {
+    // What production held on 11 Dec 2026: the client's pictures and names, and under every layout the designed areas and legend.
+    const layouts = {
+      one: [layout("one", { title: "02 Series", unit: "1 Bedroom Apartment" })],
+      two: Array.from({ length: 9 }, (_, index) => layout("two", { image: `/2-${index}.jpg` })),
+      three: [layout("three"), layout("three", { title: "type b", legend: [] })],
+      penthouse: [layout("penthouse")],
+    };
+    expect(readFloorPlanLayouts({ layouts })).toEqual(layouts);
+  });
+
+  it("has nothing for a tab whose saved list is no list of objects, and a list saved before that day only while it holds something", () => {
+    expect(readFloorPlanLayouts({ layouts: { one: "x" } }).one).toBeUndefined();
+    expect(readFloorPlanLayouts({}).one).toBeUndefined();
+    // An emptied tab, saved by the editor of before: the page shows the tab's own plan, as it always did.
+    expect(readFloorPlanLayouts({ layouts: { one: [] } }).one).toBeUndefined();
+    expect(readFloorPlanLayouts({ layouts: { two: [layout("two"), null] } }).two).toBeUndefined();
   });
 });

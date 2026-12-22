@@ -1960,13 +1960,12 @@
 :where(html[dir="rtl"]) .development-pdf-home .pdf-hero-text{margin:0}
 :where(html[dir="rtl"]) .development-pdf-home .pdf-hero-cta{padding:0 24px;border-radius:999px;border:1px solid #fff}
 :where(html[dir="rtl"]) .development-pdf-home .pdf-hero-cta:hover .pdf-hero-arrow{transform:translateX(-4px)}
-:where(html[dir="rtl"]) .development-pdf-home .pdf-hero-toggle{border-radius:50%;border:1px solid rgba(255, 255, 255, 0.4);padding:0}
 :where(html[dir="rtl"]) .development-pdf-home .pdf-intro{padding:clamp(88px, 10vw, 160px) 0 clamp(64px, 7vw, 120px)}
 :where(html[dir="rtl"]) .development-pdf-home .pdf-intro-heading{margin:0 0 clamp(36px, 4vw, 56px)}
 :where(html[dir="rtl"]) .development-pdf-home .pdf-kicker{margin:0;padding-top:14px}
 :where(html[dir="rtl"]) .development-pdf-home .pdf-statement{margin:0}
 :where(html[dir="rtl"]) .development-pdf-home .pdf-intro-note{margin:0}
-:where(html[dir="rtl"]) .development-pdf-home .pdf-values{margin-top:clamp(64px, 8vw, 120px)}
+:where(html[dir="rtl"]) .development-pdf-home .pdf-values{margin-top:clamp(64px, min(15vw, 28.6vh), 229px)}
 :where(html[dir="rtl"]) .development-pdf-home .pdf-value{border-top:1px solid #0F1011;padding-top:22px}
 :where(html[dir="rtl"]) .development-pdf-home .pdf-value-cap{margin:0}
 :where(html[dir="rtl"]) .development-pdf-home .pdf-value h3{margin:0}
@@ -2577,10 +2576,14 @@
 :where(html[dir="rtl"]) .payment-progress{margin:clamp(18px, 3svh, 26px) 0 clamp(20px, 3.4svh, 28px)}
 :where(html[dir="rtl"]) .payment-phase + .payment-phase{margin-top:clamp(16px, 2.8svh, 22px)}
 :where(html[dir="rtl"]) .payment-milestone{padding-top:13px}
-:where(html[dir="rtl"]) .footer-grid{padding-top:clamp(58px, 8svh, 70px);padding-bottom:clamp(26px, 4svh, 36px)}
-:where(html[dir="rtl"]) .footer-lead-form{padding:clamp(24px, 3vw, 32px)}
+:where(html[dir="rtl"]) .footer-grid{padding-top:max(clamp(58px, 8svh, 70px), calc(var(--logo-rest-bottom, 150px) + 20px));padding-bottom:clamp(16px, 3svh, 26px)}
+:where(html[dir="rtl"]) .footer-lead-form{padding:clamp(20px, 2.6vw, 28px)}
 :where(html[dir="rtl"]) .footer-brand > img{margin-bottom:clamp(20px, 3svh, 28px)}
 :where(html[dir="rtl"]) .footer-brand .footer-copyright{margin-top:clamp(24px, 3.6svh, 32px)}}
+@media (min-width: 721px) and (max-height: 660px){
+:where(html[dir="rtl"]) .footer-lead-form{padding:18px 24px}
+:where(html[dir="rtl"]) .footer-form-kicker{margin-bottom:4px}
+:where(html[dir="rtl"]) .footer-lead-form > p:not(.footer-form-kicker){margin:0}}
 @media (min-width: 2200px){
 :where(html[dir="rtl"]) .apartments-masthead,:where(html[dir="rtl"]) .floor-plan-reveal-shell,:where(html[dir="rtl"]) .payment-reveal-shell{padding-left:max(128px, calc((100vw - 1920px) / 2 + 128px));padding-right:max(128px, calc((100vw - 1920px) / 2 + 128px))}
 :where(html[dir="rtl"]) .about-grid{left:max(var(--band-pad), calc((100vw - 1920px) / 2 + var(--band-pad)));right:max(var(--band-pad), calc((100vw - 1920px) / 2 + var(--band-pad)))}
@@ -2823,9 +2826,11 @@
 :where(html[dir="rtl"]) .mobile-floor-plans .mobile-section-copy{padding:0}
 :where(html[dir="rtl"]) .mobile-floor-tabs,:where(html[dir="rtl"]) .mobile-area-table,:where(html[dir="rtl"]) .mobile-plan-legend{margin-left:0;margin-right:0}
 :where(html[dir="rtl"]) .mobile-floor-tabs{margin-top:40px}
-:where(html[dir="rtl"]) .mobile-floor-tabs button{border:1px solid #d8d3c9}
+:where(html[dir="rtl"]) .mobile-floor-tabs button{padding:0 2px;border:1px solid #d8d3c9}
 :where(html[dir="rtl"]) .mobile-floor-tabs button:last-child{border-left:1px solid #d8d3c9}
 :where(html[dir="rtl"]) .mobile-floor-tabs button.is-active{border-color:#050504}
+:where(html[dir="rtl"]) .mobile-floor-tabs.mobile-floor-types{margin-top:10px}
+:where(html[dir="rtl"]) .mobile-floor-types button{padding:0 12px}
 :where(html[dir="rtl"]) .mobile-plan-image{margin:40px 0 0}
 :where(html[dir="rtl"]) .mobile-payment{padding:64px var(--mobile-gutter)}
 :where(html[dir="rtl"]) .mobile-payment .mobile-section-copy{padding:0}

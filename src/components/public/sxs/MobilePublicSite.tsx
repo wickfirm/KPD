@@ -35,6 +35,8 @@ export type MobilePublicSiteProps = {
   preview: boolean;
   locale: Locale;
   switcherLocales: Locale[];
+  /// The sections switched off under "Sections on this page", by the id of their element: not drawn.
+  hidden?: readonly string[];
   heroScenes: MediaItem[];
   heroIndex: number;
   onHeroChange: (index: number) => void;
@@ -45,14 +47,15 @@ export type MobilePublicSiteProps = {
   aboutImage: string;
   aboutHeadline: string;
   aboutBody: string;
-  aboutCta: CtaTarget;
+  /// A button that leads to a section switched off is not shown (null).
+  aboutCta: CtaTarget | null;
   factLabel: string;
   factText: string;
   manifesto: string;
   apartmentsHeadline: string;
   apartmentsBody: string;
   apartmentImages: InteriorImage[];
-  apartmentsCta: CtaTarget;
+  apartmentsCta: CtaTarget | null;
   apartmentsCtaLabel: string;
   galleryHeadline: string;
   galleryNote?: string;
@@ -66,7 +69,7 @@ export type MobilePublicSiteProps = {
   exteriorImage: string;
   exteriorHeadline: string;
   exteriorBody: string;
-  exteriorCta: CtaTarget;
+  exteriorCta: CtaTarget | null;
   exteriorCtaLabel: string;
   exteriorNote: string;
   amenitiesHeadline: string;
@@ -82,9 +85,14 @@ export type MobilePublicSiteProps = {
   locationHeadline: string;
   locationBody: string;
   distancePlaces: ReadonlyArray<{ name: string; minutes: string }>;
-  floorPlan: FloorPlan;
+  /// The layout shown, the tabs that have a layout, and the chips of the tab shown (22 Dec 2026: as on a computer).
+  floorPlan?: FloorPlan;
+  floorPlanTabs: { key: string; label: string }[];
   floorPlanKey: string;
-  onFloorPlanChange: (key: "one" | "two" | "three") => void;
+  onFloorPlanChange: (key: string) => void;
+  floorPlanTypes: string[];
+  floorType: number;
+  onFloorTypeChange: (index: number) => void;
   paymentHeadline: string;
   paymentBody: string;
   milestones: readonly Milestone[];
@@ -164,6 +172,8 @@ export function MobilePublicSite(props: MobilePublicSiteProps) {
   const manifestoCharacters = Array.from(props.manifesto);
   const manifestoIndex = manifestoProgress >= 0.999 ? manifestoCharacters.length : Math.floor(manifestoProgress * manifestoCharacters.length);
   const sortedDistancePlaces = [...props.distancePlaces].sort((first, second) => Number.parseInt(first.minutes, 10) - Number.parseInt(second.minutes, 10));
+  /// Sections the editor switched off are not drawn.
+  const shown = (id: string) => !props.hidden?.includes(id);
 
   useEffect(() => {
     let frame = 0;
@@ -245,11 +255,12 @@ export function MobilePublicSite(props: MobilePublicSiteProps) {
         <button type="button" aria-label={t(props.locale, "sxs.viewVideoFullScreen")} onClick={openVideoFullscreen}><Maximize2 aria-hidden="true" /><span>{t(props.locale, "sxs.fullScreen")}</span></button>
       </section>
 
+      {shown("about-sevenxseven") ? <>
       <section className="mobile-about mobile-section" id="about-sevenxseven">
         <div className="mobile-section-copy mobile-light-copy">
           <h2>{props.aboutHeadline}</h2>
           <p>{props.aboutBody}</p>
-          <SectionCta className="mobile-outline-button" label={props.secondaryCta} target={props.aboutCta} locale={props.locale} open={props.onOpenSection} />
+          {props.aboutCta ? <SectionCta className="mobile-outline-button" label={props.secondaryCta} target={props.aboutCta} locale={props.locale} open={props.onOpenSection} /> : null}
           <div className="mobile-unit-fact"><span>{props.factLabel}</span><strong>{props.factText}</strong></div>
         </div>
         <img className="mobile-about-image" src={props.aboutImage} alt={t(props.locale, "sxs.withinMeydanAlt")} />
@@ -260,13 +271,15 @@ export function MobilePublicSite(props: MobilePublicSiteProps) {
         <p>{manifestoCharacters.map((character, index) => <span className={index < manifestoIndex ? "is-revealed" : index === manifestoIndex && manifestoProgress < 0.999 ? "is-active" : ""} key={`${character}-${index}`}>{character}</span>)}</p>
         <div className="mobile-manifesto-progress"><span><i style={{ transform: `scaleX(${manifestoProgress})` }} /></span><b style={{ color: manifestoProgress >= 0.999 ? "#050504" : "#d9b061", transform: `rotate(${manifestoProgress * 360}deg)` }}>/</b><span><i style={{ transform: `scaleX(${manifestoProgress})` }} /></span></div>
       </section>
+      </> : null}
 
+      {shown("apartments") ? <>
       <section className="mobile-apartments mobile-section" id="apartments">
         <div className="mobile-section-copy mobile-light-copy">
           <h2>{t(props.locale, "sxs.interiors")}</h2>
           <h3>{props.apartmentsHeadline}</h3>
           <p>{props.apartmentsBody}</p>
-          <SectionCta className="mobile-solid-button" label={props.apartmentsCtaLabel} target={props.apartmentsCta} locale={props.locale} open={props.onOpenSection} />
+          {props.apartmentsCta ? <SectionCta className="mobile-solid-button" label={props.apartmentsCtaLabel} target={props.apartmentsCta} locale={props.locale} open={props.onOpenSection} /> : null}
         </div>
         <div className="mobile-apartment-track" aria-label={t(props.locale, "sxs.apartmentGallery")}>
           {props.apartmentImages.map((scene, index) => (
@@ -274,21 +287,27 @@ export function MobilePublicSite(props: MobilePublicSiteProps) {
           ))}
         </div>
       </section>
+      </> : null}
 
+      {shown("gallery") ? <>
       <section className="mobile-gallery mobile-section" id="gallery">
         <header><h2>{props.galleryHeadline}</h2><p>{props.galleryNote ?? t(props.locale, "sxsFallback.galleryNote")}</p><div className="mobile-gallery-progress"><i style={{ transform: `scaleX(${galleryProgress / 100})` }} />{/* The label's place is an inline style, which no stylesheet can mirror: on an Arabic page it is measured from the right. */}<small style={props.locale === "ar" ? { right: `clamp(19px, ${galleryProgress}%, calc(100% - 19px))` } : { left: `clamp(19px, ${galleryProgress}%, calc(100% - 19px))` }}>{Math.round(galleryProgress)}%</small><img src={props.markWhite ?? "/assets/brand/s-mark-white.png"} alt="" /></div></header>
         <div ref={galleryTrackRef} className="mobile-gallery-carousel" onScroll={syncGalleryProgress}>
           {props.galleryScenes.map((scene, index) => <figure onClick={() => props.onLightbox(scene)} key={scene.src}><img src={scene.src} alt={scene.alt} /><figcaption>{String(index + 1).padStart(2, "0")} / {String(props.galleryScenes.length).padStart(2, "0")}</figcaption></figure>)}
         </div>
       </section>
+      </> : null}
 
+      {shown("exterior") ? <>
       <section className="mobile-exterior mobile-section" id="exterior">
         <img src={props.exteriorImage} alt={t(props.locale, "sxs.residencesExteriorAlt")} />
         <div className="mobile-exterior-shade" />
-        <div className="mobile-section-copy"><h2>{props.exteriorHeadline}</h2><p>{props.exteriorBody}</p><SectionCta className="mobile-outline-button" label={props.exteriorCtaLabel} target={props.exteriorCta} locale={props.locale} open={props.onOpenSection} /></div>
+        <div className="mobile-section-copy"><h2>{props.exteriorHeadline}</h2><p>{props.exteriorBody}</p>{props.exteriorCta ? <SectionCta className="mobile-outline-button" label={props.exteriorCtaLabel} target={props.exteriorCta} locale={props.locale} open={props.onOpenSection} /> : null}</div>
         <footer><span>{props.exteriorNote}</span><i /></footer>
       </section>
+      </> : null}
 
+      {shown("amenities") ? <>
       <section className="mobile-amenities mobile-section" id="amenities">
         <div className="mobile-section-copy mobile-light-copy"><p>{props.amenitiesEyebrow}</p><h2>{props.amenitiesHeadline}</h2></div>
         <figure className="mobile-amenity-feature" onTouchStart={(event) => { touchStart.current = event.touches[0].clientX; }} onTouchEnd={(event) => { const distance = event.changedTouches[0].clientX - touchStart.current; if (Math.abs(distance) > 42) moveAmenity((distance < 0 ? 1 : -1) * swipe); }}>
@@ -297,7 +316,9 @@ export function MobilePublicSite(props: MobilePublicSiteProps) {
         </figure>
         <div ref={amenityListRef} className="mobile-amenity-grid">{props.amenities.map((amenity, index) => { const Icon = AMENITY_ICONS[amenity.icon]; return <button className={index === props.activeAmenity ? "is-active" : ""} type="button" onClick={() => selectAmenity(index)} key={`${amenity.label}-${index}`}><Icon aria-hidden="true" /><strong>{amenity.label}</strong></button>; })}</div>
       </section>
+      </> : null}
 
+      {shown("community") ? <>
       <section className="mobile-community mobile-section" id="community">
         <div className="mobile-section-copy mobile-light-copy"><h2>{props.communityHeadline}</h2><p>{props.communityBody}</p><button className="mobile-outline-button" type="button" onClick={props.onModalOpen}>{props.primaryCta}</button></div>
         <div className="mobile-community-carousel" onTouchStart={(event) => { touchStart.current = event.touches[0].clientX; }} onTouchEnd={(event) => { const distance = event.changedTouches[0].clientX - touchStart.current; if (Math.abs(distance) > 42) moveCommunity((distance < 0 ? 1 : -1) * swipe); }}>
@@ -305,21 +326,28 @@ export function MobilePublicSite(props: MobilePublicSiteProps) {
           <div><button type="button" aria-label={t(props.locale, "sxs.previousCommunityImage")} onClick={() => moveCommunity(-1)}>←</button><span>{props.communityScenes.map((scene, index) => <button className={index === props.activeCommunity ? "is-active" : ""} type="button" aria-label={t(props.locale, "sxs.showCommunityImage", { index: index + 1 })} onClick={() => props.onCommunityChange(index)} key={scene.src} />)}</span><button type="button" aria-label={t(props.locale, "sxs.nextCommunityImage")} onClick={() => moveCommunity(1)}>{arrowGlyph(props.locale, "→")}</button></div>
         </div>
       </section>
+      </> : null}
 
+      {shown("location") ? <>
       <section className="mobile-location mobile-section" id="location">
         <div className="mobile-section-copy mobile-dark-copy"><h2>{props.locationHeadline}</h2><p>{props.locationBody}</p></div>
         <div className="mobile-location-map"><img src={props.mapImage ?? "/assets/maps/mobile-driving-distances.png"} alt={t(props.locale, "sxs.mapAlt")} /><div className="mobile-residence-marker"><span><img src={props.markBlack ?? "/assets/brand/s-mark-black.png"} alt="" /></span><strong>seven x seven residences</strong></div></div>
         <div className="mobile-distance-list">{sortedDistancePlaces.map((place) => <div key={place.name}><strong>{place.name}</strong><span>{place.minutes}</span></div>)}</div>
       </section>
+      </> : null}
 
-      <section className="mobile-floor-plans mobile-section" id="floor-plans">
+      {/* The floor plans as on a computer (22 Dec 2026): the tabs that have a layout, the chips of the tab, and only the areas and the legend rows that say something. */}
+      {shown("floor-plans") && props.floorPlan && props.floorPlanTabs.length ? <section className="mobile-floor-plans mobile-section" id="floor-plans">
         <div className="mobile-section-copy mobile-light-copy"><p>{t(props.locale, "sxsFallback.floorplansHeadline")}</p><h2>{props.floorPlan.title}</h2></div>
-        <div className="mobile-floor-tabs" role="tablist">{(["one", "two", "three"] as const).map((key) => <button className={props.floorPlanKey === key ? "is-active" : ""} type="button" role="tab" aria-selected={props.floorPlanKey === key} onClick={() => props.onFloorPlanChange(key)} key={key}>{t(props.locale, key === "one" ? "sxsFallback.tabOne" : key === "two" ? "sxsFallback.tabTwo" : "sxsFallback.tabThree")}</button>)}</div>
+        <div className="mobile-floor-tabs" role="tablist">{props.floorPlanTabs.map((tab) => <button className={props.floorPlanKey === tab.key ? "is-active" : ""} type="button" role="tab" aria-selected={props.floorPlanKey === tab.key} onClick={() => props.onFloorPlanChange(tab.key)} key={tab.key}>{tab.label}</button>)}</div>
+        {props.floorPlanTypes.length > 1 ? <div className="mobile-floor-tabs mobile-floor-types" role="tablist" aria-label={t(props.locale, "sxs.selectLayout")}>{props.floorPlanTypes.map((label, index) => <button className={index === props.floorType ? "is-active" : ""} type="button" role="tab" aria-selected={index === props.floorType} onClick={() => props.onFloorTypeChange(index)} key={`${label}-${index}`}>{label}</button>)}</div> : null}
+        {/* The areas and the legend are always drawn, each with what the editor left in its box (22 Dec 2026), as on a computer. */}
         <div className="mobile-area-table"><header><span>{t(props.locale, "sxs.unit")}</span><span>{t(props.locale, "sxs.totalArea")}</span></header><p><strong>{props.floorPlan.unit}</strong><span>{props.floorPlan.totalSqft}</span><span>{props.floorPlan.totalSqm}</span></p><p><strong>{t(props.locale, "sxs.suiteArea")}</strong><span>{props.floorPlan.suiteSqft}</span><span>{props.floorPlan.suiteSqm}</span></p><p><strong>{t(props.locale, "sxs.balconyArea")}</strong><span>{props.floorPlan.balconySqft}</span><span>{props.floorPlan.balconySqm}</span></p></div>
-        <button className="mobile-plan-image" type="button" onClick={() => props.onLightbox({ src: props.floorPlan.image, alt: props.floorPlan.alt })}><img src={props.floorPlan.image} alt={props.floorPlan.alt} /><span>{t(props.locale, "sxs.tapPlanToEnlarge")}</span></button>
+        <button className="mobile-plan-image" type="button" onClick={() => props.onLightbox({ src: props.floorPlan?.image ?? "", alt: props.floorPlan?.alt ?? "" })}><img src={props.floorPlan.image} alt={props.floorPlan.alt} /><span>{t(props.locale, "sxs.tapPlanToEnlarge")}</span></button>
         <div className="mobile-plan-legend"><h3>{t(props.locale, "sxs.legend")}</h3>{props.floorPlan.legend.map(([number, name, size]) => <p key={number}><b>{number}</b><span>{name}</span><small>{size}</small></p>)}</div>
-      </section>
+      </section> : null}
 
+      {shown("payment-plan") ? <>
       <section className="mobile-payment mobile-section" id="payment-plan">
         <div className="mobile-section-copy mobile-dark-copy"><h2>{props.paymentHeadline}</h2><p>{props.paymentBody}</p><button className="mobile-outline-button" type="button" onClick={props.onModalOpen}>{props.primaryCta}</button></div>
         <div className="mobile-payment-current"><strong>{selectedPayment.percent}%</strong><div><h3>{selectedPayment.title}</h3><p>{selectedPayment.detail}</p></div></div>
@@ -327,7 +355,9 @@ export function MobilePublicSite(props: MobilePublicSiteProps) {
         <div className="mobile-payment-progress"><i><b style={{ width: `${paid}%` }} /></i><p><span>0%</span><strong>{t(props.locale, "sxs.paidToDate") + " "}{paid}%</strong><span>100%</span></p></div>
         {[{ title: t(props.locale, "sxs.reservationCalendar"), start: 0, end: 5 }, { title: t(props.locale, "sxs.buildingProgress"), start: 5, end: props.milestones.length }].map((phase) => <div className="mobile-payment-phase" key={phase.title}><h3>{phase.title}</h3><div>{props.milestones.slice(phase.start, phase.end).map((milestone, localIndex) => { const index = phase.start + localIndex; return <button className={index === props.selectedMilestone ? "is-active" : ""} type="button" onClick={() => props.onMilestoneChange(index)} key={milestone.title}><strong>{milestone.percent}%</strong><span>{milestone.title}</span></button>; })}</div></div>)}
       </section>
+      </> : null}
 
+      {shown("contact") ? <>
       <footer className="mobile-contact mobile-section" id="contact">
         <img className="mobile-contact-bg" src="/assets/hero/seven-x-seven-facade-evening.webp" alt="" />
         <div className="mobile-contact-shade" />
@@ -337,6 +367,7 @@ export function MobilePublicSite(props: MobilePublicSiteProps) {
         </form>
         <div className="mobile-contact-brand"><img src={props.logo ?? "/assets/brand/logo-stacked-white.png"} alt="seven x seven" /><p>{props.footerBody}</p><small>{props.footerCopyright}</small>{props.switcherLocales.length ? <LanguageSwitcher locale={props.locale} published={props.switcherLocales} variant="footer" /> : null}</div>
       </footer>
+      </> : null}
 
       {props.modalOpen ? <div className="mobile-modal" role="dialog" aria-modal="true" aria-labelledby="mobile-modal-title" onMouseDown={(event) => { if (event.target === event.currentTarget) props.onModalClose(); }}><div><button className="mobile-modal-close" type="button" aria-label={t(props.locale, "sxs.closeRegistrationForm")} onClick={props.onModalClose}><X /></button><form onSubmit={(event) => props.onSubmitLead(event, "Register modal")}><p>seven x seven residences</p><h2 id="mobile-modal-title">{props.registerHeadline}</h2><p>{props.registerBody}</p><input name="FullName" type="text" placeholder={t(props.locale, "sxs.fullName")} aria-label={t(props.locale, "sxs.fullName")} required /><input className="form-honeypot" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" /><div><button type="button">{t(props.locale, "sxs.uae")}</button><input name="PhoneNumber" type="tel" placeholder="+971 123456789" aria-label={t(props.locale, "sxs.phoneNumber")} required /></div><input name="Email" type="email" placeholder={t(props.locale, "sxs.emailAddress")} aria-label={t(props.locale, "sxs.emailAddress")} required /><select name="TypeOfLead">{props.interestOptions.map((option) => <option key={option}>{option}</option>)}</select><button className="mobile-contact-submit" type="submit">{props.submitCta}</button><small>{props.consentCopy} <a href={localeHref("/privacy-policy", props.locale)}>{t(props.locale, "sxs.privacyPolicy")}</a>.</small></form></div></div> : null}
       {props.lightbox ? <div className="mobile-lightbox" role="dialog" aria-modal="true" aria-label={t(props.locale, "sxs.imagePreview")} onClick={() => props.onLightbox(null)}><button type="button" aria-label={t(props.locale, "sxs.closeImagePreview")}><X /></button><img src={props.lightbox.src} alt={props.lightbox.alt} /></div> : null}

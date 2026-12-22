@@ -7,6 +7,7 @@ import { getLocale, getSwitcherLocales } from "@/lib/locale";
 import { localizedSetting } from "@/lib/translations/store";
 import { languageAlternates } from "@/lib/seo";
 import { pageLanguages } from "@/lib/hreflang";
+import { loadHiddenSections } from "@/lib/section-visibility-store";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +31,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SevenXSevenResidencePage() {
-  const [english, locale, switcherLocales] = await Promise.all([loadSxsContent(), getLocale(), getSwitcherLocales(), pageInLanguages()]);
+  // `hidden`: the sections the editor switched off under "Sections on this page".
+  const [english, locale, switcherLocales, hidden] = await Promise.all([loadSxsContent(), getLocale(), getSwitcherLocales(), loadHiddenSections("seven-x-seven"), pageInLanguages()]);
   const content = await localizedSetting("sxs", english, locale);
-  return <><DeliveredBodyClass bodyClass="sxs-residence" /><SevenXSevenFresh content={content} english={locale === "en" ? undefined : english} locale={locale} switcherLocales={switcherLocales} /></>;
+  return <><DeliveredBodyClass bodyClass="sxs-residence" /><SevenXSevenFresh content={content} english={locale === "en" ? undefined : english} hidden={hidden} locale={locale} switcherLocales={switcherLocales} /></>;
 }

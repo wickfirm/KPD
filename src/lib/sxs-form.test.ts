@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { amenitiesFromForm, interiorImagesContent, interiorImagesFromForm, sxsFormProblem } from "./sxs-form";
-import { designedInteriors, MAX_AMENITIES, MIN_INTERIOR_IMAGES, type SxsAmenity } from "./sxs-content";
+import { amenitiesFromForm, floorPlanFromForm, floorPlanLayoutsFromForm, floorPlansContent, interiorImagesContent, interiorImagesFromForm, sxsFormProblem } from "./sxs-form";
+import { designedInteriors, MAX_AMENITIES, MIN_INTERIOR_IMAGES, readFloorPlanLayouts, type SxsAmenity } from "./sxs-content";
 import { sxsDefaults } from "./sxs-defaults";
 
 // What the seven x seven editor posts (client feedback of 18 Dec 2026): the
@@ -141,5 +141,37 @@ describe("the landing page's editor and its save", () => {
     for (const name of ["apartmentsCtaLabel", "exteriorCtaLabel", "exteriorNote", "aboutFactLabel", "aboutFactText", "amenitiesEyebrow"]) {
       expect(fields, name).toContain(`"${name}"`);
     }
+  });
+});
+
+// ── Client feedback of 22 Dec 2026: the floor plans ──────────────────────────
+
+describe("the floor plans the editor posts", () => {
+  const plan = (extra: Record<string, unknown> = {}) => ({ image: "/plan.jpg", alt: "plan", title: "type a", unit: "2 bhk", totalSqft: "", totalSqm: "  ", suiteSqft: "", suiteSqm: "", balconySqft: " 266 sqft ", balconySqm: "", legend: [{ number: "", name: "", size: "" }], ...extra });
+  const cleared = { totalSqft: "", totalSqm: "", suiteSqft: "", suiteSqm: "", balconySqm: "", legend: [] };
+
+  it("keeps every box as it stands: a cleared area stays cleared, and a legend with no row stays empty", () => {
+    expect(floorPlanFromForm(plan())).toEqual({ image: "/plan.jpg", alt: "plan", title: "type a", unit: "2 bhk", balconySqft: "266 sqft", ...cleared });
+    expect(floorPlanFromForm(plan({ legend: [{ number: " 01 ", name: "kitchen", size: "open plan" }] })).legend).toEqual([["01", "kitchen", "open plan"]]);
+    expect(floorPlanFromForm("not a plan")).toEqual({ image: "", alt: "", title: "", unit: "", ...cleared, balconySqft: "" });
+  });
+
+  it("reads a tab with no layout as a tab with none, and a draft from before the lists as one layout", () => {
+    const layouts = floorPlanLayoutsFromForm(form({ plansJson: JSON.stringify({ one: [], two: [plan({ title: "type b" })], three: plan(), penthouse: "not a plan" }) }));
+    expect(layouts.one).toEqual([]);
+    expect(layouts.two.map((item) => item.title)).toEqual(["type b"]);
+    expect(layouts.three).toHaveLength(1);
+    expect(layouts.penthouse[0].image).toBe("");
+  });
+
+  it("is stored with each tab's first layout under the tab's own plan, and with the mark that it is stored as edited", () => {
+    const stored = floorPlansContent(form({ plansJson: JSON.stringify({ one: [plan({ title: "02 Series" })], two: [], three: [], penthouse: [] }) }));
+    expect(stored.asEdited).toBe(true);
+    expect(stored.plans.one.title).toBe("02 Series");
+    expect(stored.layouts.one).toHaveLength(1);
+    // A tab with no layout keeps the designed plan there, for a page that reads no lists.
+    expect(stored.plans.two).toEqual((sxsDefaults.floorplans.plans as Record<string, unknown>).two);
+    // A page reads back exactly what was stored, an emptied tab included.
+    expect(readFloorPlanLayouts(stored)).toEqual(stored.layouts);
   });
 });

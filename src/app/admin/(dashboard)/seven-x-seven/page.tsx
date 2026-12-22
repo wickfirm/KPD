@@ -3,8 +3,10 @@ import { SavedBanner } from "@/components/admin/flash";
 import { EditorShell } from "@/components/admin/editor-shell";
 import VersionHistory from "@/components/admin/version-history";
 import { EnglishCopy, LanguageTabs } from "@/components/admin/language-tabs";
+import { SectionVisibilityPanel } from "@/components/admin/section-visibility-panel";
 import { loadSxsContent } from "@/lib/sxs-content";
 import { editorLocale, type Locale } from "@/lib/locales";
+import { pageSections } from "@/lib/section-visibility";
 import { mergeLocale } from "@/lib/translations/merge-locale";
 import { settingTranslation, settingTranslationLocales } from "@/lib/translations/store";
 import SxsForm from "./sxs-form";
@@ -37,6 +39,7 @@ export default async function SevenXSevenEditor({ searchParams }: { searchParams
     </div>
     <SavedBanner params={flash} />
     <EditorShell>
+      <SectionVisibilityPanel page="seven-x-seven" sections={pageSections["seven-x-seven"]} returnTo="/admin/seven-x-seven" />
       <div className="cms-card"><SxsForm content={shown} lang={lang} englishId={ENGLISH_COPY} /></div>
       <VersionHistory entityType="SXS_PAGE" entityId="sxs" entityLabel="seven x seven" locale={lang} />
     </EditorShell>

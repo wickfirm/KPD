@@ -20,7 +20,6 @@
 615,News & articles (code),news.email,Email,البريد الإلكتروني,メール,Link label.,Draft
 616,News & articles (code),news.filterArticles,Filter articles,تصفية المقالات,記事の絞り込み,Screen readers only (aria-label).,Draft
 617,Home (code),home.heroMedia,KPD Experience Center presentation gallery,المعرض التقديمي لمركز تجربة KPD,KPDエクスペリエンスセンターのプレゼンテーションギャラリー,Screen readers only: describes the hero image or video.,Draft
-618,Home (code),home.pauseVideo,Pause video,إيقاف الفيديو مؤقتًا,動画を一時停止,Screen readers only (aria-label).,Draft
 619,Home (code),home.developmentStandard,Our development standard,معيارنا في التطوير,私たちの開発基準,Screen readers only (aria-label).,Draft
 620,Home (code),home.figures,Kasumigaseki Capital figures,أرقام كاسوميغاسيكي كابيتال,霞ヶ関キャピタルの数値,Screen readers only (aria-label).,Draft
 621,Home (code),home.developments,Our developments,مشاريعنا,私たちのプロジェクト,Screen readers only (aria-label).,Draft

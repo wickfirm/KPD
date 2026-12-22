@@ -13,13 +13,18 @@ import {
 import { AMENITY_ICONS, amenityIcon } from "@/lib/sxs-amenity-icons";
 import {
   applySxsMediaMap,
+  liveSnapPoints,
   readAmenities,
   readFloorPlanLayout,
+  readFloorPlanLayouts,
   readFloorPlans,
   readInteriorImages,
   readMilestones,
   readPlaces,
-  scrollSnapPoints,
+  sxsDesignedProgress,
+  sxsHeroBuilding,
+  sxsLiveProgress,
+  sxsStageLength,
   type SxsAmenity,
   type SxsContent,
   type SxsSectionKey,
@@ -226,7 +231,7 @@ const distanceAreaLabels = [
   { name: "Dubai Marina", lat: 25.0805, lng: 55.1403 }
 ];
 
-export function SevenXSevenFresh({ content, english, preview = false, locale, switcherLocales }: { content: PublishedContent; english?: PublishedContent; preview?: boolean; locale: Locale; switcherLocales: Locale[] }) {
+export function SevenXSevenFresh({ content, english, hidden, preview = false, locale, switcherLocales }: { content: PublishedContent; english?: PublishedContent; hidden?: readonly string[]; preview?: boolean; locale: Locale; switcherLocales: Locale[] }) {
   const text = (section: SectionKey, key: string, fallback: string) => {
     const value = content[section]?.[key];
     // What the translation left in English, where it is one of the page's built-in
@@ -276,11 +281,35 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
     icon: amenityIcon(item.icon, amenityNames[index] ?? item.label, index),
   }));
   const communitySceneData = sxsScenes(locale, mediaItems("community", "slides", communitySlides));
+  const liveFloorPlans = sxsFloorPlans(locale, readFloorPlans(content.floorplans?.plans, defaultFloorPlans));
+  // Layouts per tab (client round three): an explicit list of plans switches the tab through type
+  // chips; a tab saved before the lists keeps its single plan. The lists are read as they are stored
+  // (22 Dec 2026): the areas and the legend a layout holds are the client's to clear in the editor,
+  // so the page keeps showing them until then, and a tab whose every layout was removed is not on the
+  // page. On another language's page a saved layout is worded like the plan it stands beside; an
+  // English page has it as it was saved.
+  const savedLayouts = readFloorPlanLayouts(content.floorplans);
+  const floorPlanLayouts = (Object.keys(floorPlanTabLabels) as FloorPlanKey[]).reduce((map, key) => {
+    const saved = savedLayouts[key];
+    map[key] = (saved
+      ? (locale === DEFAULT_LOCALE ? saved : saved.map((item) => sxsFloorPlan(locale, readFloorPlanLayout(item))))
+      : [liveFloorPlans[key]]) as (typeof liveFloorPlans)[FloorPlanKey][];
+    return map;
+  }, {} as Record<FloorPlanKey, (typeof liveFloorPlans)[FloorPlanKey][]>);
+  const floorPlanTabsList = (Object.keys(floorPlanTabLabels) as FloorPlanKey[]).filter((key) => floorPlanLayouts[key].length > 0);
+  // The sections the editor switched off under "Sections on this page" (22 Dec 2026), by the id of
+  // their element; the floor plans are among them when no tab has a layout left. The opening screen
+  // is never one of them: the page starts there.
+  const hiddenSections = useMemo(() => {
+    const list = (hidden ?? []).filter((id) => id !== "home");
+    return floorPlanTabsList.length || list.includes("floor-plans") ? list : [...list, "floor-plans"];
+  }, [hidden, floorPlanTabsList.length]);
+  const shown = (id: string) => !hiddenSections.includes(id);
   const manifestoCopy = text("manifesto", "body", manifestoText);
   const distanceHeadingCopy = text("location", "headline", distanceHeading);
   const distanceDescriptionCopy = text("location", "body", distanceDescription);
   const navigationValue = content.navigation?.items;
-  const navigationSections = sxsNavigation(locale, Array.isArray(navigationValue) && navigationValue.length
+  const listedSections = sxsNavigation(locale, Array.isArray(navigationValue) && navigationValue.length
     ? navigationValue.map((item, index) => {
         if (typeof item === "string") return { ...sectionNavigation[index % sectionNavigation.length], label: item };
         const record = item && typeof item === "object" ? item as Record<string, unknown> : {};
@@ -289,16 +318,23 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
         return { id: anchor, label: typeof record.label === "string" ? record.label : anchor.replaceAll("-", " "), progress: known?.progress ?? (index / Math.max(navigationValue.length - 1, 1)) * 31.3 };
       })
     : [...sectionNavigation]);
+  // A section switched off is not in the menu.
+  const navigationSections = listedSections.filter((section) => shown(section.id));
   // The sections a button may lead to (18 Dec 2026): the page's own, and any the menu lists.
-  const sectionIds = [...new Set<string>([...sectionNavigation.map((section) => section.id), ...navigationSections.map((section) => section.id)])];
+  const sectionIds = [...new Set<string>([...sectionNavigation.map((section) => section.id), ...listedSections.map((section) => section.id)])];
   const designed = (section: SectionKey, key: string) => String(sxsDefaults[section][key] ?? "");
   const designedSection = (section: SectionKey) => designed(section, "ctaUrl").replace(/^#/, "");
   // The three buttons whose wording and link are edited in the CMS. A link that is a section
   // of this page keeps the button it always was; an address makes it a link in the same clothes
-  // (src/lib/cta-link.ts).
-  const aboutCta = ctaTarget(content.about?.ctaUrl, designedSection("about"), sectionIds);
-  const apartmentsCta = ctaTarget(content.apartments?.ctaUrl, designedSection("apartments"), sectionIds);
-  const exteriorCta = ctaTarget(content.exterior?.ctaUrl, designedSection("exterior"), sectionIds);
+  // (src/lib/cta-link.ts). A button that leads to a section switched off has nowhere to go, so it
+  // is not shown until that section is back or its link is changed (22 Dec 2026).
+  const sectionCta = (saved: unknown, section: SectionKey) => {
+    const target = ctaTarget(saved, designedSection(section), sectionIds);
+    return target.kind === "section" && !shown(target.id) ? null : target;
+  };
+  const aboutCta = sectionCta(content.about?.ctaUrl, "about");
+  const apartmentsCta = sectionCta(content.apartments?.ctaUrl, "apartments");
+  const exteriorCta = sectionCta(content.exterior?.ctaUrl, "exterior");
   const apartmentsCtaLabel = text("apartments", "ctaLabel", designed("apartments", "ctaLabel"));
   const exteriorCtaLabel = text("exterior", "ctaLabel", designed("exterior", "ctaLabel"));
   const factLabel = text("about", "factLabel", designed("about", "factLabel"));
@@ -315,18 +351,6 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
   const secondaryCta = text("cta", "secondary", "explore residences");
   const submitCta = text("cta", "submit", primaryCta);
   const consentCopy = text("register", "consent", "By submitting this form you agree to share your details so the sales team can contact you and accept our privacy policy.").replace(/privacy policy\.?$/i, "").trim();
-  const liveFloorPlans = sxsFloorPlans(locale, readFloorPlans(content.floorplans?.plans, defaultFloorPlans));
-  // Layouts per tab (client round three): an explicit list of plans switches
-  // the tab through type chips; without one the tab keeps its single plan. On
-  // another language's page a saved layout is worded like the plan it stands
-  // beside; an English page has it as it was saved.
-  const savedLayouts = content.floorplans?.layouts as Partial<Record<FloorPlanKey, unknown[]>> | undefined;
-  const floorPlanLayouts = (Object.keys(floorPlanTabLabels) as FloorPlanKey[]).reduce((map, key) => {
-    const list = savedLayouts?.[key];
-    const saved = Array.isArray(list) && list.length && list.every((item) => item && typeof item === "object");
-    map[key] = (saved && locale !== DEFAULT_LOCALE ? list.map((item) => sxsFloorPlan(locale, readFloorPlanLayout(item))) : saved ? list : [liveFloorPlans[key]]) as (typeof liveFloorPlans)[FloorPlanKey][];
-    return map;
-  }, {} as Record<FloorPlanKey, (typeof liveFloorPlans)[FloorPlanKey][]>);
   const livePaymentMilestones = sxsMilestones(locale, readMilestones(content.payment?.milestones, defaultPaymentMilestones));
   const liveDistancePlaces = sxsPlaces(locale, readPlaces(content.location?.places, defaultDistancePlaces));
   const floorPlanTabs: Record<FloorPlanKey, string> = {
@@ -335,13 +359,15 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
     three: text("floorplans", "tabThree", floorPlanTabLabels.three),
     penthouse: text("floorplans", "tabPenthouse", floorPlanTabLabels.penthouse),
   };
+  // The logo of the hero alone, where the editor saved one; else the white logo.
   const logoWhite = media("brand", "logoWhite", "/assets/brand/logo-stacked-white.png");
   const logoBlack = media("brand", "logoBlack", "/assets/brand/logo-stacked-black.png");
-  // The logo of the hero alone, where the editor saved one; else the white logo.
   const heroLogo = media("brand", "heroLogo", logoWhite);
   const markWhite = media("brand", "markWhite", "/assets/brand/s-mark-white.png");
   const markBlack = media("brand", "markBlack", "/assets/brand/s-mark-black.png");
   const introImage = media("brand", "intro", "/assets/hero/sxs%20without%20bg.png");
+  // The building of the opening screen (22 Dec 2026): shown unless the editor switched it off.
+  const heroBuilding = sxsHeroBuilding(content.hero);
   const mapImage = media("brand", "map", "/assets/maps/mobile-driving-distances.png");
   const galleryNote = text("gallery", "note", "see the balance");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -360,8 +386,9 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
   const [mobileLightbox, setMobileLightbox] = useState<{ src: string; alt: string } | null>(null);
   const [paymentPlaying, setPaymentPlaying] = useState(false);
   const [leadSubmission, setLeadSubmission] = useState<{ source: string; state: "idle" | "submitting" | "success" | "error" }>({ source: "", state: "idle" });
-  // One resting point per amenity, so the scroll settles with a picture whole, whatever the count.
-  const snapPoints = useMemo(() => scrollSnapPoints(amenitySceneData.length), [amenitySceneData.length]);
+  // One resting point per amenity, so the scroll settles with a picture whole, whatever the count;
+  // each where it is on the page as it is, with the sections switched off taken out.
+  const snapPoints = useMemo(() => liveSnapPoints(amenitySceneData.length, hiddenSections), [amenitySceneData.length, hiddenSections]);
 
   async function submitLead(event: FormEvent<HTMLFormElement>, source: "Register modal" | "Footer form") {
     event.preventDefault();
@@ -432,8 +459,10 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
   const userScrollIntentRef = useRef(false);
   const scrollAnimationFrameRef = useRef<number | null>(null);
   const menuTransitionTimerRef = useRef<number | null>(null);
-  const activeTabLayouts = floorPlanLayouts[activeFloorPlan];
-  const floorPlan = activeTabLayouts[Math.min(activeFloorType, activeTabLayouts.length - 1)] ?? activeTabLayouts[0];
+  // The floor-plan tab shown: the one picked, while it is on the page; else the first.
+  const currentFloorPlan = floorPlanTabsList.includes(activeFloorPlan) ? activeFloorPlan : floorPlanTabsList[0];
+  const activeTabLayouts = floorPlanLayouts[currentFloorPlan ?? "three"] ?? [];
+  const floorPlan = activeTabLayouts[Math.min(activeFloorType, activeTabLayouts.length - 1)];
   useLayoutEffect(() => {
     const query = window.matchMedia("(max-width: 720px)");
     const update = () => setIsMobile(query.matches);
@@ -551,7 +580,8 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
         const target = document.querySelector<HTMLElement>(`.mobile-public #${section.id}`);
         document.body.style.overflow = "";
         if (target) {
-          const headerOffset = 63;
+          // The header stands over the page: its own height, read as it is (it is 136px since the phone design of November 2026, not the 63px the first design had).
+          const headerOffset = document.querySelector<HTMLElement>(".mobile-site-header")?.offsetHeight ?? 63;
           target.classList.add("is-visible");
           const previousScrollBehavior = document.documentElement.style.scrollBehavior;
           document.documentElement.style.scrollBehavior = "auto";
@@ -581,7 +611,8 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
 
     menuTransitionTimerRef.current = window.setTimeout(() => {
       const stageTop = window.scrollY + stage.getBoundingClientRect().top;
-      window.scrollTo(0, stageTop + progress * window.innerHeight);
+      // The entry's place in the designed numbers, as a position on the page as it is.
+      window.scrollTo(0, stageTop + sxsLiveProgress(progress, hiddenSections) * window.innerHeight);
       setMenuTransitioning(false);
       menuTransitionTimerRef.current = null;
       window.requestAnimationFrame(() => {
@@ -682,17 +713,20 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
       window.clearTimeout(settleTimer);
       settleTimer = window.setTimeout(() => {
         const stageTop = window.scrollY + stage.getBoundingClientRect().top;
-        const rawProgress = (window.scrollY - stageTop) / Math.max(window.innerHeight, 1);
-        if (rawProgress < -0.05 || rawProgress > 31.35) return;
+        const liveProgress = (window.scrollY - stageTop) / Math.max(window.innerHeight, 1);
+        if (liveProgress < -0.05 || liveProgress > sxsStageLength(hiddenSections) + 0.05) return;
+        // The ranges below are the designed ones: read the scroll there. The resting points are
+        // the page's own (a hidden stretch taken out), so they are compared with where the scroll is.
+        const rawProgress = sxsDesignedProgress(liveProgress, hiddenSections);
         if (rollbackFreeRanges.some(([start, end]) => rawProgress > start && rawProgress < end)) {
           userScrollIntentRef.current = false;
           return;
         }
 
         const target = snapPoints.reduce((nearest, point) =>
-          Math.abs(point - rawProgress) < Math.abs(nearest - rawProgress) ? point : nearest
+          Math.abs(point - liveProgress) < Math.abs(nearest - liveProgress) ? point : nearest
         );
-        if (Math.abs(target - rawProgress) < 0.012) {
+        if (Math.abs(target - liveProgress) < 0.012) {
           userScrollIntentRef.current = false;
           return;
         }
@@ -716,7 +750,7 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
       window.removeEventListener("touchstart", markUserScroll);
       window.removeEventListener("keydown", markKeyboardScroll);
     };
-  }, [menuOpen, isMobile, snapPoints]);
+  }, [menuOpen, isMobile, snapPoints, hiddenSections]);
 
   useEffect(() => {
     if (isMobile) return;
@@ -995,7 +1029,11 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
       const openingRightWidth = openingRightNaturalWidth * openingPairScale;
       const captionImageRatioA = mobileLayout ? 0.76 : 0.82;
       const captionImageRatioB = mobileLayout ? 0.66 : 0.72;
-      const rawProgress = Math.min(Math.max(-stageRect.top / Math.max(window.innerHeight, 1), 0), 31.3);
+      // Where the scroll is on the page, in screens, and where that is in the designed numbers
+      // every stage below is written against (src/lib/sxs-content.ts): the same value while no
+      // section is switched off under "Sections on this page".
+      const liveProgress = Math.min(Math.max(-stageRect.top / Math.max(window.innerHeight, 1), 0), sxsStageLength(hiddenSections));
+      const rawProgress = sxsDesignedProgress(liveProgress, hiddenSections);
       const progress = Math.min(rawProgress, 1);
       const aboutProgress = Math.min(Math.max(rawProgress - 1, 0), 1);
       const aboutContentProgress = Math.min(Math.max((rawProgress - 1.82) / 0.18, 0), 1);
@@ -1026,9 +1064,10 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
       const paymentRevealProgress = Math.min(Math.max(rawProgress - 24.3, 0), 1);
       const paymentSequenceProgress = Math.min(Math.max((rawProgress - 25.3) / 5, 0), 1);
       const footerRevealProgress = Math.min(Math.max(rawProgress - 30.3, 0), 1);
-      const nextActiveSection = navigationSections.reduce((nearest, section) =>
+      // With every section switched off the menu lists nothing, and the opening screen stays the active one.
+      const nextActiveSection = navigationSections.length ? navigationSections.reduce((nearest, section) =>
         Math.abs(section.progress - rawProgress) < Math.abs(nearest.progress - rawProgress) ? section : nearest
-      ).id;
+      ).id : "home";
       if (nextActiveSection !== activeSectionRef.current) {
         activeSectionRef.current = nextActiveSection;
         setActiveSection(nextActiveSection);
@@ -1038,6 +1077,12 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
       const logoDarkProgress = Math.min(Math.max((aboutProgress - 0.68) / 0.18, 0), 1);
       const logoTopSpacing = Math.min(Math.max(window.innerWidth * 0.03, 28), 40);
       const logoTravel = window.innerHeight - (Math.min(Math.max(window.innerWidth * 0.1, 86), 148) + logoTopSpacing);
+      // Where the logo comes to rest at the top-left once the first screen has scrolled past. The
+      // contact section starts below it (sxs.css reads this; client feedback, 22 Dec 2026).
+      const logoFlight = site.querySelector<HTMLElement>(".hero-logo-flight");
+      if (logoFlight) {
+        site.style.setProperty("--logo-rest-bottom", `${Math.round(window.innerHeight - parseFloat(window.getComputedStyle(logoFlight).bottom) - logoTravel)}px`);
+      }
 
       site.style.setProperty("--fold-progress", progress.toFixed(4));
       site.style.setProperty("--video-y", `${(1 - progress) * 100}%`);
@@ -1210,17 +1255,28 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
       site.style.setProperty("--logo-scale", (1 - progress * 0.22).toFixed(4));
       const moodLogoLightProgress = Math.min(Math.max((moodHorizontalProgress - 0.86) / 0.12, 0), 1);
       const galleryLogoLightProgress = Math.min(Math.max((galleryRevealProgress - 0.86) / 0.14, 0), 1);
-      const distanceDarkAtLogo = Math.min(Math.max((distanceRevealProgress - 0.82) / 0.18, 0), 1);
+      // The logo's colour follows the sections under it, and a section switched off leaves no
+      // trace of its own stage: the light it would lend counts as not begun, and the section that
+      // arrives in its place makes the change over its own arrival.
+      const moodLight = shown("apartments") ? moodLogoLightProgress : 0;
+      const galleryLight = shown("gallery") ? galleryLogoLightProgress : Math.min(Math.max((exteriorRevealProgress - 0.86) / 0.14, 0), 1);
+      const communityLogoOpacity = Math.max(logoDarkProgress * (1 - Math.max(moodLight, galleryLight)), shown("community") ? communityRevealProgress : 0);
       const distanceLightAtLogo = Math.min(Math.max((distanceLightProgress - 0.86) / 0.14, 0), 1);
-      const paymentDarkAtLogo = Math.min(Math.max((paymentRevealProgress - 0.82) / 0.18, 0), 1);
-      const communityLogoOpacity = Math.max(
-        logoDarkProgress * (1 - Math.max(moodLogoLightProgress, galleryLogoLightProgress)),
-        communityRevealProgress
-      );
-      site.style.setProperty(
-        "--logo-dark-opacity",
-        (Math.max(communityLogoOpacity * (1 - distanceDarkAtLogo), distanceLightAtLogo) * (1 - paymentDarkAtLogo)).toFixed(4)
-      );
+      // From the community on, each section that arrives sets the colour for its own background
+      // over the last sixth of its arrival: dark on a light one (the floor plans), light on a dark
+      // one (the location, the payment plan, the end of the page). A section switched off is
+      // skipped, so its neighbour's arrival makes the change instead.
+      let logoDarkOpacity = communityLogoOpacity;
+      for (const [id, reveal, light] of [
+        ["location", distanceRevealProgress, false],
+        ["floor-plans", floorPlanRevealProgress, true],
+        ["payment-plan", paymentRevealProgress, false],
+        ["contact", footerRevealProgress, false],
+      ] as const) {
+        if (!shown(id)) continue;
+        logoDarkOpacity += ((light ? 1 : 0) - logoDarkOpacity) * Math.min(Math.max((reveal - 0.82) / 0.18, 0), 1);
+      }
+      site.style.setProperty("--logo-dark-opacity", Math.max(logoDarkOpacity, distanceLightAtLogo).toFixed(4));
 
       const characters = manifestoTextRef.current?.querySelectorAll<HTMLElement>(".manifesto-character");
       if (characters?.length) {
@@ -1248,7 +1304,7 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
       window.removeEventListener("scroll", requestUpdate);
       window.removeEventListener("resize", requestUpdate);
     };
-  }, [isMobile]);
+  }, [isMobile, hiddenSections]);
 
   if (isMobile) {
     return (
@@ -1256,6 +1312,7 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
         preview={preview}
         locale={locale}
         switcherLocales={switcherLocales}
+        hidden={hiddenSections}
         heroScenes={heroScenes}
         heroIndex={heroSlides.current}
         onHeroChange={(index) => setHeroSlides(({ current }) => ({ previous: current, current: index }))}
@@ -1302,9 +1359,14 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
         markWhite={markWhite}
         markBlack={markBlack}
         mapImage={mapImage}
+        // The floor plans as on a computer (22 Dec 2026): the tabs that have a layout, each with its chips.
         floorPlan={floorPlan}
-        floorPlanKey={activeFloorPlan}
-        onFloorPlanChange={setActiveFloorPlan}
+        floorPlanTabs={floorPlanTabsList.map((key) => ({ key, label: floorPlanTabs[key] }))}
+        floorPlanKey={currentFloorPlan ?? ""}
+        onFloorPlanChange={(key) => { setActiveFloorPlan(key as FloorPlanKey); setActiveFloorType(0); }}
+        floorPlanTypes={activeTabLayouts.map((layout, index) => String(layout.title || t(locale, "sxs.layoutType", { index: index + 1 })))}
+        floorType={activeTabLayouts.length ? Math.min(activeFloorType, activeTabLayouts.length - 1) : 0}
+        onFloorTypeChange={setActiveFloorType}
         paymentHeadline={text("payment", "headline", "a considered path to ownership")}
         paymentBody={text("payment", "body", "A structured payment plan from reservation through handover, aligned with construction progress.")}
         milestones={livePaymentMilestones}
@@ -1341,8 +1403,10 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
     );
   }
 
+  // The stage is a screen shorter for every section switched off (the stylesheet reads the same variable).
+  const stageStyle = hiddenSections.length ? ({ "--stage-screens": sxsStageLength(hiddenSections) + 1 } as CSSProperties) : undefined;
   return (
-    <main className={`fresh-site intro-active${preview ? " is-cms-preview" : ""}`} ref={siteRef}>
+    <main className={`fresh-site intro-active${preview ? " is-cms-preview" : ""}`} ref={siteRef} style={stageStyle}>
       <div className="hero-logo-flight" aria-label="seven x seven">
         <div className="hero-logo-shell">
           <img className="hero-logo-image hero-logo-image-light" src={heroLogo} alt="" />
@@ -1437,13 +1501,14 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
         </div>
       ) : null}
 
-      <div className="scroll-stage" ref={stageRef}>
+      <div className="scroll-stage" ref={stageRef} style={stageStyle}>
         <div className="stage-sticky">
           <div className="intro-loader" aria-hidden="true">
             <div className="intro-loader-mark">
               <img src={markWhite} alt="" />
             </div>
-            <img className="intro-loader-facade" src={introImage} alt="" />
+            {/* The building the opening brings in (22 Dec 2026): not there when the editor switched it off. */}
+            {heroBuilding ? <img className="intro-loader-facade" src={introImage} alt="" /> : null}
           </div>
 
           <section className="fresh-hero" id="home" aria-label={t(locale, "sxs.heroReveal")}>
@@ -1483,6 +1548,8 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
             />
           </section>
 
+          {/* A section switched off under "Sections on this page" is not drawn, here and below (22 Dec 2026). */}
+          {shown("about-sevenxseven") ? <>
           <section className="about-section about-reveal" id="about-sevenxseven" aria-label={t(locale, "sxs.aboutSection")}>
             <div className="about-reveal-pattern" aria-hidden="true" />
             <img
@@ -1498,7 +1565,7 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
                 </div>
                 <div className="about-copy">
                    <p>{text("about", "body", "The city, within reach. Meydan Horizon keeps the city close. At home, water, greenery and open views reveal a calmer side of Dubai.")}</p>
-                  <SectionCta className="about-reveal-cta everly-cta" label={secondaryCta} target={aboutCta} locale={locale} open={openSection} />
+                  {aboutCta ? <SectionCta className="about-reveal-cta everly-cta" label={secondaryCta} target={aboutCta} locale={locale} open={openSection} /> : null}
                 </div>
               </div>
               <div className="about-image-fact">
@@ -1525,14 +1592,16 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
               <span />
             </div>
           </div>
+          </> : null}
 
+          {shown("apartments") ? <>
           <section className="mood-gallery" id="apartments" aria-label={t(locale, "sxs.interiorMoodGallery")}>
             <header className="apartments-masthead">
               <h2>{t(locale, "sxs.interiors")}</h2>
               <div className="apartments-masthead-copy">
                  <h3>{text("apartments", "headline", "more room, crafted with intent.")}</h3>
                  <p>{text("apartments", "body", "One-, two- and three-bedroom residences built around space, function and ease.")}</p>
-                <SectionCta className="everly-cta" label={apartmentsCtaLabel} target={apartmentsCta} locale={locale} open={openSection} />
+                {apartmentsCta ? <SectionCta className="everly-cta" label={apartmentsCtaLabel} target={apartmentsCta} locale={locale} open={openSection} /> : null}
               </div>
             </header>
             <div className="mood-track" ref={moodTrackRef}>
@@ -1581,7 +1650,9 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
             </div>
             <div className="mood-closing-wipe" aria-hidden="true" />
           </section>
+          </> : null}
 
+          {shown("gallery") ? <>
           <section className="vertical-gallery" id="gallery" aria-label={t(locale, "sxs.gallerySection")}>
             <div className="vertical-gallery-shell">
               <aside className="vertical-gallery-rail">
@@ -1607,7 +1678,9 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
               </div>
             </div>
           </section>
+          </> : null}
 
+          {shown("exterior") ? <>
           <section className="exterior-reveal" id="exterior" aria-label={t(locale, "sxs.exteriorSection")}>
             <div className="exterior-reveal-shell">
               <img
@@ -1619,7 +1692,7 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
               <div className="exterior-content">
                  <h2>{text("exterior", "headline", "Discreetly different.")}</h2>
                  <p>{text("exterior", "body", "Behind its composed allure, seven x seven residences Meydan Horizon extends everyday life beyond the home, revealing a connected sequence of wellness, social and outdoor spaces for every side of you.")}</p>
-                 <SectionCta className="everly-cta" label={exteriorCtaLabel} target={exteriorCta} locale={locale} open={openSection} />
+                 {exteriorCta ? <SectionCta className="everly-cta" label={exteriorCtaLabel} target={exteriorCta} locale={locale} open={openSection} /> : null}
               </div>
               <div className="exterior-down-cue" aria-hidden="true">
                 <span>{exteriorNote}</span>
@@ -1627,7 +1700,9 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
               </div>
             </div>
           </section>
+          </> : null}
 
+          {shown("amenities") ? <>
           <section className="amenities-reveal" id="amenities" aria-label={t(locale, "sxs.amenitiesSection")}>
             <div className="amenities-reveal-shell">
               <div className="amenity-visuals">
@@ -1666,7 +1741,9 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
               </div>
             </div>
           </section>
+          </> : null}
 
+          {shown("community") ? <>
           <section className="community-reveal" id="community" aria-label={t(locale, "sxs.communitySection")}>
             <div className="community-reveal-shell">
               <div className="community-copy">
@@ -1716,7 +1793,9 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
               </div>
             </div>
           </section>
+          </> : null}
 
+          {shown("location") ? <>
           <section className="distance-reveal" id="location" aria-label={t(locale, "sxs.drivingDistances")}>
             <div className="distance-reveal-shell">
               <div className="distance-intro-copy">
@@ -1738,20 +1817,22 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
 
             </div>
           </section>
+          </> : null}
 
+          {shown("floor-plans") ? <>
           <section className="floor-plan-reveal floor-plan-section" id="floor-plans" aria-label={t(locale, "sxs.residenceFloorPlans")}>
             <div className="floor-plan-reveal-shell">
               <div className="floor-plan-panel">
                 <p>{text("floorplans", "headline", "floor plans")}</p>
-                <h2>{floorPlan.title}</h2>
+                <h2>{floorPlan?.title}</h2>
 
                 <div className="floor-plan-tabs" role="tablist" aria-label={t(locale, "sxs.selectFloorPlan")}>
-                  {(Object.keys(liveFloorPlans) as FloorPlanKey[]).map((key) => (
+                  {floorPlanTabsList.map((key) => (
                     <button
-                      className={key === activeFloorPlan ? "is-active" : ""}
+                      className={key === currentFloorPlan ? "is-active" : ""}
                       type="button"
                       role="tab"
-                      aria-selected={key === activeFloorPlan}
+                      aria-selected={key === currentFloorPlan}
                       onClick={() => { setActiveFloorPlan(key); setActiveFloorType(0); }}
                       key={key}
                     >
@@ -1777,33 +1858,34 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
                   </div>
                 ) : null}
 
+                {/* The areas and the legend are always drawn, each with what the editor left in its box (22 Dec 2026): a cleared box is an empty figure, as the penthouse's always was, and nothing more is taken off the page. */}
                 <div className="floor-plan-areas">
                   <div className="floor-plan-area-head">
                     <span>{t(locale, "sxs.unit")}</span>
                     <span>{t(locale, "sxs.totalArea")}</span>
                   </div>
                   <div className="floor-plan-area-row">
-                    <strong>{floorPlan.unit}</strong>
-                    <span>{floorPlan.totalSqft}</span>
-                    <span>{floorPlan.totalSqm}</span>
+                    <strong>{floorPlan?.unit}</strong>
+                    <span>{floorPlan?.totalSqft}</span>
+                    <span>{floorPlan?.totalSqm}</span>
                   </div>
                   <div className="floor-plan-area-row">
                     <strong>{t(locale, "sxs.suiteArea")}</strong>
-                    <span>{floorPlan.suiteSqft}</span>
-                    <span>{floorPlan.suiteSqm}</span>
+                    <span>{floorPlan?.suiteSqft}</span>
+                    <span>{floorPlan?.suiteSqm}</span>
                   </div>
                   <div className="floor-plan-area-row">
                     <strong>{t(locale, "sxs.balconyArea")}</strong>
-                    <span>{floorPlan.balconySqft}</span>
-                    <span>{floorPlan.balconySqm}</span>
+                    <span>{floorPlan?.balconySqft}</span>
+                    <span>{floorPlan?.balconySqm}</span>
                   </div>
                 </div>
 
                 <div className="floor-plan-legend-wrap">
                   <h3>{t(locale, "sxs.legend")}</h3>
                   <div className="floor-plan-legend">
-                    {floorPlan.legend.map(([number, name, size]) => (
-                      <div className="floor-plan-legend-row" key={`${activeFloorPlan}-${number}`}>
+                    {(floorPlan?.legend ?? []).map(([number, name, size], index) => (
+                      <div className="floor-plan-legend-row" key={`${currentFloorPlan}-${index}-${number}`}>
                         <span className="legend-number">{number}</span>
                         <span className="legend-name">{name}</span>
                         <span className="legend-size">{size}</span>
@@ -1814,11 +1896,13 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
               </div>
 
               <div className="floor-plan-stage">
-                <img src={floorPlan.image} alt={floorPlan.alt} />
+                <img src={floorPlan?.image} alt={floorPlan?.alt} />
               </div>
             </div>
           </section>
+          </> : null}
 
+          {shown("payment-plan") ? <>
           <section className="payment-reveal" id="payment-plan" aria-label={t(locale, "sxs.paymentSection")}>
             <div className="payment-reveal-shell">
               <aside className="payment-intro">
@@ -1905,7 +1989,9 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
               </div>
             </div>
           </section>
+          </> : null}
 
+          {shown("contact") ? <>
           <footer className="footer-reveal footer-section" id="contact">
             <div className="footer-reveal-shell">
               <img
@@ -1946,6 +2032,7 @@ export function SevenXSevenFresh({ content, english, preview = false, locale, sw
               </div>
             </div>
           </footer>
+          </> : null}
         </div>
       </div>
     </main>

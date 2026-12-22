@@ -4,7 +4,7 @@ import { useActionState, useRef, useState } from "react";
 import { AssetUrlField } from "@/components/admin/asset-url-field";
 import { ListEditor } from "@/components/admin/list-editor";
 import { AMENITY_ICONS, AMENITY_ICON_LABELS, AMENITY_ICON_NAMES, amenityIcon, type AmenityIconName } from "@/lib/sxs-amenity-icons";
-import { MAX_AMENITIES, readInteriorImages, type SxsContent } from "@/lib/sxs-content";
+import { MAX_AMENITIES, readFloorPlanLayouts, readInteriorImages, sxsHeroBuilding, type SxsContent } from "@/lib/sxs-content";
 import { sxsDefaults } from "@/lib/sxs-defaults";
 import { t } from "@/lib/i18n";
 import { previewSxsDraft, saveSxsPage, saveSxsTranslation, type SxsFormState } from "./actions";
@@ -92,13 +92,14 @@ export default function SxsForm({ content, lang = "en", englishId = "" }: { cont
   const [community, setCommunity] = useState<Media[]>(() => asMedia(content.community.slides));
   const [places, setPlaces] = useState<Place[]>(() => Array.isArray(content.location.places) ? content.location.places as Place[] : []);
   const [milestones, setMilestones] = useState<Milestone[]>(() => Array.isArray(content.payment.milestones) ? content.payment.milestones as Milestone[] : []);
-  const plans = asRecord(content.floorplans.plans);
-  const savedLayouts = asRecord(content.floorplans.layouts);
-  const layoutList = (key: string, fallbackKey: string): Plan[] => {
+  const floorPlans = asRecord(content.floorplans.plans);
+  // The layouts as saved (src/lib/sxs-content.ts): nothing is filled in here, so the boxes hold what the
+  // page shows until the editor clears them; a tab whose saved list holds nothing has the tab's own plan.
+  const savedLayouts = readFloorPlanLayouts(content.floorplans);
+  const layoutList = (key: "one" | "two" | "three" | "penthouse", fallbackKey: "one" | "two" | "three" | "penthouse"): Plan[] => {
     const saved = savedLayouts[key];
-    if (Array.isArray(saved) && saved.length) return saved.map((item) => planOf(item));
-    const single = plans[fallbackKey];
-    return [planOf(single)];
+    if (saved) return saved.map((item) => planOf(item));
+    return [planOf(floorPlans[fallbackKey])];
   };
   const [one, setOne] = useState<Plan[]>(() => layoutList("one", "one"));
   const [two, setTwo] = useState<Plan[]>(() => layoutList("two", "two"));
@@ -156,6 +157,9 @@ export default function SxsForm({ content, lang = "en", englishId = "" }: { cont
       <div className="cms-field"><span>Hero video</span><AssetUrlField name="heroMedia" defaultValue={asText(content.hero.media)} accept="video/mp4,video/webm" fileLabel="hero video" /></div>
       <ListEditor items={heroGallery} onChange={setHeroGallery} addLabel="Add hero image" newItem={() => ({ src: "", alt: "", position: "center" })} itemLabel={(item, index) => item.alt || `Image ${index + 1}`}
         renderItem={(item, update) => <><div className="cms-field"><span>Image</span><AssetUrlField value={item.src} onChange={(src) => update({ src })} accept="image/*" fileLabel="hero image" /></div><div className="cms-grid"><label className="cms-field"><span>Alt text</span><input value={item.alt} onChange={(event) => update({ alt: event.target.value })} /></label><label className="cms-field"><span>Position</span><input value={item.position} onChange={(event) => update({ position: event.target.value })} /></label></div></>} />
+      <div className="cms-grid">
+        <label className="cms-check"><input type="checkbox" name="heroBuilding" defaultChecked={sxsHeroBuilding(content.hero)} /><span><strong>Show the building image</strong><small>The tower the opening brings in over the hero, on a computer. Untick to hide it; the picture itself is “Intro image” under Brand images.</small></span></label>
+      </div>
     </section>
 
     <section className="cms-editor-section">
@@ -296,7 +300,7 @@ function FloorPlanLayoutsEditor({ title, layouts, onChange, tabName, tabDefault 
     <div className="cms-grid">
       <label className="cms-field"><span>Tab label</span><input name={tabName} defaultValue={tabDefault} /></label>
     </div>
-    <p className="cms-muted">Each layout becomes a chip on the public page under the tab. The first one shows by default.</p>
+    <p className="cms-muted">Each layout becomes a chip on the public page under the tab. The first one shows by default. The page shows what these boxes hold, so to take something off the page clear its boxes and save: an area left empty shows no figure (as the penthouse’s do), and a legend row left empty is left out. Remove every layout and the tab itself is not shown.</p>
     <ListEditor items={layouts} onChange={onChange} addLabel="Add layout" newItem={() => ({ image: "", alt: "", title: "", unit: "", totalSqft: "", totalSqm: "", suiteSqft: "", suiteSqm: "", balconySqft: "", balconySqm: "", legend: [] })} itemLabel={(item, index) => item.title || `Layout ${index + 1}`}
       renderItem={(plan, update) => <>
         <div className="cms-grid">

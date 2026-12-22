@@ -63,6 +63,21 @@ export const pageSections = {
     { id: "documents", label: "Required documents", hint: "The list of company documents a brokerage registers with." },
     { id: "form", label: "Registration form", hint: "The form and the questions card beside it. Hiding it also hides the documents' uploads." },
   ],
+  // The residence landing page (22 Dec 2026). The ids are those of its sections' elements. Its
+  // opening screen has no switch: the page starts there. A button whose link is a hidden section
+  // is not shown either.
+  "seven-x-seven": [
+    { id: "about-sevenxseven", label: "The residences", hint: "Heading, text, button, the unit types box and the statement after it." },
+    { id: "apartments", label: "Interiors", hint: "The heading, the text and the pictures." },
+    { id: "gallery", label: "Gallery" },
+    { id: "exterior", label: "Architecture", hint: "Picture, heading, text and button." },
+    { id: "amenities", label: "Amenities", hint: "The pictures and the list under them." },
+    { id: "community", label: "Community" },
+    { id: "location", label: "Location", hint: "The map on a computer, the map picture and the times on a phone." },
+    { id: "floor-plans", label: "Floor plans" },
+    { id: "payment-plan", label: "Payment plan" },
+    { id: "contact", label: "Contact and footer", hint: "The enquiry form, the logo, the statement and the copyright: the end of the page." },
+  ],
 } satisfies Record<string, SectionDef[]>;
 
 /// Blocks that already had their own show/hide switch inside the page editor

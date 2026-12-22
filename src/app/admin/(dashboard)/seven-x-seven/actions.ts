@@ -7,7 +7,7 @@ import { db } from "@/lib/db";
 import { revalidatePublicContent } from "@/lib/revalidate";
 import { sxsDefaults } from "@/lib/sxs-defaults";
 import { applySxsMediaMap, sxsPreviewKey, sxsSettingKey, type SxsContent } from "@/lib/sxs-content";
-import { amenitiesFromForm, interiorImagesContent, sxsFormProblem } from "@/lib/sxs-form";
+import { amenitiesFromForm, floorPlansContent, interiorImagesContent, sxsFormProblem } from "@/lib/sxs-form";
 import { recordVersion, snapshotFormData } from "@/lib/versions";
 import { revalidatePath } from "next/cache";
 import { DEFAULT_LOCALE, languageNames, type Locale } from "@/lib/locales";
@@ -30,51 +30,7 @@ function json<T>(formData: FormData, name: string, fallback: T): T {
   }
 }
 
-function legendRows(value: unknown) {
-  if (!Array.isArray(value)) return [];
-  return value.flatMap((row) => {
-    if (!row || typeof row !== "object") return [];
-    const record = row as Record<string, unknown>;
-    return [[String(record.number ?? ""), String(record.name ?? ""), String(record.size ?? "")]];
-  });
-}
-
-function planFrom(value: unknown, fallback: Record<string, unknown>) {
-  const row = value && typeof value === "object" ? value as Record<string, unknown> : {};
-  return {
-    ...fallback,
-    image: String(row.image || fallback.image || ""),
-    alt: String(row.alt || fallback.alt || ""),
-    title: String(row.title || fallback.title || ""),
-    unit: String(row.unit || fallback.unit || ""),
-    totalSqft: String(row.totalSqft || fallback.totalSqft || ""),
-    totalSqm: String(row.totalSqm || fallback.totalSqm || ""),
-    suiteSqft: String(row.suiteSqft || fallback.suiteSqft || ""),
-    suiteSqm: String(row.suiteSqm || fallback.suiteSqm || ""),
-    balconySqft: String(row.balconySqft || fallback.balconySqft || ""),
-    balconySqm: String(row.balconySqm || fallback.balconySqm || ""),
-    legend: legendRows(row.legend).length ? legendRows(row.legend) : fallback.legend,
-  };
-}
-
 function sxsContentFromForm(formData: FormData): SxsContent {
-  // plansJson now carries the per-tab layout lists (round three); a single
-  // object from an older draft is accepted and treated as one layout per tab.
-  const rawPlans = json<Record<string, unknown>>(formData, "plansJson", {} as Record<string, unknown>);
-  const fallbackPlans = sxsDefaults.floorplans.plans as Record<string, Record<string, unknown>>;
-  const layoutKeys = ["one", "two", "three", "penthouse"] as const;
-  const layouts = layoutKeys.reduce<Record<string, Record<string, unknown>[]>>((map, key) => {
-    const value = rawPlans[key];
-    const list = Array.isArray(value) && value.length
-      ? value.map((row) => planFrom(row, fallbackPlans[key]))
-      : Array.isArray(value) && !value.length ? [] : [planFrom(value, fallbackPlans[key])];
-    map[key] = list;
-    return map;
-  }, {});
-  const plans = layoutKeys.reduce<Record<string, unknown>>((map, key) => {
-    map[key] = layouts[key][0] ?? fallbackPlans[key];
-    return map;
-  }, {});
   const content: SxsContent = {
     ...sxsDefaults,
     seo: { title: text(formData, "seoTitle", String(sxsDefaults.seo.title)), description: text(formData, "seoDescription", String(sxsDefaults.seo.description)) },
@@ -85,6 +41,8 @@ function sxsContentFromForm(formData: FormData): SxsContent {
       body: text(formData, "heroBody"),
       media: text(formData, "heroMedia"),
       gallery: json(formData, "heroGalleryJson", sxsDefaults.hero.gallery),
+      // The building of the opening screen (22 Dec 2026): a switch, so unlike a text box an unticked one is stored as "off".
+      building: formData.get("heroBuilding") === "on",
     },
     // A text the editor emptied shows the page's designed wording; a link emptied is the designed one.
     about: {
@@ -129,8 +87,8 @@ function sxsContentFromForm(formData: FormData): SxsContent {
       tabTwo: text(formData, "tabTwo"),
       tabThree: text(formData, "tabThree"),
       tabPenthouse: text(formData, "tabPenthouse"),
-      plans,
-      layouts,
+      // The layouts as the editor left them (src/lib/sxs-form.ts).
+      ...floorPlansContent(formData),
     },
     payment: {
       headline: text(formData, "paymentHeadline"),

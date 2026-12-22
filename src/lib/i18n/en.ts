@@ -99,7 +99,6 @@ const en = {
   },
   home: {
     heroMedia: "KPD Experience Center presentation gallery",
-    pauseVideo: "Pause video",
     developmentStandard: "Our development standard",
     figures: "Kasumigaseki Capital figures",
     developments: "Our developments",

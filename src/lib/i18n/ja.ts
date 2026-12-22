@@ -70,7 +70,6 @@ const ja: Translation = {
   },
   home: {
     heroMedia: "KPDエクスペリエンスセンターのプレゼンテーションギャラリー",
-    pauseVideo: "動画を一時停止",
     developmentStandard: "私たちの開発基準",
     figures: "霞ヶ関キャピタルの数値",
     developments: "私たちのプロジェクト",

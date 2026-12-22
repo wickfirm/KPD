@@ -269,3 +269,140 @@ const fixedSnapPoints = [0, 1, 2, 3, 7.8, 8.8, 14.3, 15.3, 22.3, 23.3, 24.3, 25.
 export function scrollSnapPoints(amenityCount: number): number[] {
   return [...new Set([...fixedSnapPoints, ...amenitySnapPoints(amenityCount)])].sort((a, b) => a - b);
 }
+
+// ── The sections switched off, and the scroll of the desktop page (22 Dec 2026) ──
+//
+// An editor hides a section under "Sections on this page" (src/lib/section-
+// visibility.ts, the row "section_visibility", the page "seven-x-seven"). Its
+// content stays in the editor. On a phone the page is an ordinary scroll and
+// the section is simply not drawn. On a desktop the page is one long stage that
+// the scroll goes through a screen at a time, in stretches of one section each,
+// and the component's numbers are written against the designed timeline. A
+// hidden stretch is taken out of the page: the scroll before it and after it is
+// what it was, and the two helpers below move between where the scroll is on
+// the page (live) and where that is in the designed numbers.
+
+/// One stretch of the designed timeline: the section it belongs to, by the id
+/// of its element on the page, and the screens it takes. A section slides in
+/// over the one before it during its first screen and is whole at the end of
+/// its stretch. The opening screen is never hidden: it is where the page starts.
+export type SxsStage = { id: string; from: number; to: number };
+
+/// The end of the designed timeline, in screens.
+export const SXS_STAGE_END = 31.3;
+
+export const sxsStages: readonly SxsStage[] = [
+  { id: "home", from: 0, to: 1 },
+  { id: "about-sevenxseven", from: 1, to: 3 },
+  { id: "apartments", from: 3, to: 7.8 },
+  { id: "gallery", from: 7.8, to: 14.3 },
+  { id: "exterior", from: 14.3, to: 15.3 },
+  { id: "amenities", from: 15.3, to: 21.3 },
+  { id: "community", from: 21.3, to: 22.3 },
+  { id: "location", from: 22.3, to: 23.3 },
+  { id: "floor-plans", from: 23.3, to: 24.3 },
+  { id: "payment-plan", from: 24.3, to: 30.3 },
+  { id: "contact", from: 30.3, to: SXS_STAGE_END },
+];
+
+/// The stretches that are on the page. The opening screen ("home") is never
+/// taken out: the page starts there.
+function shownStages(hidden: readonly string[]): readonly SxsStage[] {
+  const set = new Set(hidden);
+  return set.size ? sxsStages.filter((stage) => stage.id === "home" || !set.has(stage.id)) : sxsStages;
+}
+
+/// How many screens the page is scrolled through with these sections hidden.
+export function sxsStageLength(hidden: readonly string[]): number {
+  return shownStages(hidden).reduce((sum, stage) => sum + (stage.to - stage.from), 0);
+}
+
+/// A position is "at" a boundary when it is within a billionth of a screen of
+/// it: the stretches are tenths of a screen, and adding tenths drifts by a few
+/// millionths of a pixel.
+const AT = 1e-9;
+
+/// Where the scroll is in the designed numbers, from where it is on the page.
+/// With nothing hidden the two are the same value.
+export function sxsDesignedProgress(live: number, hidden: readonly string[]): number {
+  const stages = shownStages(hidden);
+  if (stages === sxsStages) return live;
+  // Where the current stretch begins on the page.
+  let liveStart = 0;
+  for (const [index, stage] of stages.entries()) {
+    const length = stage.to - stage.from;
+    if (live <= liveStart + AT) return stage.from;
+    if (live < liveStart + length - AT || index === stages.length - 1) return stage.from + Math.min(live - liveStart, length);
+    liveStart += length;
+  }
+  return SXS_STAGE_END;
+}
+
+/// The other way round: a point of the designed numbers (a resting point, a
+/// menu entry) as a position on the page. A point inside a hidden stretch is
+/// the place where that stretch would have stood.
+export function sxsLiveProgress(designed: number, hidden: readonly string[]): number {
+  if (!hidden.length) return designed;
+  let liveStart = 0;
+  for (const stage of shownStages(hidden)) {
+    if (designed < stage.to - AT) return liveStart + Math.max(designed - stage.from, 0);
+    liveStart += stage.to - stage.from;
+  }
+  return liveStart;
+}
+
+/// The resting points of the desktop page as it is with these sections hidden:
+/// the designed ones, moved, with those of a hidden stretch fallen onto the
+/// point just before it. With nothing hidden they are the designed ones.
+export function liveSnapPoints(amenityCount: number, hidden: readonly string[]): number[] {
+  const designed = scrollSnapPoints(amenityCount);
+  if (!hidden.length) return designed;
+  const seen = new Set<number>();
+  const points: number[] = [];
+  for (const point of designed.map((point) => sxsLiveProgress(point, hidden)).sort((a, b) => a - b)) {
+    const key = Math.round(point * 1e6);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    points.push(point);
+  }
+  return points;
+}
+
+// ── The hero's building image (22 Dec 2026) ──────────────────────────────────
+
+/// Whether the building of the opening screen is shown: the picture the editor
+/// keeps under "Intro image", which the opening brings in over the hero. It is
+/// shown unless the editor switched it off.
+export function sxsHeroBuilding(hero: unknown): boolean {
+  return sectionRecord(hero).building !== false;
+}
+
+// ── Floor plans as the editor leaves them (22 Dec 2026) ──────────────────────
+
+/// The mark of a record whose floor plans are stored as the editor left them.
+export const floorPlansAsEdited = "asEdited";
+
+/// The layouts saved beside each tab's plan, as they are stored: nothing is
+/// filled in and nothing is left out, so until the editor clears a box the page
+/// shows what it showed before (the user's word of 22 Dec 2026: nothing
+/// disappears until the client decides). A tab whose saved list is no list of
+/// objects has none here (`undefined`) and the page shows the tab's own plan,
+/// as it did before layouts existed.
+///
+/// A list saved by the editor since 22 Dec 2026 (the record carries `asEdited`)
+/// is the tab's layouts as the editor left them, an empty one included: a tab
+/// whose every layout was removed has none. A list saved before that day is
+/// used only while it holds something, as the page always read it.
+export function readFloorPlanLayouts(value: unknown): Partial<Record<FloorPlanKey, SxsFloorPlan[]>> {
+  const source = sectionRecord(value);
+  const layouts = sectionRecord(source.layouts);
+  const edited = source.asEdited === true;
+  const read = (tab: FloorPlanKey): SxsFloorPlan[] | undefined => {
+    const list = layouts[tab];
+    if (!Array.isArray(list)) return undefined;
+    const objects = list.filter((item) => item && typeof item === "object");
+    if (edited) return objects as SxsFloorPlan[];
+    return objects.length && objects.length === list.length ? (objects as SxsFloorPlan[]) : undefined;
+  };
+  return { one: read("one"), two: read("two"), three: read("three"), penthouse: read("penthouse") };
+}
