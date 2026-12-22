@@ -763,36 +763,9 @@ a.brochure-request__done { box-sizing: border-box; text-decoration: none; }
   transform: translateX(4px);
 }
 
-.development-pdf-home .pdf-hero-toggle {
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  background: rgba(13, 15, 16, 0.25);
-  backdrop-filter: blur(8px);
-  color: #fff;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  padding: 0;
-}
-
-.development-pdf-home .pdf-hero-toggle:hover {
-  background: #fff;
-  color: #0F1011;
-}
-
-.development-pdf-home .pdf-hero-icon-play {
-  display: none;
-}
-
-.development-pdf-home .pdf-hero-toggle.is-paused .pdf-hero-icon-pause {
-  display: none;
-}
-
-.development-pdf-home .pdf-hero-toggle.is-paused .pdf-hero-icon-play {
-  display: block;
-}
+/* The hero has no pause control since 22 Dec 2026 (the client asked for the
+   video to play without one). A visitor whose system asks for reduced motion
+   gets a still picture instead: HeroVideo (home-hero-video.tsx) pauses it. */
 
 /* about: caption + statement */
 .development-pdf-home .pdf-intro {
@@ -813,6 +786,12 @@ a.brochure-request__done { box-sizing: border-box; text-decoration: none; }
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 24px;
   align-items: start;
+  /* The delivered .pdf-intro-grid keeps the split template's fixed minimum
+     height (480px, 420px up to 1024px) for a large heading beside the text.
+     Here the heading lives in the hero, so that height only left the unused
+     part as a gap between the statement and the values (client feedback,
+     22 Dec 2026): the grid is as tall as its text. */
+  min-height: 0;
 }
 
 .development-pdf-home .pdf-kicker {
@@ -863,7 +842,15 @@ a.brochure-request__done { box-sizing: border-box; text-decoration: none; }
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
-  margin-top: clamp(64px, 8vw, 120px);
+  /* The room above the values, set here rather than left over from the grid's
+     minimum height (client feedback, 22 Dec 2026: on a laptop the gap was half
+     the screen). On a large screen the delivered page shows 201px between the
+     statement and the values: 229px here gives the same, since the statement's
+     own margins take 28px off whatever is set. From about 1500px wide down the
+     room shrinks with the width, and on a short screen with the height too, so
+     a laptop shows 140 to 190px where it showed 270 to 340. A phone keeps the
+     64px it always had. */
+  margin-top: clamp(64px, min(15vw, 28.6vh), 229px);
 }
 
 .development-pdf-home .pdf-value {
@@ -921,8 +908,7 @@ a.brochure-request__done { box-sizing: border-box; text-decoration: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .development-pdf-home .pdf-hero-arrow,
-  .development-pdf-home .pdf-hero-cta,
-  .development-pdf-home .pdf-hero-toggle {
+  .development-pdf-home .pdf-hero-cta {
     transition: none;
   }
 }

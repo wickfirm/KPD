@@ -269,3 +269,167 @@ const fixedSnapPoints = [0, 1, 2, 3, 7.8, 8.8, 14.3, 15.3, 22.3, 23.3, 24.3, 25.
 export function scrollSnapPoints(amenityCount: number): number[] {
   return [...new Set([...fixedSnapPoints, ...amenitySnapPoints(amenityCount)])].sort((a, b) => a - b);
 }
+
+// ── The sections switched off, and the scroll of the desktop page (22 Dec 2026) ──
+//
+// An editor hides a section under "Sections on this page" (src/lib/section-
+// visibility.ts, the row "section_visibility", the page "seven-x-seven"). Its
+// content stays in the editor. On a phone the page is an ordinary scroll and
+// the section is simply not drawn. On a desktop the page is one long stage that
+// the scroll goes through a screen at a time, in stretches of one section each,
+// and the component's numbers are written against the designed timeline. A
+// hidden stretch is taken out of the page: the scroll before it and after it is
+// what it was, and the two helpers below move between where the scroll is on
+// the page (live) and where that is in the designed numbers.
+
+/// One stretch of the designed timeline: the section it belongs to, by the id
+/// of its element on the page, and the screens it takes. A section slides in
+/// over the one before it during its first screen and is whole at the end of
+/// its stretch. The opening screen is never hidden: it is where the page starts.
+export type SxsStage = { id: string; from: number; to: number };
+
+/// The end of the designed timeline, in screens.
+export const SXS_STAGE_END = 31.3;
+
+export const sxsStages: readonly SxsStage[] = [
+  { id: "home", from: 0, to: 1 },
+  { id: "about-sevenxseven", from: 1, to: 3 },
+  { id: "apartments", from: 3, to: 7.8 },
+  { id: "gallery", from: 7.8, to: 14.3 },
+  { id: "exterior", from: 14.3, to: 15.3 },
+  { id: "amenities", from: 15.3, to: 21.3 },
+  { id: "community", from: 21.3, to: 22.3 },
+  { id: "location", from: 22.3, to: 23.3 },
+  { id: "floor-plans", from: 23.3, to: 24.3 },
+  { id: "payment-plan", from: 24.3, to: 30.3 },
+  { id: "contact", from: 30.3, to: SXS_STAGE_END },
+];
+
+/// The stretches that are on the page. The opening screen ("home") is never
+/// taken out: the page starts there.
+function shownStages(hidden: readonly string[]): readonly SxsStage[] {
+  const set = new Set(hidden);
+  return set.size ? sxsStages.filter((stage) => stage.id === "home" || !set.has(stage.id)) : sxsStages;
+}
+
+/// How many screens the page is scrolled through with these sections hidden.
+export function sxsStageLength(hidden: readonly string[]): number {
+  return shownStages(hidden).reduce((sum, stage) => sum + (stage.to - stage.from), 0);
+}
+
+/// A position is "at" a boundary when it is within a billionth of a screen of
+/// it: the stretches are tenths of a screen, and adding tenths drifts by a few
+/// millionths of a pixel.
+const AT = 1e-9;
+
+/// Where the scroll is in the designed numbers, from where it is on the page.
+/// With nothing hidden the two are the same value.
+export function sxsDesignedProgress(live: number, hidden: readonly string[]): number {
+  const stages = shownStages(hidden);
+  if (stages === sxsStages) return live;
+  // Where the current stretch begins on the page.
+  let liveStart = 0;
+  for (const [index, stage] of stages.entries()) {
+    const length = stage.to - stage.from;
+    if (live <= liveStart + AT) return stage.from;
+    if (live < liveStart + length - AT || index === stages.length - 1) return stage.from + Math.min(live - liveStart, length);
+    liveStart += length;
+  }
+  return SXS_STAGE_END;
+}
+
+/// The other way round: a point of the designed numbers (a resting point, a
+/// menu entry) as a position on the page. A point inside a hidden stretch is
+/// the place where that stretch would have stood.
+export function sxsLiveProgress(designed: number, hidden: readonly string[]): number {
+  if (!hidden.length) return designed;
+  let liveStart = 0;
+  for (const stage of shownStages(hidden)) {
+    if (designed < stage.to - AT) return liveStart + Math.max(designed - stage.from, 0);
+    liveStart += stage.to - stage.from;
+  }
+  return liveStart;
+}
+
+/// The resting points of the desktop page as it is with these sections hidden:
+/// the designed ones, moved, with those of a hidden stretch fallen onto the
+/// point just before it. With nothing hidden they are the designed ones.
+export function liveSnapPoints(amenityCount: number, hidden: readonly string[]): number[] {
+  const designed = scrollSnapPoints(amenityCount);
+  if (!hidden.length) return designed;
+  const seen = new Set<number>();
+  const points: number[] = [];
+  for (const point of designed.map((point) => sxsLiveProgress(point, hidden)).sort((a, b) => a - b)) {
+    const key = Math.round(point * 1e6);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    points.push(point);
+  }
+  return points;
+}
+
+// ── The hero's building image (22 Dec 2026) ──────────────────────────────────
+
+/// Whether the building of the opening screen is shown: the picture the editor
+/// keeps under "Intro image", which the opening brings in over the hero. It is
+/// shown unless the editor switched it off.
+export function sxsHeroBuilding(hero: unknown): boolean {
+  return sectionRecord(hero).building !== false;
+}
+
+// ── Floor plans as the editor leaves them (22 Dec 2026) ──────────────────────
+
+/// The mark of a record whose floor plans are stored as the editor left them.
+export const floorPlansAsEdited = "asEdited";
+
+const areaFields = ["totalSqft", "totalSqm", "suiteSqft", "suiteSqm", "balconySqft", "balconySqm"] as const;
+
+/// Whether a layout holds exactly the areas and the legend the page was
+/// designed with for its tab, and nothing of its own.
+function isDesignedSample(plan: SxsFloorPlan, tab: FloorPlanKey): boolean {
+  const sample = sxsDefaults.floorplans.plans as Record<FloorPlanKey, { totalSqft: string; totalSqm: string; suiteSqft: string; suiteSqm: string; balconySqft: string; balconySqm: string; legend: string[][] }>;
+  const areas = areaFields.every((field) => plan[field].trim() === sample[tab][field].trim());
+  const rows = legendOf(sample[tab].legend, []);
+  return areas && plan.legend.length === rows.length && plan.legend.every((row, index) => row.every((cell, column) => cell.trim() === rows[index][column].trim()));
+}
+
+/// The layouts of each tab as the page and the editor show them. A tab whose
+/// saved list is not a list has none here (`undefined`) and the page shows the
+/// tab's own plan, as it did before layouts existed.
+///
+/// Until 22 Dec 2026 a save refilled every field the editor had cleared, and an
+/// emptied legend, from the tab's designed plan: the penthouse, designed with
+/// no areas and no legend, could be cleared and the other tabs could not. A
+/// record last saved then (it has no `asEdited`) is read with that put right: a
+/// layout that still holds exactly the designed areas and legend never had its
+/// own, so it has none. A layout the editor changed in any way keeps what it
+/// holds. The first save from the editor of 22 Dec 2026 stores all of it as it
+/// is shown, and nothing is touched again.
+export function readFloorPlanLayouts(value: unknown): Partial<Record<FloorPlanKey, SxsFloorPlan[]>> {
+  const source = sectionRecord(value);
+  const layouts = sectionRecord(source.layouts);
+  const edited = source.asEdited === true;
+  const read = (tab: FloorPlanKey): SxsFloorPlan[] | undefined => {
+    const list = layouts[tab];
+    if (!Array.isArray(list)) return undefined;
+    return list.map((item) => {
+      const plan = readFloorPlanLayout(item);
+      if (edited || !isDesignedSample(plan, tab)) return plan;
+      return { ...plan, totalSqft: "", totalSqm: "", suiteSqft: "", suiteSqm: "", balconySqft: "", balconySqm: "", legend: [] };
+    });
+  };
+  return { one: read("one"), two: read("two"), three: read("three"), penthouse: read("penthouse") };
+}
+
+/// The rows of the areas table under a plan's title, in its order: the unit with the
+/// total area, the suite area, the balcony area. A row whose two measures are empty is
+/// left out, so the table says what the editor left and no more (22 Dec 2026); the
+/// unit's own row stays while the plan has a unit.
+export function floorPlanAreaRows(plan: { unit: string; totalSqft: string; totalSqm: string; suiteSqft: string; suiteSqm: string; balconySqft: string; balconySqm: string }, suiteLabel: string, balconyLabel: string): [string, string, string][] {
+  const rows: [string, string, string][] = [
+    [plan.unit, plan.totalSqft, plan.totalSqm],
+    [suiteLabel, plan.suiteSqft, plan.suiteSqm],
+    [balconyLabel, plan.balconySqft, plan.balconySqm],
+  ];
+  return rows.filter(([, sqft, sqm], index) => (index === 0 ? Boolean(rows[0][0] || sqft || sqm) : Boolean(sqft || sqm)));
+}

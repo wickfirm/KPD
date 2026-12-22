@@ -6,6 +6,7 @@ import { homeDefaults, resolveHeroMedia, type DevelopmentCard, type GalleryPanel
 import { textStyleAttribute, textStyleProps } from "@/lib/text-style";
 import { emphasisNodes } from "@/lib/emphasis";
 import { HomeDevelopmentSlider } from "./home-development-slider";
+import { HeroVideo } from "./home-hero-video";
 import { sectionFilter } from "@/lib/section-visibility";
 import { homeNewsGridHtml } from "@/lib/home-news";
 import type { NewsListItem } from "@/lib/news-listing";
@@ -60,15 +61,17 @@ function withHomeNewsCards(tail: string, settings: HomeSettings, articles: reado
 }
 
 /// Gallery-light hero: full-bleed media with the page headline, a supporting
-/// line, the CTA and a pause control overlaid at the bottom. The headline is
-/// the page's single <h1>; when the CMS clears the hero media it falls back
-/// into the intro so a heading always exists.
+/// line and the CTA overlaid at the bottom. The video plays with no pause
+/// control (the client's request of 22 Dec 2026; HeroVideo keeps it still for
+/// a visitor who asks for reduced motion). The headline is the page's single
+/// <h1>; when the CMS clears the hero media it falls back into the intro so a
+/// heading always exists.
 export function HomeHero({ video, image, heading, text, ctaLabel, ctaUrl, headingStyle, locale }: { video?: string; image?: string; heading?: string; text?: string; ctaLabel?: string; ctaUrl?: string; headingStyle?: HomeSettings["introHeadingStyle"]; locale: Locale }) {
   const hasContent = Boolean(heading?.trim() || text?.trim() || ctaLabel?.trim());
   return (
     <section className="pdf-section pdf-hero">
       {video
-        ? <video src={video} poster={image || undefined} autoPlay muted loop playsInline preload="auto" aria-label={t(locale, "home.heroMedia")} />
+        ? <HeroVideo video={video} image={image} locale={locale} />
         : image ? <img src={image} alt={t(locale, "home.heroMedia")} /> : null}
       {hasContent ? (
         <div className="pdf-hero-content">
@@ -77,12 +80,6 @@ export function HomeHero({ video, image, heading, text, ctaLabel, ctaUrl, headin
             {text?.trim() ? <p className="pdf-hero-text">{emphasisNodes(text)}</p> : null}
             <div className="pdf-hero-actions">
               {ctaLabel?.trim() ? <Link className="pdf-hero-cta" href={ctaUrl || "#developments"}>{ctaLabel} <span className="pdf-hero-arrow" aria-hidden="true">{arrowGlyph(locale, "→")}</span></Link> : null}
-              {video ? (
-                <button className="pdf-hero-toggle" type="button" data-hero-toggle aria-label={t(locale, "home.pauseVideo")}>
-                  <svg className="pdf-hero-icon-pause" width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><rect x="1" y="1" width="3" height="12" fill="currentColor" /><rect x="8" y="1" width="3" height="12" fill="currentColor" /></svg>
-                  <svg className="pdf-hero-icon-play" width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M2 1l9 6-9 6z" fill="currentColor" /></svg>
-                </button>
-              ) : null}
             </div>
           </div>
         </div>

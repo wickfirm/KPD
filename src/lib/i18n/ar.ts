@@ -70,7 +70,6 @@ const ar: Translation = {
   },
   home: {
     heroMedia: "المعرض التقديمي لمركز تجربة KPD",
-    pauseVideo: "إيقاف الفيديو مؤقتًا",
     developmentStandard: "معيارنا في التطوير",
     figures: "أرقام كاسوميغاسيكي كابيتال",
     developments: "مشاريعنا",

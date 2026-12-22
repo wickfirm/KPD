@@ -1,5 +1,8 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { developmentSections, hiddenFromForm, pageSections, parseHiddenSections, sectionFilter } from "./section-visibility";
+import { developmentSections, hiddenFromForm, isFixedSectionPage, pageSections, parseHiddenSections, sectionFilter } from "./section-visibility";
+import { sxsStages } from "./sxs-content";
 
 describe("section visibility", () => {
   it("shows every section when nothing is saved", () => {
@@ -37,5 +40,15 @@ describe("section visibility", () => {
       const ids = sections.map((section) => section.id);
       expect(new Set(ids).size).toBe(ids.length);
     }
+  });
+
+  it("offers the landing page every stretch of its scroll but the opening screen, by the id of its element (22 Dec 2026)", () => {
+    expect(pageSections["seven-x-seven"].map((section) => section.id)).toEqual(sxsStages.slice(1).map((stage) => stage.id));
+    // Its editor is where the panel is, and the save can find the page.
+    expect(isFixedSectionPage("seven-x-seven")).toBe(true);
+    const editor = readFileSync(join(process.cwd(), "src/app/admin/(dashboard)/seven-x-seven/page.tsx"), "utf8");
+    expect(editor).toContain('<SectionVisibilityPanel page="seven-x-seven"');
+    const page = readFileSync(join(process.cwd(), "src/app/(sxs-page)/seven-x-seven/page.tsx"), "utf8");
+    expect(page).toContain('loadHiddenSections("seven-x-seven")');
   });
 });
