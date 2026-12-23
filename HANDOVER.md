@@ -912,3 +912,54 @@ Brief (the user, 23 Dec 2026, five points sent one at a time, three with a pictu
 - Seen, left: `broker-documents` is the id of both the list block and of the form's group of uploads; nothing links to it.
 
 **Key files:** `src/components/public/sxs/{SectionCta,SevenXSevenFresh,MobilePublicSite}.tsx`; `src/lib/sxs-defaults.ts`; `src/app/admin/(dashboard)/seven-x-seven/{actions.ts,sxs-form.tsx}`; `src/components/admin/translation-fields.ts`; `src/lib/sxs-form.test.ts`; `src/lib/translations/merge-locale.test.ts`; the CMS guide (`src/app/admin/(dashboard)/guide/page.tsx`).
+
+## 21. The landing page's map on a computer — BRANCH `cms/sxs-desktop-map` (from `main` `9c38e10`), not merged
+
+Brief (the user, 23 Dec 2026, after the email's offer under point 2 of section 20): "go ahead with the map on the desktop while i send the above to the client".
+
+**Why a computer had no map (found today; point 2 of section 20 said less than this).** The computer's location section was designed with a live Google map (29 Oct, `789d044`), light and dark. The light one was taken out on 6 Nov at the client's direction, as it "read as a flat gray screen" (`b9a6ba5`). The dark one went on 16 Nov because it never loaded on the live site, there being no `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`, and "visitors scrolled through 4.2 screens of black" (`ddc4c86`). Its code is still in `SevenXSevenFresh.tsx` and its rules in `sxs.css`, and draws nothing: no element carries the refs. The designer's four wide map pictures (`public/assets/maps/bukadra-dubai-*.png`) were delivered and never used. A phone's section has shown a picture with the residence's marker since the first port.
+
+### What a computer shows now
+- **The map fills the right of the section**, from the copy column's edge to the edge of the screen, from top to bottom. **The heading and the text are where they were**, in the dark column at the left. The picture is cut to fit and stays centred, and the residence's marker sits at the centre of the picture: a white disc with the mark and the label "seven x seven residences", as on a phone.
+- **The section is one screen as before.** The scroll, the resting points and the menu are untouched.
+- From 900px wide: the map's left edge is the copy column's right edge (780px; `min(640px, 58vw)` under 1280px; `calc((100vw - 1920px) / 2 + 780px)` from 2200px, where the column starts 320px in).
+- **From 721 to 899px wide** (a tablet held upright): the text takes most of the width, so the map is a band under it, `min(44svh, 520px)` high, and the text is centred in what is left above.
+- **From 721 to 899px wide and under 620px high** (a phone on its side): no map, as the text needs the height.
+- **A phone (up to 720px) is as it was.** On an Arabic page the map is at the left and the label is at the left of the disc.
+
+### The editor
+- **Desktop map**, a picture box under **Mobile map** (Community and location). `brand.desktopMap`; blank, or a record saved before today, reads the designed wide map. Shared with every language (locked on a language's tab). The description read to visitors who cannot see the picture is the existing `sxs.mapAlt`.
+- **The designed wide map** is the designer's `bukadra-dubai-regional-clean-light.png` (2400 × 1350), the same view as the phone's picture. A WebP of it was made with sharp (221 KB; the PNG of 1.4 MB stays as delivered) and put on the bucket as the page's other designed pictures are: `sxs/assets/maps/bukadra-dubai-regional-clean-light.webp`, in `sxs-r2-map.json` (`sxs-content.test.ts` asks every designed picture to be there). The two pictures are centred on the same place at the same scale, so the marker's place is the phone's.
+- The CMS guide's seven x seven line and `AGENTS.md` say it.
+
+### Decisions
+- **The user's:** a map on a computer.
+- **My call, for the user to reverse:**
+  - a picture, not a live map (a live map needs a Google Maps key from the client, and was 4.2 screens of scroll);
+  - the light map, as on a phone and as the CMS box shows it, beside the text, full height (the designer also delivered a dark version of each map, for a section that stays dark);
+  - the designer's regional map as the default, and its WebP copy;
+  - the marker at the centre of the picture, in the phone's look;
+  - a band on a tablet held upright and nothing on a phone on its side;
+  - no list of places on a computer (it was on the live map, and a picture cannot place them);
+  - one picture for every language; the box's name, its place and its hint.
+
+### Verified (23 Dec 2026, `main` `9c38e10` + this)
+- `tsc --noEmit` clean; **835 tests pass in 78 files** (the 834 of `main` and one new); lint 0 errors, 126 warnings (`main`'s 124 and two more of the `<img>` rule that page already has 19 of); `npm run build` passes; `site.css` is exactly as delivered; `rtl.css` is rebuilt.
+- **Every public page, this against a build of `main`, on one database** (53 addresses): 6 byte for byte the same, 39 the same once build-given names are left out, **and the three that differ are the landing pages in the three languages. Each of them, without the map's markup, is `main`'s character for character**, and its head is `main`'s apart from two picture preloads (the map and the mark) and the scripts (`%TEMP%\kpd-gap2\tools\landing-diff.mjs`).
+- **In a browser** (Chrome, every request to another host refused) on the private copy:
+  - **The live page before the change**, read only: at rest the section is a dark screen with its heading and text at the left and the right of the screen empty.
+  - **1440 × 900, 1366 × 650, 1920 × 1080, 1280 × 720, 1536 × 864, 2560 × 1440, 1024 × 768 and 900 × 700**: the map is at the right, full height (660, 586, 1140, 500, 756, 1460, 430 and 378px wide); the picture is the designer's and is loaded; the marker is at the centre of the panel; the heading's and the text's boxes are the live page's (1440 × 900: `[101, 316, 273, 150]` and `[101, 497, 540, 87]`); no text is over the map.
+  - **768 × 1024, 820 × 1180 and 834 × 1194:** a band under the text, 451, 519 and 520px high, the text centred above it. **896 × 414 and 800 × 600:** no map.
+  - **Arabic** at 1440 × 900, 1280 × 720 and 820 × 1180: the map at the left, the text at the right, the label at the left of the disc. **Japanese** at 1440 × 900 as English.
+  - **A phone** (390 × 844): the section as on the live page (the map 342 × 240, the marker, eleven rows).
+  - The first version put the tablet rule in the phone's block of the stylesheet (found in these readings: at 768px the map stood at the right, 323px wide, under the text); corrected before any commit.
+- **The editor, as an editor would use it** (`cms-map.mjs`, signed in to the private copy; the rows put back exactly afterwards and the page read again as at the start): **Desktop map** opens with the designed picture, its hint and a preview; on the Arabic tab its picker is locked, its link read-only, "Shared with English". A picture's address typed into "Use an existing file link" and saved: the editor shows it again, and the public page shows it on a computer (1440 × 900) and on a tablet (820 × 1180).
+
+### Not verified, open
+- **Nothing is on the live site yet**: the branch is not pushed. After the merge the map is on the live page at once, before anyone edits: the user's word for it.
+- Safari, Firefox, a real phone and a real tablet.
+- The exact place of the residence in the designer's picture: read as the centre of both pictures by their landmarks; the client's own picture can replace it.
+- A picture uploaded through the box (the rehearsal typed an address). The upload box is the one every picture box uses.
+- **Seen, not looked into (so on `main` too):** a script that jumps straight from the top of the page to the section leaves its heading's characters hidden; reached in steps, as the wheel and the menu do, they are all shown.
+
+**Key files:** `src/components/public/sxs/SevenXSevenFresh.tsx`; `src/app/(sxs-page)/sxs.css` (`.distance-map`, `.distance-map-marker`); `public/locales/rtl.css` (rebuilt); `src/lib/sxs-defaults.ts`; `src/lib/sxs-r2-map.json`; `public/assets/maps/bukadra-dubai-regional-clean-light.webp`; `src/app/admin/(dashboard)/seven-x-seven/{actions.ts,sxs-form.tsx}`; `src/lib/sxs-form.test.ts`; `src/lib/translations/merge-locale.test.ts`; the CMS guide (`src/app/admin/(dashboard)/guide/page.tsx`).
