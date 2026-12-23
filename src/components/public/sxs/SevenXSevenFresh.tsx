@@ -13,6 +13,7 @@ import {
 import { AMENITY_ICONS, amenityIcon } from "@/lib/sxs-amenity-icons";
 import {
   applySxsMediaMap,
+  closingCoverHeight,
   floorPlanHasLegend,
   liveSnapPoints,
   readAmenities,
@@ -26,11 +27,13 @@ import {
   sxsHeroBuilding,
   sxsLiveProgress,
   sxsStageLength,
+  sxsVideoSection,
   type SxsAmenity,
   type SxsContent,
   type SxsSectionKey,
 } from "@/lib/sxs-content";
 import { sxsDefaults } from "@/lib/sxs-defaults";
+import { communitySlides, defaultFloorPlans, designedAmenities, floorPlanTabLabels, galleryImages, heroGallery, sxsMedia, sxsMediaItems, type FloorPlanKey } from "@/lib/sxs-media";
 import { ctaTarget, type CtaTarget } from "@/lib/cta-link";
 import { DEFAULT_LOCALE, localeHref, type Locale } from "@/lib/locales";
 import { formMessage, t } from "@/lib/i18n";
@@ -47,45 +50,7 @@ export type PublishedContent = SxsContent;
 /// Tag Manager (src/lib/tracking.ts).
 const leadInquiryType = "seven x seven residence";
 
-const heroGallery = [
-  { src: "/assets/hero/Hero%20Gallery/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(1).png", alt: "seven x seven residents lounge", position: "62% 50%" },
-  { src: "/assets/hero/Hero%20Gallery/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(2).png", alt: "seven x seven residential lobby", position: "64% 50%" },
-  { src: "/assets/hero/Hero%20Gallery/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(7).png", alt: "seven x seven fitness suite", position: "68% 50%" },
-  { src: "/assets/hero/Hero%20Gallery/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(8).png", alt: "seven x seven yoga studio", position: "66% 50%" },
-  { src: "/assets/hero/Hero%20Gallery/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(11).png", alt: "seven x seven pool terrace", position: "64% 50%" },
-  { src: "/assets/hero/Hero%20Gallery/20260914_SevenXSeven_Amenities_ColourDraft1.pdf%20(13).png", alt: "seven x seven outdoor wellness terrace", position: "68% 50%" }
-];
-
 const manifestoText = "Explore one home for every kind of day. Surrounded by light. Shaped by details.";
-
-const galleryImages = [
-  { src: "/assets/sxs%20exterior/1.png", alt: "seven x seven illuminated facade at dusk" },
-  { src: "/assets/sxs%20exterior/2.png", alt: "seven x seven landscaped arrival" },
-  { src: "/assets/sxs%20exterior/3.png", alt: "seven x seven tower and podium architecture" },
-  { src: "/assets/sxs%20exterior/4.png", alt: "seven x seven residential exterior" },
-  { src: "/assets/sxs%20exterior/5.png", alt: "seven x seven exterior detail" }
-];
-
-/// The designed amenities, as the list in the CMS holds them
-/// (src/lib/sxs-defaults.ts): what the page shows while that list says
-/// nothing. Until 18 Dec 2026 the grid under the heading was a fixed list of
-/// fifteen written here, with an icon each; the list in the CMS is the grid now.
-const designedAmenities = applySxsMediaMap(sxsDefaults.amenities.items as SxsAmenity[]);
-
-const communitySlides = [
-  {
-    src: "/assets/hero/about-building-cleanup.png",
-    alt: "seven x seven within a green residential landscape"
-  },
-  {
-    src: "/assets/hero/tower-sunset.webp",
-    alt: "seven x seven at sunset within Meydan Horizon"
-  },
-  {
-    src: "/assets/hero/seven-x-seven-facade-evening.webp",
-    alt: "seven x seven evening facade and community setting"
-  }
-];
 
 const distanceHeading = "close to what matters.";
 const distanceDescription =
@@ -107,88 +72,6 @@ const defaultDistancePlaces = [
 
 const residenceCoordinates = { lat: 25.18141, lng: 55.32252 };
 
-const renderedFloorPlanImage = "/assets/plans/rendered-floorplan.png";
-
-const defaultFloorPlans = {
-  one: {
-    image: renderedFloorPlanImage,
-    alt: "Rendered one bedroom residence floor plan",
-    title: "one-bedroom residences",
-    unit: "1 bhk apartment",
-    totalSqft: "858 sqft",
-    totalSqm: "79.79 sqm",
-    suiteSqft: "709 sqft",
-    suiteSqm: "65.84 sqm",
-    balconySqft: "150 sqft",
-    balconySqm: "13.95 sqm",
-    legend: [
-      ["01", "guest toilet", "1.95m x 4.66m"],
-      ["02", "kitchen", "open plan"],
-      ["03", "living & dining area", "7.60m x 3.90m"],
-      ["04", "master bedroom", "5.45m x 4.03m"],
-      ["05", "balcony", "-"]
-    ]
-  },
-  two: {
-    image: renderedFloorPlanImage,
-    alt: "Rendered two bedroom residence floor plan",
-    title: "two-bedroom residences",
-    unit: "2 bhk apartment",
-    totalSqft: "1279 sqft",
-    totalSqm: "118.84 sqm",
-    suiteSqft: "1014 sqft",
-    suiteSqm: "94.17 sqm",
-    balconySqft: "266 sqft",
-    balconySqm: "24.67 sqm",
-    legend: [
-      ["01", "powder room", "1.95m x 1.69m"],
-      ["02", "kitchen", "4.05m x 2.25m"],
-      ["03", "living & dining area", "4.05m x 7.40m"],
-      ["04", "bedroom 2", "4.20m x 4.09m"],
-      ["05", "bathroom 2", "1.90m x 2.20m"]
-    ]
-  },
-  three: {
-    image: renderedFloorPlanImage,
-    alt: "Rendered three bedroom residence floor plan",
-    title: "three-bedroom residences",
-    unit: "3 bhk apartment",
-    totalSqft: "2560 sqft",
-    totalSqm: "237.83 sqm",
-    suiteSqft: "1900 sqft",
-    suiteSqm: "176.52 sqm",
-    balconySqft: "660 sqft",
-    balconySqm: "61.32 sqm",
-    legend: [
-      ["01", "powder room", "2.48m x 1.60m"],
-      ["02", "kitchen", "3.40m x 3.90m"],
-      ["03", "living & dining area", "7.65m x 3.90m"],
-      ["04", "laundry", "1.40m x 1.00m"],
-      ["05", "store room", "2.40m x 1.90m"]
-    ]
-  },
-  penthouse: {
-    image: "/uploads/seven-x-seven-floor-plan-previews/4-bedroom-apartment---type-ph-1.jpg",
-    alt: "Rendered penthouse floor plan",
-    title: "penthouse",
-    unit: "4 bhk penthouse",
-    totalSqft: "",
-    totalSqm: "",
-    suiteSqft: "",
-    suiteSqm: "",
-    balconySqft: "",
-    balconySqm: "",
-    legend: []
-  }
-} as const;
-
-type FloorPlanKey = keyof typeof defaultFloorPlans;
-const floorPlanTabLabels: Record<FloorPlanKey, string> = {
-  one: "1 bedroom",
-  two: "2 bedrooms",
-  three: "3 bedrooms",
-  penthouse: "penthouse"
-};
 
 const defaultPaymentMilestones = [
   { percent: 20, title: "day 1", detail: "At the time of booking", phase: "calendar" },
@@ -243,19 +126,8 @@ export function SevenXSevenFresh({ content, english, hidden, preview = false, lo
     const value = content[section]?.[key];
     return Array.isArray(value) && value.every((item) => typeof item === "string") && value.length ? value : fallback;
   };
-  const media = (section: SectionKey, key: string, fallback: string) => {
-    const value = content[section]?.[key];
-    return typeof value === "string" && (/^https?:\/\//i.test(value) || value.startsWith("/")) ? value : fallback;
-  };
-  const mediaItems = (section: SectionKey, key: string, fallback: Array<{ src: string; alt: string; label?: string; position?: string }>) => {
-    const value = content[section]?.[key];
-    if (!Array.isArray(value) || !value.length) return fallback;
-    return value.map((item, index) => {
-      if (typeof item === "string") return { ...fallback[index % fallback.length], src: item };
-      const record = item && typeof item === "object" ? item as Record<string, unknown> : {};
-      return { src: typeof record.media === "string" ? record.media : typeof record.src === "string" ? record.src : fallback[index % fallback.length].src, alt: typeof record.alt === "string" ? record.alt : fallback[index % fallback.length].alt, label: typeof record.label === "string" ? record.label : fallback[index % fallback.length].label, position: typeof record.position === "string" ? record.position : fallback[index % fallback.length].position };
-    });
-  };
+  const media = (section: SectionKey, key: string, fallback: string) => sxsMedia(content, section, key, fallback);
+  const mediaItems = (section: SectionKey, key: string, fallback: ReadonlyArray<{ src: string; alt: string; label?: string; position?: string }>) => sxsMediaItems(content, section, key, fallback);
   const heroScenes = sxsScenes(locale, mediaItems("hero", "gallery", heroGallery));
   // The interiors pictures in the editor's order (18 Dec 2026): the first two open the section side by
   // side, the last one closes it and the ones between scroll past. Until the editor saves the list,
@@ -267,6 +139,10 @@ export function SevenXSevenFresh({ content, english, hidden, preview = false, lo
     alt: sxsWord(locale, image.alt) || (index === 0 ? t(locale, "sxs.livingRoomWorkspaceAlt") : index === 1 ? t(locale, "sxs.livingRoomWaterfrontAlt") : index === interiorSource.length - 1 ? t(locale, "sxs.residentsLoungeAlt") : ""),
     caption: sxsWord(locale, image.caption),
   }));
+  // The picture that closes the section is the last of the list, on the panel and on the wipe that
+  // covers the heading band with it as the section closes (23 Dec 2026: until then the wipe carried
+  // the designer's own picture, written into the stylesheet, over whatever the editor had put last).
+  const closingPicture = interiorImages[interiorImages.length - 1];
   const exteriorGalleryScenes = sxsScenes(locale, mediaItems("gallery", "gallery", galleryImages));
   // One amenity is one entry of the list in the CMS, in its order and with its own icon: this list
   // is the grid under the heading, and the pictures wipe through it in the same order. An amenity
@@ -299,13 +175,16 @@ export function SevenXSevenFresh({ content, english, hidden, preview = false, lo
   }, {} as Record<FloorPlanKey, (typeof liveFloorPlans)[FloorPlanKey][]>);
   const floorPlanTabsList = (Object.keys(floorPlanTabLabels) as FloorPlanKey[]).filter((key) => floorPlanLayouts[key].length > 0);
   // The sections the editor switched off under "Sections on this page" (22 Dec 2026), by the id of
-  // their element; the floor plans are among them when no tab has a layout left. The opening screen
-  // is never one of them: the page starts there.
+  // their element, and the film after the opening screen ("video", 23 Dec 2026); the floor plans are
+  // among them when no tab has a layout left.
   const hiddenSections = useMemo(() => {
-    const list = (hidden ?? []).filter((id) => id !== "home");
+    const list = hidden ?? [];
     return floorPlanTabsList.length || list.includes("floor-plans") ? list : [...list, "floor-plans"];
   }, [hidden, floorPlanTabsList.length]);
   const shown = (id: string) => !hiddenSections.includes(id);
+  // The page opens on the opening screen, or on the film when the opening screen is off: the menu's
+  // "home" and a button that leads there stand while either of the two is on.
+  const shownOrTop = (id: string) => (id === "home" ? shown("home") || shown(sxsVideoSection) : shown(id));
   const manifestoCopy = text("manifesto", "body", manifestoText);
   const distanceHeadingCopy = text("location", "headline", distanceHeading);
   const distanceDescriptionCopy = text("location", "body", distanceDescription);
@@ -320,7 +199,7 @@ export function SevenXSevenFresh({ content, english, hidden, preview = false, lo
       })
     : [...sectionNavigation]);
   // A section switched off is not in the menu.
-  const navigationSections = listedSections.filter((section) => shown(section.id));
+  const navigationSections = listedSections.filter((section) => shownOrTop(section.id));
   // The sections a button may lead to (18 Dec 2026): the page's own, and any the menu lists.
   const sectionIds = [...new Set<string>([...sectionNavigation.map((section) => section.id), ...listedSections.map((section) => section.id)])];
   const designed = (section: SectionKey, key: string) => String(sxsDefaults[section][key] ?? "");
@@ -331,7 +210,7 @@ export function SevenXSevenFresh({ content, english, hidden, preview = false, lo
   // is not shown until that section is back or its link is changed (22 Dec 2026).
   const sectionCta = (saved: unknown, section: SectionKey) => {
     const target = ctaTarget(saved, designedSection(section), sectionIds);
-    return target.kind === "section" && !shown(target.id) ? null : target;
+    return target.kind === "section" && !shownOrTop(target.id) ? null : target;
   };
   const aboutCta = sectionCta(content.about?.ctaUrl, "about");
   const apartmentsCta = sectionCta(content.apartments?.ctaUrl, "apartments");
@@ -360,7 +239,7 @@ export function SevenXSevenFresh({ content, english, hidden, preview = false, lo
   const paymentCtaLabel = text("payment", "ctaLabel", primaryCta);
   const interestCta = (saved: unknown): CtaTarget | null => {
     const target = ctaTarget(saved, "", sectionIds);
-    return target.kind === "section" ? (target.id && shown(target.id) ? target : null) : target;
+    return target.kind === "section" ? (target.id && shownOrTop(target.id) ? target : null) : target;
   };
   const communityCtaTarget = interestCta(content.community?.ctaUrl);
   const paymentCtaTarget = interestCta(content.payment?.ctaUrl);
@@ -458,6 +337,8 @@ export function SevenXSevenFresh({ content, english, hidden, preview = false, lo
   const stageRef = useRef<HTMLDivElement>(null);
   const manifestoTextRef = useRef<HTMLParagraphElement>(null);
   const moodTrackRef = useRef<HTMLDivElement>(null);
+  const closingImageRef = useRef<HTMLImageElement>(null);
+  const requestFoldUpdateRef = useRef<() => void>(() => {});
   const galleryViewportRef = useRef<HTMLDivElement>(null);
   const galleryTrackRef = useRef<HTMLDivElement>(null);
   const galleryPercentRef = useRef<HTMLSpanElement>(null);
@@ -475,6 +356,9 @@ export function SevenXSevenFresh({ content, english, hidden, preview = false, lo
   const userScrollIntentRef = useRef(false);
   const scrollAnimationFrameRef = useRef<number | null>(null);
   const menuTransitionTimerRef = useRef<number | null>(null);
+  // The picture that closes the interiors, drawn again once it has loaded and told its own shape: at
+  // the end of the section it is covered to the full width of the screen (the cover height below).
+  const closingPictureLoaded = () => requestFoldUpdateRef.current();
   // The floor-plan tab shown: the one picked, while it is on the page; else the first.
   const currentFloorPlan = floorPlanTabsList.includes(activeFloorPlan) ? activeFloorPlan : floorPlanTabsList[0];
   const activeTabLayouts = floorPlanLayouts[currentFloorPlan ?? "three"] ?? [];
@@ -1132,7 +1016,11 @@ export function SevenXSevenFresh({ content, english, hidden, preview = false, lo
       site.style.setProperty("--apartments-masthead-opacity", apartmentsMastheadProgress.toFixed(4));
       site.style.setProperty("--mood-closing-opacity", rawProgress >= 7.4 ? "1" : "0");
       site.style.setProperty("--mood-closing-clip-top", `${((1 - moodClosingEased) * mastheadHeight).toFixed(2)}px`);
-      const moodClosingCoverHeight = Math.max(window.innerHeight, window.innerWidth * (687 / 1123));
+      // The picture that closes the interiors is covered to the full width of the screen at the end of
+      // the section, whatever its shape; the designed one gives the height the page always had.
+      const closingLoaded = closingImageRef.current;
+      const moodClosingCoverHeight = closingCoverHeight(window.innerHeight, window.innerWidth,
+        closingLoaded?.naturalWidth && closingLoaded.naturalHeight ? closingLoaded.naturalWidth / closingLoaded.naturalHeight : NaN);
       site.style.setProperty(
         "--mood-closing-bg-height",
         `${(apartmentImageHeight + (moodClosingCoverHeight - apartmentImageHeight) * moodClosingEased).toFixed(2)}px`
@@ -1308,12 +1196,15 @@ export function SevenXSevenFresh({ content, english, hidden, preview = false, lo
         frame = window.requestAnimationFrame(updateFoldProgress);
       }
     };
+    // The closing picture asks for the page to be drawn again when it has loaded (closingPictureLoaded).
+    requestFoldUpdateRef.current = requestUpdate;
 
     updateFoldProgress();
     window.addEventListener("scroll", requestUpdate, { passive: true });
     window.addEventListener("resize", requestUpdate);
 
     return () => {
+      requestFoldUpdateRef.current = () => {};
       if (frame) {
         window.cancelAnimationFrame(frame);
       }
@@ -1531,6 +1422,8 @@ export function SevenXSevenFresh({ content, english, hidden, preview = false, lo
             {heroBuilding ? <img className="intro-loader-facade" src={introImage} alt="" /> : null}
           </div>
 
+          {/* The opening screen and the film after it have had switches since 23 Dec 2026: off, they are not drawn, like the sections below. */}
+          {shown("home") ? <>
           <section className="fresh-hero" id="home" aria-label={t(locale, "sxs.heroReveal")}>
             <div className="fresh-hero-gallery">
               {heroScenes.map((image, index) => (
@@ -1555,7 +1448,9 @@ export function SevenXSevenFresh({ content, english, hidden, preview = false, lo
               </div>
             </div>
           </section>
+          </> : null}
 
+          {shown(sxsVideoSection) ? <>
           <section className="next-fold-reveal" aria-label={t(locale, "sxs.motionReveal")}>
             <video
               className="next-fold-video"
@@ -1567,6 +1462,7 @@ export function SevenXSevenFresh({ content, english, hidden, preview = false, lo
               preload="auto"
             />
           </section>
+          </> : null}
 
           {/* A section switched off under "Sections on this page" is not drawn, here and below (22 Dec 2026). */}
           {shown("about-sevenxseven") ? <>
@@ -1659,16 +1555,21 @@ export function SevenXSevenFresh({ content, english, hidden, preview = false, lo
                   </figure>
                 );
               })}
-              {interiorImages.length >= 3 ? (
+              {interiorImages.length >= 3 && closingPicture ? (
                 <figure className="mood-panel mood-panel-closing">
                   <img
-                    src={interiorImages[interiorImages.length - 1].src}
-                    alt={interiorImages[interiorImages.length - 1].alt}
+                    src={closingPicture.src}
+                    alt={closingPicture.alt}
+                    ref={closingImageRef}
+                    onLoad={closingPictureLoaded}
                   />
                 </figure>
               ) : null}
             </div>
-            <div className="mood-closing-wipe" aria-hidden="true" />
+            {/* The same picture again, over the heading band, as the section closes. It comes from the
+                list as the panel's does (23 Dec 2026); the stylesheet's own address stands only where the
+                page has none to give (sxs.css, .mood-closing-wipe). */}
+            <div className="mood-closing-wipe" aria-hidden="true" style={closingPicture ? { backgroundImage: `url("${closingPicture.src.replace(/"/g, "%22")}")` } : undefined} />
           </section>
           </> : null}
 

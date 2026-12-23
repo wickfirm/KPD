@@ -1,9 +1,11 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { sxsDefaults } from "./sxs-defaults";
 import {
-  amenitySnapPoints, applySxsMediaMap, designedInteriors, floorPlanHasLegend, interiorImagesFields, mergeSxsContent,
+  amenitySnapPoints, applySxsMediaMap, closingCoverHeight, designedInteriors, floorPlanHasLegend, interiorImagesFields, mergeSxsContent,
   liveSnapPoints, readAmenities, readFloorPlanLayouts, readFloorPlans, readInteriorImages, scrollSnapPoints,
-  sxsDesignedProgress, sxsHeroBuilding, sxsLiveProgress, sxsStageLength, sxsStages, SXS_STAGE_END,
+  sxsDesignedProgress, sxsHeroBuilding, sxsLiveProgress, sxsStageLength, sxsStages, sxsStartsAtRest, SXS_STAGE_END, sxsVideoSection,
   type FloorPlanKey, type SxsAmenity, type SxsFloorPlan,
 } from "./sxs-content";
 import mediaMap from "./sxs-r2-map.json";
@@ -195,11 +197,65 @@ describe("the scroll of the desktop page with sections switched off", () => {
     expect(withoutAmenities.slice(withoutAmenities.indexOf(15.3)).map(near)).toEqual([15.3, 16.3, 17.3, 18.3, 19.3, 24.3, 25.3]);
   });
 
-  it("ends a screen sooner when the last section is switched off, and never takes out the opening screen", () => {
+  it("ends a screen sooner when the last section is switched off", () => {
     expect(sxsStageLength(["contact"])).toBeCloseTo(30.3, 10);
     expect(liveSnapPoints(15, ["contact"]).at(-1)).toBeCloseTo(30.3, 10);
-    expect(sxsStageLength(["home"])).toBeCloseTo(SXS_STAGE_END, 10);
-    expect(sxsDesignedProgress(0.5, ["home", "contact"])).toBe(0.5);
+  });
+
+  // The user's word of 23 Dec 2026: the opening screen and the film after it have switches too.
+  it("takes the opening screen out: the page then opens on the film, in place, and the scroll is a screen shorter", () => {
+    expect(sxsStartsAtRest(["home"])).toBe(false);
+    expect(sxsStageLength(["home"])).toBeCloseTo(30.3, 10);
+    // The film came up over the opening screen over the first screen of the scroll; that screen is gone with it.
+    expect(sxsDesignedProgress(0, ["home"])).toBe(1);
+    expect(sxsDesignedProgress(0.5, ["home"])).toBeCloseTo(1.5, 10);
+    expect(sxsDesignedProgress(1, ["home"])).toBe(2);
+    expect(sxsLiveProgress(1, ["home"])).toBe(0);
+    expect(sxsLiveProgress(2, ["home"])).toBeCloseTo(1, 10);
+    expect(sxsLiveProgress(SXS_STAGE_END, ["home"])).toBeCloseTo(30.3, 10);
+    // The points the scroll rests at: the top, then the designed ones a screen sooner.
+    expect(liveSnapPoints(15, ["home"]).slice(0, 4).map((point) => Math.round(point * 1e6) / 1e6)).toEqual([0, 1, 2, 6.8]);
+    // The next section keeps its arrival, over the film as it always was.
+    expect(sxsDesignedProgress(0, ["home", "about-sevenxseven"])).toBe(3);
+  });
+
+  it("leaves the scroll as it was with the film alone switched off: the opening screen is what the next section arrives over", () => {
+    const hidden = [sxsVideoSection];
+    expect(sxsStartsAtRest(hidden)).toBe(false);
+    expect(sxsStageLength(hidden)).toBeCloseTo(SXS_STAGE_END, 10);
+    expect(sxsDesignedProgress(0.5, hidden)).toBe(0.5);
+    expect(sxsLiveProgress(2, hidden)).toBe(2);
+    const points = liveSnapPoints(15, hidden);
+    expect(points.length).toBe(scrollSnapPoints(15).length);
+    points.forEach((point, index) => expect(point).toBeCloseTo(scrollSnapPoints(15)[index], 9));
+  });
+
+  it("with the opening screen and the film both off, opens on the first section left, where it has come to rest", () => {
+    const hidden = ["home", sxsVideoSection];
+    expect(sxsStartsAtRest(hidden)).toBe(true);
+    expect(sxsStageLength(hidden)).toBeCloseTo(29.3, 10);
+    // "The residences", designed from 1 to 3, is whole at 2: the page starts there, and its statement (2 to 3) is the first screen.
+    expect(sxsDesignedProgress(0, hidden)).toBe(2);
+    expect(sxsDesignedProgress(0.5, hidden)).toBeCloseTo(2.5, 10);
+    expect(sxsDesignedProgress(1, hidden)).toBe(3);
+    expect(sxsDesignedProgress(1.5, hidden)).toBeCloseTo(3.5, 10);
+    expect(sxsLiveProgress(1, hidden)).toBe(0);
+    expect(sxsLiveProgress(2, hidden)).toBe(0);
+    expect(sxsLiveProgress(3, hidden)).toBeCloseTo(1, 10);
+    expect(sxsLiveProgress(SXS_STAGE_END, hidden)).toBeCloseTo(29.3, 10);
+    expect(liveSnapPoints(15, hidden).slice(0, 3).map((point) => Math.round(point * 1e6) / 1e6)).toEqual([0, 1, 5.8]);
+    // Whichever is first begins at rest: with "The residences" off too, the interiors (designed from 3) are whole at 4.
+    const interiorsFirst = [...hidden, "about-sevenxseven"];
+    expect(sxsDesignedProgress(0, interiorsFirst)).toBe(4);
+    expect(sxsLiveProgress(4, interiorsFirst)).toBe(0);
+    expect(sxsLiveProgress(3, interiorsFirst)).toBe(0);
+  });
+
+  it("with every section switched off, has nothing to scroll through and rests at the top", () => {
+    const hidden = ["home", sxsVideoSection, ...sxsStages.slice(1).map((stage) => stage.id)];
+    expect(sxsStageLength(hidden)).toBe(0);
+    expect(sxsDesignedProgress(0, hidden)).toBe(0);
+    expect(liveSnapPoints(15, hidden)).toEqual([0]);
   });
 
   it("takes several out at once", () => {
@@ -208,6 +264,47 @@ describe("the scroll of the desktop page with sections switched off", () => {
     // The interiors (designed from 3) begin right after the opening screen; architecture (designed 14.3) stands at 5.8.
     expect(sxsDesignedProgress(1, hidden)).toBe(3);
     expect(sxsLiveProgress(14.3, hidden)).toBeCloseTo(5.8, 10);
+  });
+});
+
+// ── Client feedback of 23 Dec 2026: the lobby at the end of the interiors ──
+//
+// The section closes with a full-screen wipe over its last panel, and the wipe's picture was the
+// designer's lounge, written into the stylesheet: it covered whatever the editor had put last.
+
+describe("the picture that closes the interiors (23 Dec 2026)", () => {
+  it("is covered to the height the page always had when it is the designed picture", () => {
+    expect(closingCoverHeight(905, 1920, 1123 / 687)).toBeCloseTo(Math.max(905, 1920 * (687 / 1123)), 9);
+    expect(closingCoverHeight(740, 1600, 1123 / 687)).toBeCloseTo(Math.max(740, 1600 * (687 / 1123)), 9);
+    expect(closingCoverHeight(900, 2560, 1123 / 687)).toBeCloseTo(2560 * (687 / 1123), 9);
+  });
+
+  it("is covered to the full width of the screen when it is narrower than the designed one, and no further when it is wider", () => {
+    // 6000 × 4097, the client's bedroom that day: as wide as 1920 at 1311 high, more than the designed 1175.
+    expect(closingCoverHeight(905, 1920, 6000 / 4097)).toBeCloseTo((1920 * 4097) / 6000, 9);
+    // Wider than the screen's own shape (1920 over 905 is 2.12): the screen's height is enough, and the sides are cut.
+    expect(closingCoverHeight(905, 1920, 2.5)).toBe(905);
+  });
+
+  it("falls back on the designed shape for one it cannot read", () => {
+    expect(closingCoverHeight(905, 1920, Number.NaN)).toBeCloseTo(closingCoverHeight(905, 1920, 1123 / 687), 12);
+    expect(closingCoverHeight(905, 1920, 0)).toBeCloseTo(closingCoverHeight(905, 1920, 1123 / 687), 12);
+  });
+
+  it("is the editor's last picture on the wipe as it is on the panel; the stylesheet's own address is only the standby", () => {
+    const page = readFileSync(join(process.cwd(), "src/components/public/sxs/SevenXSevenFresh.tsx"), "utf8");
+    expect(page).toMatch(/<img\s+src=\{closingPicture\.src\}/);
+    expect(page).toContain('<div className="mood-closing-wipe" aria-hidden="true" style={closingPicture ? { backgroundImage:');
+    expect(page).not.toContain('<div className="mood-closing-wipe" aria-hidden="true" />');
+    // The page reads the cover height through the helper, from the picture's own shape once it has loaded.
+    expect(page).toContain("closingCoverHeight(window.innerHeight, window.innerWidth,");
+    expect(page).not.toContain("window.innerWidth * (687 / 1123)");
+    const css = readFileSync(join(process.cwd(), "src/app/(sxs-page)/sxs.css"), "utf8");
+    // What stands in the stylesheet is the designed closing picture, the one the page gives while the list says nothing else.
+    expect(css).toMatch(/\.mood-closing-wipe \{[^}]*background: url\("\/assets\/sxs%20apartments\/10\.png"\)/);
+    const designedApartments = sxsDefaults.apartments as unknown as Record<string, unknown>;
+    expect(designedApartments.imageTen).toBe("/assets/sxs%20apartments/10.png");
+    expect(designedInteriors().at(-1)?.src).toContain("sxs%20apartments/10.png");
   });
 });
 

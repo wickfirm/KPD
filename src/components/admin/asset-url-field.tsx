@@ -2,6 +2,11 @@
 
 import { ChangeEvent, useId, useState } from "react";
 import { contentTypeForFile, uploadCmsAsset } from "@/lib/cms-upload";
+import { describeFile, type MediaKind, type MediaUse } from "@/lib/media-facts";
+import { readLocalFilePixels } from "@/lib/media-pixels";
+
+/// A box that takes videos only speaks of a video; any other box of a picture (a PDF is a picture's weight here).
+const kindOfBox = (accept: string): MediaKind => (/video\//i.test(accept) && !/image\//i.test(accept) ? "video" : "picture");
 
 const MAX_BYTES = 250 * 1024 * 1024;
 
@@ -24,7 +29,7 @@ function uploadSpec(accept: string) {
   return `${list}. Maximum size 250 MB.`;
 }
 
-export function AssetUrlField({ name, defaultValue = "", value, onChange, accept = "image/*,video/mp4,video/webm,application/pdf", placeholder, fileLabel = "file", hidePreview = false, specs }: { name?: string; defaultValue?: string; value?: string; onChange?: (value: string) => void; accept?: string; placeholder?: string; fileLabel?: string; hidePreview?: boolean; specs?: string }) {
+export function AssetUrlField({ name, defaultValue = "", value, onChange, accept = "image/*,video/mp4,video/webm,application/pdf", placeholder, fileLabel = "file", hidePreview = false, specs, fileUse = "picture" }: { name?: string; defaultValue?: string; value?: string; onChange?: (value: string) => void; accept?: string; placeholder?: string; fileLabel?: string; hidePreview?: boolean; specs?: string; fileUse?: MediaUse }) {
   const [internalUrl, setInternalUrl] = useState(defaultValue);
   const url = value ?? internalUrl;
   const fieldId = useId();
@@ -45,9 +50,16 @@ export function AssetUrlField({ name, defaultValue = "", value, onChange, accept
       return;
     }
     setUploading(true); setStatus("Uploading…");
+    // The file's size in pixels and its weight are told as soon as it is chosen (23 Dec 2026), with a
+    // word when it is heavy for a web page: the moment to choose a smaller one. The upload's own
+    // message does not wait for the reading: it comes as on the line before, and the file's facts follow.
+    const kind: MediaKind = file.type.startsWith("video/") ? "video" : kindOfBox(accept);
+    const facts = readLocalFilePixels(file).then((pixels) => describeFile(file.size, kind, pixels?.width, pixels?.height, fileUse));
     try {
       const next = await uploadCmsAsset(file, setStatus);
-      if (onChange) onChange(next); else setInternalUrl(next); setStatus("Uploaded and selected.");
+      if (onChange) onChange(next); else setInternalUrl(next);
+      setStatus("Uploaded and selected.");
+      void facts.then((text) => setStatus(`Uploaded and selected. ${text}`));
     } catch (error) { setStatus(error instanceof Error ? error.message : "Upload failed."); }
     finally { setUploading(false); event.target.value = ""; }
   }

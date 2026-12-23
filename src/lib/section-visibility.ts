@@ -63,10 +63,15 @@ export const pageSections = {
     { id: "documents", label: "Required documents", hint: "The list of company documents a brokerage registers with." },
     { id: "form", label: "Registration form", hint: "The form and the questions card beside it. Hiding it also hides the documents' uploads." },
   ],
-  // The residence landing page (22 Dec 2026). The ids are those of its sections' elements. Its
-  // opening screen has no switch: the page starts there. A button whose link is a hidden section
+  // The residence landing page (22 Dec 2026). The ids are those of its sections' elements, and
+  // "video" is the film after the opening screen (the editor's "Hero video" box), which is the
+  // backdrop of no section of its own. Since 23 Dec 2026 the opening screen and the film have
+  // switches too: the page opens on the first of the two that is on, and with both off, on the
+  // first section ticked below, where it has come to rest. A button whose link is a hidden section
   // is not shown either.
   "seven-x-seven": [
+    { id: "home", label: "Opening screen", hint: "The heading, the text, the button and the pictures of the first screen. Off, the page opens on the hero video; with that off too, on the first section ticked below." },
+    { id: "video", label: "Hero video", hint: "The film that plays after the opening screen (the Hero video box) and stays behind the sections that follow." },
     { id: "about-sevenxseven", label: "The residences", hint: "Heading, text, button, the unit types box and the statement after it." },
     { id: "apartments", label: "Interiors", hint: "The heading, the text and the pictures." },
     { id: "gallery", label: "Gallery" },

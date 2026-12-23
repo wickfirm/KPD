@@ -963,3 +963,66 @@ Brief (the user, 23 Dec 2026, after the email's offer under point 2 of section 2
 - **Seen, not looked into (so on `main` too):** a script that jumps straight from the top of the page to the section leaves its heading's characters hidden; reached in steps, as the wheel and the menu do, they are all shown.
 
 **Key files:** `src/components/public/sxs/SevenXSevenFresh.tsx`; `src/app/(sxs-page)/sxs.css` (`.distance-map`, `.distance-map-marker`); `public/locales/rtl.css` (rebuilt); `src/lib/sxs-defaults.ts`; `src/lib/sxs-r2-map.json`; `public/assets/maps/bukadra-dubai-regional-clean-light.webp`; `src/app/admin/(dashboard)/seven-x-seven/{actions.ts,sxs-form.tsx}`; `src/lib/sxs-form.test.ts`; `src/lib/translations/merge-locale.test.ts`; the CMS guide (`src/app/admin/(dashboard)/guide/page.tsx`).
+
+## 22. Client feedback of 23 Dec 2026: the lounge at the end of the interiors, switches for the opening screen and the film, and the size of every picture and video in the editor — BRANCH `cms/sxs-opening-video-sizes` (from `main` `0e66540`), not merged
+
+Brief (the user, 23 Dec 2026, after section 21's merge):
+- "for these two sections attached also can we have option of hide/unhide please" (two pictures: the opening screen, "discreetly different.", and the film after it, "IT LISTENS FIRST").
+- "we can have the dimensions of all the images/videos of the landing page as well on the CMS so we can check the dimensions for all".
+- The client: "in the interior section of the landing page the lobby image is not added in the backend but it still shows in the end" (a picture of the lounge, filling the screen at the end of the interiors).
+
+### 1. The lounge at the end of the interiors: the website's fault, fixed
+- **What the client saw.** From 7.4 screens into the section a full-screen layer (`.mood-closing-wipe`, the designer's stylesheet, which the port keeps) comes down over the last picture and stays to the end of the section. Its picture was written in the stylesheet: the designer's lounge (`/assets/sxs%20apartments/10.png`). So it was on no list in the CMS, it covered whatever picture the editor had put last, and it could not be taken out from the CMS. On the page since the first port.
+- **Now the wipe takes the picture of the closing panel, the last of the editor's list.** The stylesheet's rule is as it was (it still gives the picture to a page that has none); the page sets the picture through an inline style. The layer's height is set so that the picture covers the screen whatever its shape (`closingCoverHeight` in `src/lib/sxs-content.ts`: the screen's height, or the height at which the picture is as wide as the screen); the designed picture gives the height the page always had, and the picture asks the page to be drawn again once it has loaded.
+- **After the merge the end of the interiors is the client's own last picture.** The client's list is theirs: to change that picture, change the last one of the list (Interiors). With the designed interiors the page is pixel for pixel what it was.
+
+### 2. Two switches: "Opening screen" and "Hero video"
+- In **Sections on this page** of the landing page's editor, before the ten: **Opening screen** (the heading, the text, the button and the pictures of the first screen) and **Hero video** (the film after the opening screen, the Hero video box, which stays behind the sections that follow). Saved with the other sections (the row `section_visibility`, key `seven-x-seven`), shared by every language.
+- **On a computer:**
+  - the opening screen off: **the film is in place where the page starts**, and the first section arrives over it as it always did; the page is one screen shorter;
+  - the film off, the opening screen on: the opening screen stays for its screen and the first section follows it; the page is as long as before (the film is no stretch of its own);
+  - both off: **the first section left is where the page starts**, and it begins where it has come to rest (its first screen is not scrolled through, as a page does not open on an empty screen); the menu starts there;
+  - the menu's "home" and a button to it stand while the opening screen or the film is on.
+- **A phone (up to 720px):** a hidden one is not drawn.
+- **With nothing switched off every number is what it was**: the timeline helpers (`sxsStageLength`, `sxsDesignedProgress`, `sxsLiveProgress`, the resting points) take the switched-off sections, and their tests say so.
+
+### 3. "Pictures and videos on this page": every file with its size in pixels and its weight
+- **Where:** the landing page's editor, a closed panel above the form, after "Sections on this page".
+- **What:** every picture and video the page shows, **in the order of the page** (the opening pictures, the building, the film, the residences, the interiors, the gallery, the architecture picture, the amenities, the community pictures, the two maps, each tab's floor plan and the layouts beside it, the contact background, the logos and the two marks); a section switched off is left out. Columns: **Where** (the editor's own name of the group), **File** (which one; "designed file" under one the editor left empty), **Size in pixels**, **Weight**, **Note**.
+- **Read sizes and weights** (the panel's button): the pixel size is read in the editor's browser, the weight by asking the site for each file (`POST /api/admin/media-facts`: a HEAD of the bucket's files and of the site's own files, nothing else; signed in; at most 200 files). It is read on the button, not at every opening of the editor. The line above the table then reads, on the private copy today, "64 files in the order of the page: 63 pictures, 1 video. 25 heavy for a web page."
+- **A file that replaced a designed one** shows the designed file's size and weight under its own ("designed file: 1123 × 687 px", "designed file: 1.4 MB").
+- **Notes** (my thresholds): heavy from 1.5 MB for a picture and 15 MB for a film, very heavy from twice that; a picture over 4000 px wide is "very large: 2000 to 2500 px is enough for a full-screen picture"; a logo is told as a logo ("a logo needs no more than about 1000 px"). The weight is counted as a file manager writes it (1 MB = 1024 × 1024 bytes), so a file read as "1.4 MB" is never called heavy.
+- **Any box of a picture or a film in the CMS** tells a chosen file's weight and size in pixels as soon as it is chosen ("Uploaded and selected. 12 MB, 6000 × 4500 px. Very heavy for a web page (12 MB): every visitor downloads it, so make it smaller."). The upload's own message does not wait for it.
+- **What the list showed on the private copy** (an export of 22 Dec; the client edits the page during the day, so the live list is not these 64 files):
+  - the client's pictures are **4000 to 7000 px wide and 5 to 18 MB** (amenities 5 to 18 MB, the opening picture 10.0 MB, the residences 11 MB, the interiors 7.5 to 12 MB, a floor plan 10 MB), where the page draws them about 1123 px wide; the designed files in the same places are 1 to 2 MB;
+  - six of the designer's own files are heavy (one interior picture 1.5 MB, one gallery picture 1.7 MB, three amenity pictures 1.6 MB, the first community picture 3.7 MB); the three logos are 4267 × 3200 px.
+  - Nothing was made smaller: that is the client's and the designer's to decide.
+
+### 4. Salesforce: "Created by" on every lead
+- Nothing changes in the website or on Vercel. The site signs in to Salesforce as the connected app alone, and Salesforce runs an app as one user (the app's "run as" user), which is the user's account today; where `SALESFORCE_USERNAME` and `SALESFORCE_PASSWORD` are set, the site signs in as that account instead. A user "KPD Website", with the same access as the present account, and the app set to run as it, is the client's Salesforce administrator's change. **The user sent them the message on 23 Dec 2026; waiting on them.**
+
+### Decisions
+- **The user's:** the two switches; the sizes in the CMS; "KPD Website" for Salesforce.
+- **My call, for the user to reverse:**
+  - the wipe takes the editor's last picture (taking the wipe out would have changed the end of the section for every page);
+  - with both switched off, the page opens on the first section left, at rest;
+  - the intro's loading mark and its animation stay whatever is switched off;
+  - the menu keeps "home" while the opening screen or the film is on; the two switches' names and hints;
+  - one list above the form, rather than a line under each box; read on the button; the thresholds and the words of the notes; a file is listed as saved, so one changed in the form is there after "Save";
+  - where a computer and a phone show different files (the contact background), the list gives what a computer shows; the phone's map and the floor plans' other tabs and layouts are listed, as they are on the page.
+
+### Verified (23 Dec 2026, `main` `0e66540` + this)
+- `tsc --noEmit` clean; **854 tests pass in 80 files** (the 835 of `main` and 19 new); lint 0 errors, 128 warnings, of the kinds the page already had; `npm run build` passes; `site.css` is exactly as delivered; no public stylesheet was changed, so `rtl.css` is as it was.
+- **Every public page, this against a build of `main`, on one database** (53 addresses): 6 byte for byte the same, 39 the same once build-given names are left out, **and the three that differ are the landing pages in the three languages, by one tag each**: the wipe's `style` (1 part of 2062, 1621 and 1906).
+- **The end of the interiors** (Chrome, 1920 × 905, the private copy, the client's four pictures): on `main` the wipe paints `/assets/sxs%20apartments/10.png`, the designer's lounge, 1174.57px high; on the branch the editor's closing picture (6000 × 4500), 1440px high, as wide as the screen. With the designed interiors the section at rest is pixel for pixel `main`'s (0 of 1,737,600 pixels differ).
+- **The switches** (Chrome, 1440 × 900): the opening screen off, the page opens on the film in place and the first section arrives over it; both off, it opens on "the residences" at rest and the menu starts there; the film off, the opening screen stays for its screen and the page is as long as before. **A phone** (390 × 844) draws neither of the two when off. **The editor**, as an editor would use it (`cms-sxs3.mjs`, signed in to the private copy): twelve switches, the first two the new ones; untick, "Save sections", and the public page is as above; the row read `["home","video"]`; **the four rows were put back exactly and read again as at the start.**
+- **The list**, on the private copy: 64 files, every one with its size in pixels and its weight after the button; **every picture and video a computer's page draws is in it**; the thirteen rows a computer does not draw at once are the phone's map and the floor plans' other tabs and layouts.
+- **The reading of a chosen file in a real browser** (`pixels-check.mjs`): the landing page's own film gives 1920 × 1080 in 6 ms, a PNG 640 × 480, a JPEG 3000 × 2000; a PDF, a text file and a broken film give no size (their weight is still told).
+
+### Not verified, open
+- **Nothing is on the live site yet**: the branch is not pushed. After the merge the end of the interiors is whatever the client's list holds last that moment, before anyone edits: the user's word for it.
+- Safari, Firefox, a real phone and a real tablet.
+- The list on the live content, which the client changes during the day (today the live page's Hero video box holds a lounge film uploaded on 23 Dec, where the private copy holds the designer's).
+- A file uploaded through a box, with its line, in a browser: the reading is proven, the line only by its test.
+
+**Key files:** `src/components/public/sxs/{SevenXSevenFresh,MobilePublicSite}.tsx`; `src/lib/sxs-content.ts` (the timeline with the two switches; `closingCoverHeight`); `src/lib/section-visibility.ts`; `src/lib/sxs-media.ts` (the page's designed lists, moved here from the component; the two readers the page and the list share; `sxsPageMedia`); `src/lib/media-facts.ts`; `src/lib/media-pixels.ts`; `src/app/api/admin/media-facts/route.ts`; `src/components/admin/{sxs-media-panel,asset-url-field}.tsx`; `src/app/admin/(dashboard)/seven-x-seven/{page.tsx,sxs-form.tsx}`; `src/app/admin/admin.css`; `src/lib/{sxs-content,section-visibility,sxs-media,media-facts}.test.ts`; the CMS guide (`src/app/admin/(dashboard)/guide/page.tsx`); `AGENTS.md`.

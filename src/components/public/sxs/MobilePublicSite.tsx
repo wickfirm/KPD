@@ -246,7 +246,8 @@ export function MobilePublicSite(props: MobilePublicSiteProps) {
 
       {props.menuTransitioning ? <div className="mobile-anchor-loader" role="status"><img src={props.markWhite ?? "/assets/brand/s-mark-white.png"} alt="" /></div> : null}
 
-      <section className="mobile-hero is-visible" id="home" aria-label="seven x seven residences">
+      {/* The opening screen and the film after it have had switches since 23 Dec 2026, as on a computer. */}
+      {shown("home") ? <section className="mobile-hero is-visible" id="home" aria-label="seven x seven residences">
         <div className="mobile-hero-gallery" onTouchStart={(event) => { touchStart.current = event.touches[0].clientX; }} onTouchEnd={(event) => { const distance = event.changedTouches[0].clientX - touchStart.current; if (Math.abs(distance) > 42) moveHero((distance < 0 ? 1 : -1) * swipe); }} onClick={() => moveHero(1)}>
           {props.heroScenes.map((scene, index) => <img className={index === props.heroIndex ? "is-active" : ""} src={scene.src} alt={scene.alt} style={{ objectPosition: scene.position ?? "68% 50%" }} key={scene.src} />)}
         </div>
@@ -257,11 +258,12 @@ export function MobilePublicSite(props: MobilePublicSiteProps) {
           <div className="mobile-hero-controls"><div>{props.heroScenes.map((scene, index) => <button className={index === props.heroIndex ? "is-active" : ""} type="button" aria-label={t(props.locale, "sxs.showHeroImage", { index: index + 1 })} onClick={(event) => { event.stopPropagation(); props.onHeroChange(index); }} key={scene.src} />)}</div><small>{t(props.locale, "sxs.tapOrSwipe")}</small></div>
         </div>
       </section>
+      : null}
 
-      <section className="mobile-video-fold mobile-section" aria-label={t(props.locale, "sxs.residencesReveal")}>
+      {shown("video") ? <section className="mobile-video-fold mobile-section" aria-label={t(props.locale, "sxs.residencesReveal")}>
         <video ref={videoRef} src={props.heroVideo} autoPlay muted loop playsInline preload="metadata" />
         <button type="button" aria-label={t(props.locale, "sxs.viewVideoFullScreen")} onClick={openVideoFullscreen}><Maximize2 aria-hidden="true" /><span>{t(props.locale, "sxs.fullScreen")}</span></button>
-      </section>
+      </section> : null}
 
       {shown("about-sevenxseven") ? <>
       <section className="mobile-about mobile-section" id="about-sevenxseven">

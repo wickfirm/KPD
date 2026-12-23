@@ -4,9 +4,12 @@ import { EditorShell } from "@/components/admin/editor-shell";
 import VersionHistory from "@/components/admin/version-history";
 import { EnglishCopy, LanguageTabs } from "@/components/admin/language-tabs";
 import { SectionVisibilityPanel } from "@/components/admin/section-visibility-panel";
+import { SxsMediaPanel } from "@/components/admin/sxs-media-panel";
 import { loadSxsContent } from "@/lib/sxs-content";
 import { editorLocale, type Locale } from "@/lib/locales";
 import { pageSections } from "@/lib/section-visibility";
+import { loadHiddenSections } from "@/lib/section-visibility-store";
+import { sxsPageMedia } from "@/lib/sxs-media";
 import { mergeLocale } from "@/lib/translations/merge-locale";
 import { settingTranslation, settingTranslationLocales } from "@/lib/translations/store";
 import SxsForm from "./sxs-form";
@@ -16,7 +19,9 @@ export const dynamic = "force-dynamic";
 const ENGLISH_COPY = "en-sxs";
 
 export default async function SevenXSevenEditor({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const [content, flash] = await Promise.all([loadSxsContent(), searchParams]);
+  // The pictures and videos of the page as it is saved, for the list with their sizes (23 Dec 2026):
+  // a section switched off is not on the page, so its files are not listed.
+  const [content, flash, hiddenSections] = await Promise.all([loadSxsContent(), searchParams, loadHiddenSections("seven-x-seven")]);
   const lang = editorLocale(flash.lang);
   // The English tab is the editor as it always was. An Arabic or Japanese tab
   // is the same editor with the page's translation in it.
@@ -40,6 +45,7 @@ export default async function SevenXSevenEditor({ searchParams }: { searchParams
     <SavedBanner params={flash} />
     <EditorShell>
       <SectionVisibilityPanel page="seven-x-seven" sections={pageSections["seven-x-seven"]} returnTo="/admin/seven-x-seven" />
+      <SxsMediaPanel media={sxsPageMedia(content, hiddenSections)} />
       <div className="cms-card"><SxsForm content={shown} lang={lang} englishId={ENGLISH_COPY} /></div>
       <VersionHistory entityType="SXS_PAGE" entityId="sxs" entityLabel="seven x seven" locale={lang} />
     </EditorShell>
