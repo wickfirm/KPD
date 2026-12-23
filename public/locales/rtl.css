@@ -2274,6 +2274,7 @@
 :where(html[dir="rtl"]) .vertical-gallery-item figcaption{right:auto}
 :where(html[dir="rtl"]) .amenity-grid{padding-right:0}
 :where(html[dir="rtl"]) .amenities-progress{right:auto}
+:where(html[dir="rtl"]) .distance-map-marker{left:auto}
 :where(html[dir="rtl"]) .distance-map-space{left:auto}
 :where(html[dir="rtl"]) .distance-residence-marker{left:auto}
 :where(html[dir="rtl"]) .distance-place-anchor{left:auto}
@@ -2286,9 +2287,11 @@
 @media (min-width: 721px){
 :where(html[dir="rtl"]) .fresh-hero-gallery{left:auto}}
 @media (min-width: 721px) and (max-width: 1279px){
-:where(html[dir="rtl"]) .vertical-gallery-title{right:auto}}
+:where(html[dir="rtl"]) .vertical-gallery-title{right:auto}
+:where(html[dir="rtl"]) .distance-map{left:auto}}
 @media (min-width: 2200px){
-:where(html[dir="rtl"]) .distance-intro-copy{left:auto}}
+:where(html[dir="rtl"]) .distance-intro-copy{left:auto}
+:where(html[dir="rtl"]) .distance-map{left:auto}}
 @media (max-width: 720px){
 :where(html[dir="rtl"]) .site-menu-toggle{right:auto}
 :where(html[dir="rtl"]) .site-menu-brand{left:auto}
@@ -2304,7 +2307,8 @@
 :where(html[dir="rtl"]) .site-menu nav{right:auto}
 :where(html[dir="rtl"]) .about-copy{margin-left:0}
 :where(html[dir="rtl"]) .about-image-fact{right:auto}
-:where(html[dir="rtl"]) .vertical-gallery-title{right:auto}}
+:where(html[dir="rtl"]) .vertical-gallery-title{right:auto}
+:where(html[dir="rtl"]) .distance-map{left:auto}}
 @media (min-width: 900px) and (max-width: 1279px){
 :where(html[dir="rtl"]) .about-copy{margin-left:0}
 :where(html[dir="rtl"]) .about-image-fact{right:auto}}
@@ -2467,6 +2471,10 @@
 :where(html[dir="rtl"]) .distance-intro-copy h2{margin:0}
 :where(html[dir="rtl"]) .distance-description{margin:var(--section-copy-gap) 0 0}
 :where(html[dir="rtl"]) .distance-character[data-state="active"]{text-shadow:0 0 18px rgba(168, 85, 34, 0.34)}
+:where(html[dir="rtl"]) .distance-map{top:0;left:0;bottom:0;right:min(780px, 62vw)}
+:where(html[dir="rtl"]) .distance-map-marker{top:50%;right:50%;transform:translate(24px, -24px)}
+:where(html[dir="rtl"]) .distance-map-marker > span{border:1px solid #050504;border-radius:50%;box-shadow:0 0 0 7px rgba(217, 176, 97, 0.18)}
+:where(html[dir="rtl"]) .distance-map-marker > strong{padding:6px 10px}
 :where(html[dir="rtl"]) .distance-map-slide{inset:0;transform:translate3d(calc(-1 * var(--distance-map-x)), 0, 0)}
 :where(html[dir="rtl"]) .distance-map-space{top:50%;right:50%;transform:translate(50%, -50%)}
 :where(html[dir="rtl"]) .distance-live-map{inset:0}
@@ -2550,6 +2558,7 @@
 :where(html[dir="rtl"]) .amenities-panel{padding-left:clamp(34px, 4.5vw, 58px);padding-right:clamp(34px, 4.5vw, 58px)}
 :where(html[dir="rtl"]) .community-copy{padding-left:clamp(36px, 5vw, 64px);padding-right:clamp(36px, 5vw, 64px)}
 :where(html[dir="rtl"]) .distance-intro-copy{padding-left:clamp(40px, 5vw, 64px);padding-right:clamp(40px, 5vw, 64px)}
+:where(html[dir="rtl"]) .distance-map{right:min(640px, 58vw)}
 :where(html[dir="rtl"]) .floor-plan-reveal-shell{padding-left:clamp(36px, 5vw, 64px);padding-right:clamp(36px, 5vw, 64px)}
 :where(html[dir="rtl"]) .payment-reveal-shell{padding-left:clamp(36px, 5vw, 64px);padding-right:clamp(36px, 5vw, 64px)}}
 @media (min-width: 721px) and (max-height: 820px){
@@ -2588,7 +2597,8 @@
 :where(html[dir="rtl"]) .apartments-masthead,:where(html[dir="rtl"]) .floor-plan-reveal-shell,:where(html[dir="rtl"]) .payment-reveal-shell{padding-left:max(128px, calc((100vw - 1920px) / 2 + 128px));padding-right:max(128px, calc((100vw - 1920px) / 2 + 128px))}
 :where(html[dir="rtl"]) .about-grid{left:max(var(--band-pad), calc((100vw - 1920px) / 2 + var(--band-pad)));right:max(var(--band-pad), calc((100vw - 1920px) / 2 + var(--band-pad)))}
 :where(html[dir="rtl"]) .amenities-panel,:where(html[dir="rtl"]) .community-copy{padding-left:max(104px, calc((50vw - 960px) / 2 + 104px));padding-right:max(104px, calc((50vw - 960px) / 2 + 104px))}
-:where(html[dir="rtl"]) .distance-intro-copy{right:calc((100vw - 1920px) / 2)}}
+:where(html[dir="rtl"]) .distance-intro-copy{right:calc((100vw - 1920px) / 2)}
+:where(html[dir="rtl"]) .distance-map{right:calc((100vw - 1920px) / 2 + 780px)}}
 @media (max-width: 720px){
 :where(html[dir="rtl"]) .site-menu-toggle{top:18px;left:16px}
 :where(html[dir="rtl"]) .site-menu-brand{top:31px;right:18px}
@@ -2658,9 +2668,13 @@
 :where(html[dir="rtl"]) .community-copy{padding-left:34px;padding-right:34px}
 :where(html[dir="rtl"]) .community-description{margin-top:var(--section-copy-gap)}
 :where(html[dir="rtl"]) .distance-intro-copy{padding-left:36px;padding-right:36px}
+:where(html[dir="rtl"]) .distance-map{top:auto;right:0}
+:where(html[dir="rtl"]) .distance-intro-copy{bottom:min(44svh, 520px)}
 :where(html[dir="rtl"]) .floor-plan-reveal-shell{padding-left:30px;padding-right:30px}
 :where(html[dir="rtl"]) .payment-reveal-shell{padding-left:30px;padding-right:30px}
 :where(html[dir="rtl"]) .footer-lead-form{padding:26px}}
+@media (min-width: 721px) and (max-width: 899px) and (max-height: 620px){
+:where(html[dir="rtl"]) .distance-intro-copy{bottom:0}}
 @media (min-width: 900px) and (max-width: 1279px){
 :where(html[dir="rtl"]) .about-grid{top:var(--desktop-logo-clearance)}
 :where(html[dir="rtl"]) .about-copy{margin-right:0;padding:12px 16px 15px}

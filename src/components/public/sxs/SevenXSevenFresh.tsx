@@ -383,6 +383,8 @@ export function SevenXSevenFresh({ content, english, hidden, preview = false, lo
   // The building of the opening screen (22 Dec 2026): shown unless the editor switched it off.
   const heroBuilding = sxsHeroBuilding(content.hero);
   const mapImage = media("brand", "map", "/assets/maps/mobile-driving-distances.png");
+  // The same section's map on a computer (23 Dec 2026): a wide picture beside the text.
+  const desktopMapImage = media("brand", "desktopMap", "/assets/maps/bukadra-dubai-regional-clean-light.webp");
   const galleryNote = text("gallery", "note", "see the balance");
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuTransitioning, setMenuTransitioning] = useState(false);
@@ -1816,6 +1818,12 @@ export function SevenXSevenFresh({ content, english, hidden, preview = false, lo
           {shown("location") ? <>
           <section className="distance-reveal" id="location" aria-label={t(locale, "sxs.drivingDistances")}>
             <div className="distance-reveal-shell">
+              {/* The map on a computer (23 Dec 2026): the "Desktop map" box's picture on the part of the screen
+                  the text leaves free, with the residence's marker at the centre of the picture, as on a phone. */}
+              <div className="distance-map">
+                <img src={desktopMapImage} alt={t(locale, "sxs.mapAlt")} />
+                <div className="distance-map-marker"><span><img src={markBlack} alt="" /></span><strong>seven x seven residences</strong></div>
+              </div>
               <div className="distance-intro-copy">
                  <h2 ref={distanceHeadingRef} aria-label={distanceHeadingCopy}>
                    {Array.from(distanceHeadingCopy).map((character, index) => (

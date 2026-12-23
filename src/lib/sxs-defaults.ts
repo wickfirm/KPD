@@ -255,6 +255,9 @@ export const sxsDefaults: SxsContent = {
     markBlack: "/assets/brand/s-mark-black.png",
     intro: "/assets/hero/sxs%20without%20bg.png",
     map: "/assets/maps/mobile-driving-distances.png",
+    // The map of the "close to what matters" section on a computer (23 Dec 2026): the designer's
+    // wide map of the same view, the residence at the centre of the picture.
+    desktopMap: "/assets/maps/bukadra-dubai-regional-clean-light.webp",
   },
   seo: {
     title: "seven x seven",

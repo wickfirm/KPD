@@ -116,6 +116,8 @@ function sxsContentFromForm(formData: FormData): SxsContent {
       markBlack: text(formData, "markBlack"),
       intro: text(formData, "introImage"),
       map: text(formData, "mapImage"),
+      // The map of the location section on a computer (23 Dec 2026); blank reads the designed one.
+      desktopMap: text(formData, "desktopMap"),
     },
     privacy: sxsDefaults.privacy,
   };

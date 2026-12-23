@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { amenitiesFromForm, floorPlanFromForm, floorPlanLayoutsFromForm, floorPlansContent, interiorImagesContent, interiorImagesFromForm, sxsFormProblem } from "./sxs-form";
@@ -136,7 +136,7 @@ describe("the landing page's editor and its save", () => {
     expect(editor.match(/list=\{SECTION_LINKS\}/g)?.length).toBe(5);
     expect(editor).toContain("<datalist id={SECTION_LINKS}>");
     const fields = source("src/components/admin/translation-fields.ts");
-    for (const name of ["aboutCtaUrl", "apartmentsCtaUrl", "exteriorCtaUrl", "communityCtaUrl", "paymentCtaUrl", "contactBackground"]) {
+    for (const name of ["aboutCtaUrl", "apartmentsCtaUrl", "exteriorCtaUrl", "communityCtaUrl", "paymentCtaUrl", "contactBackground", "mapImage", "desktopMap"]) {
       expect(fields, name).not.toContain(`"${name}"`);
     }
     for (const name of ["apartmentsCtaLabel", "exteriorCtaLabel", "exteriorNote", "aboutFactLabel", "aboutFactText", "amenitiesEyebrow", "communityCtaLabel", "paymentCtaLabel", "contactBackgroundAlt"]) {
@@ -159,6 +159,26 @@ describe("the landing page's editor and its save", () => {
     expect(page).toContain('src={media("footer", "background", media("exterior", "media", "/assets/hero/seven-x-seven-facade-evening.webp"))}');
     expect(page).toContain('contactBackground={media("footer", "background", "/assets/hero/seven-x-seven-facade-evening.webp")}');
     expect(source("src/components/public/sxs/MobilePublicSite.tsx")).toContain('<img className="mobile-contact-bg" src={props.contactBackground} alt="" />');
+  });
+
+  it("gives the location section its map on a computer (23 Dec 2026): the editor's Desktop map box, and the designed wide map while it is empty", () => {
+    const page = source("src/components/public/sxs/SevenXSevenFresh.tsx").replace(/\r\n/g, "\n");
+    const styles = source("src/app/(sxs-page)/sxs.css").replace(/\r\n/g, "\n");
+    expect(named).toContain("desktopMap");
+    // A record saved before today has no desktopMap: the page reads the designed wide map, which is in the site's files.
+    expect(sxsDefaults.brand.desktopMap).toBe("/assets/maps/bukadra-dubai-regional-clean-light.webp");
+    expect(existsSync(join(process.cwd(), "public/assets/maps/bukadra-dubai-regional-clean-light.webp"))).toBe(true);
+    expect(page).toContain('const desktopMapImage = media("brand", "desktopMap", "/assets/maps/bukadra-dubai-regional-clean-light.webp");');
+    expect(page).toContain('<div className="distance-map">');
+    expect(page).toContain('<div className="distance-map-marker"><span><img src={markBlack} alt="" /></span><strong>seven x seven residences</strong></div>');
+    // The phone's map is as it was.
+    expect(source("src/components/public/sxs/MobilePublicSite.tsx")).toContain('src={props.mapImage ?? "/assets/maps/mobile-driving-distances.png"}');
+    // The map begins where the copy column ends, at each width the copy column is given.
+    expect(styles).toMatch(/\.distance-map \{\s+position: absolute;\s+top: 0;\s+right: 0;\s+bottom: 0;\s+left: min\(780px, 62vw\);/);
+    expect(styles).toMatch(/\.distance-map \{\s+left: min\(640px, 58vw\);\s+\}/);
+    expect(styles).toMatch(/\.distance-map \{\s+left: calc\(\(100vw - 1920px\) \/ 2 \+ 780px\);\s+\}/);
+    // A picture is cut to fit and stays centred, so the marker at the centre of the panel is at the centre of the picture.
+    expect(styles).toMatch(/\.distance-map > img \{\s+display: block;\s+width: 100%;\s+height: 100%;\s+object-fit: cover;\s+\}/);
   });
 });
 
