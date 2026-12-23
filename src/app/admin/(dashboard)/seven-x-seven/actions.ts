@@ -79,7 +79,8 @@ function sxsContentFromForm(formData: FormData): SxsContent {
       eyebrow: text(formData, "amenitiesEyebrow", String(sxsDefaults.amenities.eyebrow)),
       items: amenitiesFromForm(formData),
     },
-    community: { headline: text(formData, "communityHeadline"), body: text(formData, "communityBody"), slides: json(formData, "communityJson", sxsDefaults.community.slides) },
+    // The community's button (23 Dec 2026): its text and its link; both blank is the page's main button, opening the registration form.
+    community: { headline: text(formData, "communityHeadline"), body: text(formData, "communityBody"), slides: json(formData, "communityJson", sxsDefaults.community.slides), ctaLabel: text(formData, "communityCtaLabel", String(sxsDefaults.community.ctaLabel)), ctaUrl: text(formData, "communityCtaUrl", String(sxsDefaults.community.ctaUrl)) },
     location: { headline: text(formData, "locationHeadline"), body: text(formData, "locationBody"), places: json(formData, "placesJson", sxsDefaults.location.places) },
     floorplans: {
       headline: text(formData, "floorHeadline"),
@@ -94,6 +95,9 @@ function sxsContentFromForm(formData: FormData): SxsContent {
       headline: text(formData, "paymentHeadline"),
       body: text(formData, "paymentBody"),
       milestones: json(formData, "milestonesJson", sxsDefaults.payment.milestones),
+      // The section's button, as the community's above.
+      ctaLabel: text(formData, "paymentCtaLabel", String(sxsDefaults.payment.ctaLabel)),
+      ctaUrl: text(formData, "paymentCtaUrl", String(sxsDefaults.payment.ctaUrl)),
     },
     register: {
       headline: text(formData, "registerHeadline"),
@@ -101,7 +105,8 @@ function sxsContentFromForm(formData: FormData): SxsContent {
       consent: text(formData, "consent"),
       interestOptions: String(formData.get("interestOptions") || "").split(/\r?\n/).map((line) => line.trim()).filter(Boolean),
     },
-    footer: { body: text(formData, "footerBody"), copyright: text(formData, "footerCopyright") },
+    // The contact section's background picture and its description (23 Dec 2026): blank keeps the designed ones.
+    footer: { body: text(formData, "footerBody"), copyright: text(formData, "footerCopyright"), background: text(formData, "contactBackground", String(sxsDefaults.footer.background)), alt: text(formData, "contactBackgroundAlt", String(sxsDefaults.footer.alt)) },
     cta: { primary: text(formData, "ctaPrimary"), secondary: text(formData, "ctaSecondary"), submit: text(formData, "ctaSubmit") },
     brand: {
       logoWhite: text(formData, "logoWhite"),

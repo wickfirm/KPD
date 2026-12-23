@@ -82,10 +82,10 @@ export const sxsTextFields = [
   "heroEyebrow", "heroHeadline", "heroBody", "aboutHeadline", "aboutBody", "aboutFactLabel", "aboutFactText", "manifestoBody",
   "apartmentsHeadline", "apartmentsBody", "apartmentsCtaLabel", "galleryHeadline", "galleryNote",
   "exteriorHeadline", "exteriorBody", "exteriorCtaLabel", "exteriorNote",
-  "amenitiesHeadline", "amenitiesEyebrow", "communityHeadline", "communityBody", "locationHeadline", "locationBody",
+  "amenitiesHeadline", "amenitiesEyebrow", "communityHeadline", "communityBody", "communityCtaLabel", "locationHeadline", "locationBody",
   "tabOne", "tabTwo", "tabThree", "tabPenthouse", "floorHeadline",
-  "paymentHeadline", "paymentBody",
-  "registerHeadline", "registerBody", "consent", "footerBody", "footerCopyright",
+  "paymentHeadline", "paymentBody", "paymentCtaLabel",
+  "registerHeadline", "registerBody", "consent", "footerBody", "footerCopyright", "contactBackgroundAlt",
   "ctaPrimary", "ctaSecondary", "ctaSubmit",
 ] as const;
 /// Boxes of the landing page that look like text but hold an anchor, a position, a coordinate or a share.

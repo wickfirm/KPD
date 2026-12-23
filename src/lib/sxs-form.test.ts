@@ -132,15 +132,33 @@ describe("the landing page's editor and its save", () => {
   });
 
   it("offers the page's sections to its link boxes, and locks them on a translation tab", () => {
-    expect(editor.match(/list=\{SECTION_LINKS\}/g)?.length).toBe(3);
+    // The residences, Interiors, Gallery and architecture, and since 23 Dec 2026 Community and Payment plan.
+    expect(editor.match(/list=\{SECTION_LINKS\}/g)?.length).toBe(5);
     expect(editor).toContain("<datalist id={SECTION_LINKS}>");
     const fields = source("src/components/admin/translation-fields.ts");
-    for (const name of ["aboutCtaUrl", "apartmentsCtaUrl", "exteriorCtaUrl"]) {
-      expect(fields).not.toContain(`"${name}"`);
+    for (const name of ["aboutCtaUrl", "apartmentsCtaUrl", "exteriorCtaUrl", "communityCtaUrl", "paymentCtaUrl", "contactBackground"]) {
+      expect(fields, name).not.toContain(`"${name}"`);
     }
-    for (const name of ["apartmentsCtaLabel", "exteriorCtaLabel", "exteriorNote", "aboutFactLabel", "aboutFactText", "amenitiesEyebrow"]) {
+    for (const name of ["apartmentsCtaLabel", "exteriorCtaLabel", "exteriorNote", "aboutFactLabel", "aboutFactText", "amenitiesEyebrow", "communityCtaLabel", "paymentCtaLabel", "contactBackgroundAlt"]) {
       expect(fields, name).toContain(`"${name}"`);
     }
+  });
+
+  it("keeps today's buttons and contact background where the new boxes of 23 Dec 2026 are left empty", () => {
+    const page = source("src/components/public/sxs/SevenXSevenFresh.tsx");
+    const shared = source("src/components/public/sxs/SectionCta.tsx");
+    for (const name of ["communityCtaLabel", "communityCtaUrl", "paymentCtaLabel", "paymentCtaUrl", "contactBackground", "contactBackgroundAlt"]) expect(named, name).toContain(name);
+    // The designed values of the new boxes are empty, so an old record and a fresh one read the same.
+    for (const value of [sxsDefaults.community.ctaLabel, sxsDefaults.community.ctaUrl, sxsDefaults.payment.ctaLabel, sxsDefaults.payment.ctaUrl, sxsDefaults.footer.background, sxsDefaults.footer.alt]) expect(value).toBe("");
+    // An empty text box reads the page's main button's text; an empty link box is the registration form.
+    expect(page).toContain('const communityCtaLabel = text("community", "ctaLabel", primaryCta);');
+    expect(page).toContain('const paymentCtaLabel = text("payment", "ctaLabel", primaryCta);');
+    expect(page).toContain('const target = ctaTarget(saved, "", sectionIds);');
+    expect(shared).toContain('if (!target) return <button className={className} type="button" onClick={openForm}>{label}</button>;');
+    // An empty picture box keeps the picture the contact section shows today, on a computer and on a phone.
+    expect(page).toContain('src={media("footer", "background", media("exterior", "media", "/assets/hero/seven-x-seven-facade-evening.webp"))}');
+    expect(page).toContain('contactBackground={media("footer", "background", "/assets/hero/seven-x-seven-facade-evening.webp")}');
+    expect(source("src/components/public/sxs/MobilePublicSite.tsx")).toContain('<img className="mobile-contact-bg" src={props.contactBackground} alt="" />');
   });
 });
 

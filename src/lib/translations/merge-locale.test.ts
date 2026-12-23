@@ -246,7 +246,7 @@ describe("translationSettingKey", () => {
 const SHARED_KEYS = new Set([
   // media and links
   "image", "images", "src", "media", "heroVideo", "heroImage", "storyImage", "chairmanImage", "ceoImage", "visitImage", "bandImage",
-  "imageOne", "imageTwo", "imageTen", "map", "intro", "logoWhite", "logoBlack", "markWhite", "markBlack", "heroLogo",
+  "imageOne", "imageTwo", "imageTen", "map", "intro", "logoWhite", "logoBlack", "markWhite", "markBlack", "heroLogo", "background",
   "url", "href", "ctaUrl", "heroCtaUrl", "heroSecondaryUrl", "visitLinkUrl", "bandLinkUrl", "ctaUrl", "directionsUrl", "mapUrl",
   "statsNoteUrl", "pressLinkUrl", "articleContactUrl",
   // contact details, which are the same in every language
@@ -296,7 +296,7 @@ describe("which keys are text", () => {
   });
 
   it("never treats media, links, switches or styles as text", () => {
-    for (const key of ["image", "images", "src", "url", "href", "ctaUrl", "ctaVisible", "heroCtaVisible", "popupEnabled", "headingStyle", "textStyle", "nameStyle", "sectionOrder", "calculatorIndex", "showOnHomepage", "sortOrder", "type", "id", "slug", "anchor", "position", "icon", "code", "lat", "lng", "percent", "phase", "trend", "recipients", "email", "phone", "whatsapp", "coverage", "experienceImages", "pressLinkUrl", "popupFrequency", "popupDelaySeconds", "presentation", "layout", "heroMediaType"]) {
+    for (const key of ["image", "images", "src", "url", "href", "ctaUrl", "background", "ctaVisible", "heroCtaVisible", "popupEnabled", "headingStyle", "textStyle", "nameStyle", "sectionOrder", "calculatorIndex", "showOnHomepage", "sortOrder", "type", "id", "slug", "anchor", "position", "icon", "code", "lat", "lng", "percent", "phase", "trend", "recipients", "email", "phone", "whatsapp", "coverage", "experienceImages", "pressLinkUrl", "popupFrequency", "popupDelaySeconds", "presentation", "layout", "heroMediaType"]) {
       expect(isTranslatableKey(key), key).toBe(false);
     }
   });
