@@ -406,3 +406,18 @@ export function readFloorPlanLayouts(value: unknown): Partial<Record<FloorPlanKe
   };
   return { one: read("one"), two: read("two"), three: read("three"), penthouse: read("penthouse") };
 }
+
+/// Whether a plan has a legend to show: at least one row in which any box says
+/// something. A plan with no row, or with rows whose every box is empty, has
+/// none, and the page draws no legend heading under it (the user's word of 23 Dec
+/// 2026, once the client had removed their legends: with no legends added, the
+/// heading does not appear either). A row is read as the page reads it: a line
+/// of three boxes, or three boxes by name.
+export function floorPlanHasLegend(plan: { legend?: unknown } | undefined): boolean {
+  const rows = plan?.legend;
+  if (!Array.isArray(rows)) return false;
+  return rows.some((row) => {
+    const cells: unknown[] = Array.isArray(row) ? row : row && typeof row === "object" ? [row.number, row.name, row.size] : [];
+    return cells.some((cell) => typeof cell === "string" && cell.trim() !== "");
+  });
+}

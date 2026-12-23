@@ -13,6 +13,7 @@ import {
 import { AMENITY_ICONS, amenityIcon } from "@/lib/sxs-amenity-icons";
 import {
   applySxsMediaMap,
+  floorPlanHasLegend,
   liveSnapPoints,
   readAmenities,
   readFloorPlanLayout,
@@ -1858,7 +1859,7 @@ export function SevenXSevenFresh({ content, english, hidden, preview = false, lo
                   </div>
                 ) : null}
 
-                {/* The areas and the legend are always drawn, each with what the editor left in its box (22 Dec 2026): a cleared box is an empty figure, as the penthouse's always was, and nothing more is taken off the page. */}
+                {/* The areas are always drawn, each with what the editor left in its box (22 Dec 2026): a cleared box is an empty figure, as the penthouse's always was, and nothing more is taken off the page. */}
                 <div className="floor-plan-areas">
                   <div className="floor-plan-area-head">
                     <span>{t(locale, "sxs.unit")}</span>
@@ -1881,18 +1882,21 @@ export function SevenXSevenFresh({ content, english, hidden, preview = false, lo
                   </div>
                 </div>
 
-                <div className="floor-plan-legend-wrap">
-                  <h3>{t(locale, "sxs.legend")}</h3>
-                  <div className="floor-plan-legend">
-                    {(floorPlan?.legend ?? []).map(([number, name, size], index) => (
-                      <div className="floor-plan-legend-row" key={`${currentFloorPlan}-${index}-${number}`}>
-                        <span className="legend-number">{number}</span>
-                        <span className="legend-name">{name}</span>
-                        <span className="legend-size">{size}</span>
-                      </div>
-                    ))}
+                {/* The legend is drawn, with its heading, only under a plan that has a legend row (the user's word of 23 Dec 2026): with none, there is no heading. */}
+                {floorPlanHasLegend(floorPlan) ? (
+                  <div className="floor-plan-legend-wrap">
+                    <h3>{t(locale, "sxs.legend")}</h3>
+                    <div className="floor-plan-legend">
+                      {(floorPlan?.legend ?? []).map(([number, name, size], index) => (
+                        <div className="floor-plan-legend-row" key={`${currentFloorPlan}-${index}-${number}`}>
+                          <span className="legend-number">{number}</span>
+                          <span className="legend-name">{name}</span>
+                          <span className="legend-size">{size}</span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                ) : null}
               </div>
 
               <div className="floor-plan-stage">

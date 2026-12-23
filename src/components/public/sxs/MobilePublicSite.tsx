@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Maximize2, Menu, X } from "lucide-react";
 import { AMENITY_ICONS, type AmenityIconName } from "@/lib/sxs-amenity-icons";
+import { floorPlanHasLegend } from "@/lib/sxs-content";
 import type { CtaTarget } from "@/lib/cta-link";
 import { arrowGlyph, localeHref, type Locale } from "@/lib/locales";
 import { formMessage, t } from "@/lib/i18n";
@@ -341,10 +342,11 @@ export function MobilePublicSite(props: MobilePublicSiteProps) {
         <div className="mobile-section-copy mobile-light-copy"><p>{t(props.locale, "sxsFallback.floorplansHeadline")}</p><h2>{props.floorPlan.title}</h2></div>
         <div className="mobile-floor-tabs" role="tablist">{props.floorPlanTabs.map((tab) => <button className={props.floorPlanKey === tab.key ? "is-active" : ""} type="button" role="tab" aria-selected={props.floorPlanKey === tab.key} onClick={() => props.onFloorPlanChange(tab.key)} key={tab.key}>{tab.label}</button>)}</div>
         {props.floorPlanTypes.length > 1 ? <div className="mobile-floor-tabs mobile-floor-types" role="tablist" aria-label={t(props.locale, "sxs.selectLayout")}>{props.floorPlanTypes.map((label, index) => <button className={index === props.floorType ? "is-active" : ""} type="button" role="tab" aria-selected={index === props.floorType} onClick={() => props.onFloorTypeChange(index)} key={`${label}-${index}`}>{label}</button>)}</div> : null}
-        {/* The areas and the legend are always drawn, each with what the editor left in its box (22 Dec 2026), as on a computer. */}
+        {/* The areas are always drawn, each with what the editor left in its box (22 Dec 2026), as on a computer. */}
         <div className="mobile-area-table"><header><span>{t(props.locale, "sxs.unit")}</span><span>{t(props.locale, "sxs.totalArea")}</span></header><p><strong>{props.floorPlan.unit}</strong><span>{props.floorPlan.totalSqft}</span><span>{props.floorPlan.totalSqm}</span></p><p><strong>{t(props.locale, "sxs.suiteArea")}</strong><span>{props.floorPlan.suiteSqft}</span><span>{props.floorPlan.suiteSqm}</span></p><p><strong>{t(props.locale, "sxs.balconyArea")}</strong><span>{props.floorPlan.balconySqft}</span><span>{props.floorPlan.balconySqm}</span></p></div>
         <button className="mobile-plan-image" type="button" onClick={() => props.onLightbox({ src: props.floorPlan?.image ?? "", alt: props.floorPlan?.alt ?? "" })}><img src={props.floorPlan.image} alt={props.floorPlan.alt} /><span>{t(props.locale, "sxs.tapPlanToEnlarge")}</span></button>
-        <div className="mobile-plan-legend"><h3>{t(props.locale, "sxs.legend")}</h3>{props.floorPlan.legend.map(([number, name, size]) => <p key={number}><b>{number}</b><span>{name}</span><small>{size}</small></p>)}</div>
+        {/* The legend is drawn, with its heading, only under a plan that has a legend row (23 Dec 2026), as on a computer. */}
+        {floorPlanHasLegend(props.floorPlan) ? <div className="mobile-plan-legend"><h3>{t(props.locale, "sxs.legend")}</h3>{props.floorPlan.legend.map(([number, name, size]) => <p key={number}><b>{number}</b><span>{name}</span><small>{size}</small></p>)}</div> : null}
       </section> : null}
 
       {shown("payment-plan") ? <>
