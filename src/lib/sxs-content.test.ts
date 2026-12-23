@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { sxsDefaults } from "./sxs-defaults";
 import {
-  amenitySnapPoints, applySxsMediaMap, designedInteriors, interiorImagesFields, mergeSxsContent,
+  amenitySnapPoints, applySxsMediaMap, designedInteriors, floorPlanHasLegend, interiorImagesFields, mergeSxsContent,
   liveSnapPoints, readAmenities, readFloorPlanLayouts, readFloorPlans, readInteriorImages, scrollSnapPoints,
   sxsDesignedProgress, sxsHeroBuilding, sxsLiveProgress, sxsStageLength, sxsStages, SXS_STAGE_END,
   type FloorPlanKey, type SxsAmenity, type SxsFloorPlan,
@@ -249,5 +249,20 @@ describe("the floor plans as the editor leaves them (22 Dec 2026)", () => {
     // An emptied tab, saved by the editor of before: the page shows the tab's own plan, as it always did.
     expect(readFloorPlanLayouts({ layouts: { one: [] } }).one).toBeUndefined();
     expect(readFloorPlanLayouts({ layouts: { two: [layout("two"), null] } }).two).toBeUndefined();
+  });
+
+  it("has a legend under a plan only while one of its rows says something, so that an emptied legend has no heading (the user's word of 23 Dec 2026)", () => {
+    expect(floorPlanHasLegend(sample.three)).toBe(true);
+    expect(floorPlanHasLegend({ legend: [["01", "kitchen", "open plan"]] })).toBe(true);
+    // A row that says only its size is a row; the penthouse as designed has none.
+    expect(floorPlanHasLegend({ legend: [["", "", "3 x 4"]] })).toBe(true);
+    expect(floorPlanHasLegend(sample.penthouse)).toBe(false);
+    expect(floorPlanHasLegend({ legend: [] })).toBe(false);
+    // Rows whose every box is empty are no legend, as the page draws nothing in them.
+    expect(floorPlanHasLegend({ legend: [["", "", ""], [" ", "", ""]] })).toBe(false);
+    expect(floorPlanHasLegend({ legend: [{ number: " ", name: "", size: "" }] })).toBe(false);
+    expect(floorPlanHasLegend({ legend: [{ number: "01", name: "kitchen", size: "" }] })).toBe(true);
+    expect(floorPlanHasLegend({})).toBe(false);
+    expect(floorPlanHasLegend(undefined)).toBe(false);
   });
 });

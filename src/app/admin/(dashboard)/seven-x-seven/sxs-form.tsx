@@ -300,7 +300,7 @@ function FloorPlanLayoutsEditor({ title, layouts, onChange, tabName, tabDefault 
     <div className="cms-grid">
       <label className="cms-field"><span>Tab label</span><input name={tabName} defaultValue={tabDefault} /></label>
     </div>
-    <p className="cms-muted">Each layout becomes a chip on the public page under the tab. The first one shows by default. The page shows what these boxes hold, so to take something off the page clear its boxes and save: an area left empty shows no figure (as the penthouse’s do), and a legend row left empty is left out. Remove every layout and the tab itself is not shown.</p>
+    <p className="cms-muted">Each layout becomes a chip on the public page under the tab. The first one shows by default. The page shows what these boxes hold, so to take something off the page clear its boxes and save: an area left empty shows no figure (as the penthouse’s do), and a legend row left empty is left out, and with no row left the legend heading is not shown either. Remove every layout and the tab itself is not shown.</p>
     <ListEditor items={layouts} onChange={onChange} addLabel="Add layout" newItem={() => ({ image: "", alt: "", title: "", unit: "", totalSqft: "", totalSqm: "", suiteSqft: "", suiteSqm: "", balconySqft: "", balconySqm: "", legend: [] })} itemLabel={(item, index) => item.title || `Layout ${index + 1}`}
       renderItem={(plan, update) => <>
         <div className="cms-grid">
