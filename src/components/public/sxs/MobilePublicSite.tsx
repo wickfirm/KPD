@@ -9,7 +9,7 @@ import { arrowGlyph, localeHref, type Locale } from "@/lib/locales";
 import { formMessage, t } from "@/lib/i18n";
 import { sxsWord } from "@/lib/sxs-language";
 import { LanguageSwitcher } from "../language-switcher";
-import { SectionCta } from "./SectionCta";
+import { InterestCta, SectionCta } from "./SectionCta";
 
 type MediaItem = { src: string; alt: string; label?: string; position?: string };
 /// A picture of the interiors strip, as the editor's list holds it.
@@ -107,7 +107,14 @@ export type MobilePublicSiteProps = {
   registerBody: string;
   interestOptions: string[];
   consentCopy: string;
-  primaryCta: string;
+  /// The two "Register your interest" buttons (23 Dec 2026): their text, and where their link box
+  /// sends them (null: the registration form, as before).
+  communityCtaLabel: string;
+  communityCtaTarget: CtaTarget | null;
+  paymentCtaLabel: string;
+  paymentCtaTarget: CtaTarget | null;
+  /// The picture behind the contact section: the editor's, else the designed one.
+  contactBackground: string;
   secondaryCta: string;
   submitCta: string;
   onSubmitLead: (event: FormEvent<HTMLFormElement>, source: "Register modal" | "Footer form") => void;
@@ -321,7 +328,7 @@ export function MobilePublicSite(props: MobilePublicSiteProps) {
 
       {shown("community") ? <>
       <section className="mobile-community mobile-section" id="community">
-        <div className="mobile-section-copy mobile-light-copy"><h2>{props.communityHeadline}</h2><p>{props.communityBody}</p><button className="mobile-outline-button" type="button" onClick={props.onModalOpen}>{props.primaryCta}</button></div>
+        <div className="mobile-section-copy mobile-light-copy"><h2>{props.communityHeadline}</h2><p>{props.communityBody}</p><InterestCta className="mobile-outline-button" label={props.communityCtaLabel} target={props.communityCtaTarget} locale={props.locale} open={props.onOpenSection} openForm={props.onModalOpen} /></div>
         <div className="mobile-community-carousel" onTouchStart={(event) => { touchStart.current = event.touches[0].clientX; }} onTouchEnd={(event) => { const distance = event.changedTouches[0].clientX - touchStart.current; if (Math.abs(distance) > 42) moveCommunity((distance < 0 ? 1 : -1) * swipe); }}>
           {props.communityScenes.map((scene, index) => <img className={index === props.activeCommunity ? "is-active" : ""} src={scene.src} alt={scene.alt} key={scene.src} />)}
           <div><button type="button" aria-label={t(props.locale, "sxs.previousCommunityImage")} onClick={() => moveCommunity(-1)}>←</button><span>{props.communityScenes.map((scene, index) => <button className={index === props.activeCommunity ? "is-active" : ""} type="button" aria-label={t(props.locale, "sxs.showCommunityImage", { index: index + 1 })} onClick={() => props.onCommunityChange(index)} key={scene.src} />)}</span><button type="button" aria-label={t(props.locale, "sxs.nextCommunityImage")} onClick={() => moveCommunity(1)}>{arrowGlyph(props.locale, "→")}</button></div>
@@ -351,7 +358,7 @@ export function MobilePublicSite(props: MobilePublicSiteProps) {
 
       {shown("payment-plan") ? <>
       <section className="mobile-payment mobile-section" id="payment-plan">
-        <div className="mobile-section-copy mobile-dark-copy"><h2>{props.paymentHeadline}</h2><p>{props.paymentBody}</p><button className="mobile-outline-button" type="button" onClick={props.onModalOpen}>{props.primaryCta}</button></div>
+        <div className="mobile-section-copy mobile-dark-copy"><h2>{props.paymentHeadline}</h2><p>{props.paymentBody}</p><InterestCta className="mobile-outline-button" label={props.paymentCtaLabel} target={props.paymentCtaTarget} locale={props.locale} open={props.onOpenSection} openForm={props.onModalOpen} /></div>
         <div className="mobile-payment-current"><strong>{selectedPayment.percent}%</strong><div><h3>{selectedPayment.title}</h3><p>{selectedPayment.detail}</p></div></div>
         <button className="mobile-payment-play" type="button" onClick={props.onTogglePayment}>{props.paymentPlaying ? t(props.locale, "sxs.pauseTimeline") : t(props.locale, "sxs.playPaymentTimeline")}</button>
         <div className="mobile-payment-progress"><i><b style={{ width: `${paid}%` }} /></i><p><span>0%</span><strong>{t(props.locale, "sxs.paidToDate") + " "}{paid}%</strong><span>100%</span></p></div>
@@ -361,7 +368,7 @@ export function MobilePublicSite(props: MobilePublicSiteProps) {
 
       {shown("contact") ? <>
       <footer className="mobile-contact mobile-section" id="contact">
-        <img className="mobile-contact-bg" src="/assets/hero/seven-x-seven-facade-evening.webp" alt="" />
+        <img className="mobile-contact-bg" src={props.contactBackground} alt="" />
         <div className="mobile-contact-shade" />
         <form onSubmit={(event) => props.onSubmitLead(event, "Footer form")}>
           <p>{props.registerHeadline}</p><p>{props.registerBody}</p><input name="FullName" type="text" placeholder={t(props.locale, "sxs.fullName")} aria-label={t(props.locale, "sxs.fullName")} required /><input className="form-honeypot" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" /><div><button type="button">{t(props.locale, "sxs.uae")}</button><input name="PhoneNumber" type="tel" placeholder="+971 123456789" aria-label={t(props.locale, "sxs.phoneNumber")} required /></div><input name="Email" type="email" placeholder={t(props.locale, "sxs.emailAddress")} aria-label={t(props.locale, "sxs.emailAddress")} required /><select name="TypeOfLead" aria-label={t(props.locale, "sxs.interestedIn")}>{props.interestOptions.map((option) => <option key={option}>{option}</option>)}</select><button className="mobile-contact-submit" type="submit" disabled={props.leadSubmission.source === "Footer form" && props.leadSubmission.state === "submitting"}>{props.leadSubmission.source === "Footer form" && props.leadSubmission.state === "submitting" ? t(props.locale, "sxs.sending") : props.submitCta}</button>

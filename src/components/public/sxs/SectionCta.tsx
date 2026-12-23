@@ -23,3 +23,20 @@ export function SectionCta({ className, label, target, locale, open }: {
     <a className={className} href={localeHref(target.href, locale)} {...(target.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{label}</a>
   );
 }
+
+/// A section's "Register your interest" button (23 Dec 2026): its text is its own box in the
+/// editor, and while its link box is blank (`target` is null) it opens the registration form,
+/// the button it always was. A link saved in that box makes it a `SectionCta`.
+export function InterestCta({ className, label, target, locale, open, openForm }: {
+  className: string;
+  label: string;
+  /// Where the link box sends it: null while the box is blank or leads to nowhere.
+  target: CtaTarget | null;
+  locale: Locale;
+  open: (sectionId: string) => void;
+  /// Opens the registration form.
+  openForm: () => void;
+}) {
+  if (!target) return <button className={className} type="button" onClick={openForm}>{label}</button>;
+  return <SectionCta className={className} label={label} target={target} locale={locale} open={open} />;
+}

@@ -31,13 +31,13 @@ import {
   type SxsSectionKey,
 } from "@/lib/sxs-content";
 import { sxsDefaults } from "@/lib/sxs-defaults";
-import { ctaTarget } from "@/lib/cta-link";
+import { ctaTarget, type CtaTarget } from "@/lib/cta-link";
 import { DEFAULT_LOCALE, localeHref, type Locale } from "@/lib/locales";
 import { formMessage, t } from "@/lib/i18n";
 import { sxsFloorPlan, sxsFloorPlans, sxsMilestones, sxsNavigation, sxsPlaces, sxsScenes, sxsStrings, sxsWord } from "@/lib/sxs-language";
 import { trackFormSuccess } from "@/lib/tracking";
 import { MobilePublicSite } from "./MobilePublicSite";
-import { SectionCta } from "./SectionCta";
+import { InterestCta, SectionCta } from "./SectionCta";
 import { LanguageSwitcher } from "../language-switcher";
 
 type SectionKey = SxsSectionKey;
@@ -351,6 +351,19 @@ export function SevenXSevenFresh({ content, english, hidden, preview = false, lo
   const primaryCta = text("cta", "primary", "register your interest");
   const secondaryCta = text("cta", "secondary", "explore residences");
   const submitCta = text("cta", "submit", primaryCta);
+  // The two "Register your interest" buttons (23 Dec 2026): Community and Payment plan each have
+  // their own text, and read the page's main button's where theirs is empty. With its link box
+  // blank a button opens the registration form, as it always did; a section of this page makes it
+  // scroll there and an address makes it a link. A link to a section that is switched off has
+  // nowhere to go, so it keeps the form.
+  const communityCtaLabel = text("community", "ctaLabel", primaryCta);
+  const paymentCtaLabel = text("payment", "ctaLabel", primaryCta);
+  const interestCta = (saved: unknown): CtaTarget | null => {
+    const target = ctaTarget(saved, "", sectionIds);
+    return target.kind === "section" ? (target.id && shown(target.id) ? target : null) : target;
+  };
+  const communityCtaTarget = interestCta(content.community?.ctaUrl);
+  const paymentCtaTarget = interestCta(content.payment?.ctaUrl);
   const consentCopy = text("register", "consent", "By submitting this form you agree to share your details so the sales team can contact you and accept our privacy policy.").replace(/privacy policy\.?$/i, "").trim();
   const livePaymentMilestones = sxsMilestones(locale, readMilestones(content.payment?.milestones, defaultPaymentMilestones));
   const liveDistancePlaces = sxsPlaces(locale, readPlaces(content.location?.places, defaultDistancePlaces));
@@ -1381,7 +1394,11 @@ export function SevenXSevenFresh({ content, english, hidden, preview = false, lo
         registerBody={text("register", "body", "Explore availability, floor plans and purchase details with our team.")}
         interestOptions={interestOptions}
         consentCopy={consentCopy}
-        primaryCta={primaryCta}
+        communityCtaLabel={communityCtaLabel}
+        communityCtaTarget={communityCtaTarget}
+        paymentCtaLabel={paymentCtaLabel}
+        paymentCtaTarget={paymentCtaTarget}
+        contactBackground={media("footer", "background", "/assets/hero/seven-x-seven-facade-evening.webp")}
         secondaryCta={secondaryCta}
         submitCta={submitCta}
         onSubmitLead={submitLead}
@@ -1750,7 +1767,7 @@ export function SevenXSevenFresh({ content, english, hidden, preview = false, lo
               <div className="community-copy">
                  <h2>{text("community", "headline", "mohammed bin rashid city")}</h2>
                  <p className="community-description">{text("community", "body", "MBR City brings together residential calm, new infrastructure, open landscapes and fast access to Dubai's central destinations.")}</p>
-                 <button className="everly-cta register-interest-trigger" type="button" onClick={() => setInterestModalOpen(true)}>{primaryCta}</button>
+                 <InterestCta className="everly-cta register-interest-trigger" label={communityCtaLabel} target={communityCtaTarget} locale={locale} open={openSection} openForm={() => setInterestModalOpen(true)} />
               </div>
               <div className="community-carousel" aria-label={t(locale, "sxs.communityGallery")} ref={communityCarouselRef}>
                 {communitySceneData.map((slide, index) => (
@@ -1912,7 +1929,7 @@ export function SevenXSevenFresh({ content, english, hidden, preview = false, lo
               <aside className="payment-intro">
                  <h2>{text("payment", "headline", "a considered path to ownership")}</h2>
                  <span>{text("payment", "body", "A structured payment plan from reservation through handover, aligned with construction progress.")}</span>
-                 <button className="everly-cta register-interest-trigger" type="button" onClick={() => setInterestModalOpen(true)}>{primaryCta}</button>
+                 <InterestCta className="everly-cta register-interest-trigger" label={paymentCtaLabel} target={paymentCtaTarget} locale={locale} open={openSection} openForm={() => setInterestModalOpen(true)} />
               </aside>
 
               <div className="payment-timeline">
@@ -2000,8 +2017,8 @@ export function SevenXSevenFresh({ content, english, hidden, preview = false, lo
             <div className="footer-reveal-shell">
               <img
                 className="footer-background"
-                src={media("exterior", "media", "/assets/hero/seven-x-seven-facade-evening.webp")}
-                alt={t(locale, "sxs.illuminatedAtDuskAlt")}
+                src={media("footer", "background", media("exterior", "media", "/assets/hero/seven-x-seven-facade-evening.webp"))}
+                alt={text("footer", "alt", t(locale, "sxs.illuminatedAtDuskAlt"))}
               />
               <div className="footer-shade" aria-hidden="true" />
 

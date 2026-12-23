@@ -132,6 +132,10 @@ export const sxsDefaults: SxsContent = {
       { src: "/assets/hero/tower-sunset.webp", alt: "seven x seven at sunset within Meydan Horizon" },
       { src: "/assets/hero/seven-x-seven-facade-evening.webp", alt: "seven x seven evening facade and community setting" },
     ],
+    /// The section's button (23 Dec 2026): its text while the box holds one, and its link. Blank,
+    /// the button reads the page's main button text and opens the registration form.
+    ctaLabel: "",
+    ctaUrl: "",
   },
   location: {
     headline: "close to what matters.",
@@ -216,6 +220,9 @@ export const sxsDefaults: SxsContent = {
       { percent: 5, title: "60% built", detail: "On 60% construction completion", phase: "construction" },
       { percent: 30, title: "handover", detail: "On completion of the project", phase: "handover" },
     ],
+    // The section's button, as the community's above.
+    ctaLabel: "",
+    ctaUrl: "",
   },
   register: {
     headline: "make it yours",
@@ -226,6 +233,11 @@ export const sxsDefaults: SxsContent = {
   footer: {
     body: "seven x seven sees luxury as the freedom to live your way.",
     copyright: "Copyright 2026 Kasumigaseki Properties Development",
+    /// The picture behind the contact section (23 Dec 2026): blank keeps the designed one on a
+    /// computer and on a phone. `alt` describes a picture of the editor's own to visitors who
+    /// cannot see it; blank keeps the designed description.
+    background: "",
+    alt: "",
   },
   privacy: {},
   cta: {

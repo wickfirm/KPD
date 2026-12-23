@@ -847,3 +847,68 @@ Brief (the user, 22 Dec 2026, with three pictures). **Homepage:** (1a) "can we r
 - **Read on the live site on 23 Dec before the change:** the whole Floor plans section is switched off there at the moment (someone unticked it under "Sections on this page"; the page is 31.3 screens and has no `#floor-plans`), so nothing of this is visible until it is ticked again. The section's editor still shows its boxes.
 - **Verified (23 Dec 2026, `main` `8cdb242` + this):** 833 tests (one new), `tsc --noEmit` clean, lint 0 errors with the 124 warnings `main` has, the build. On the private copy, this against a build of `main`: the 53 public addresses are the same page once build-given names are left out and none differ; the floor plans, read tab by tab and chip by chip on a computer and on a phone in English, Arabic and Japanese, differ from `main`'s in the penthouse alone, which has no "legend" heading. In the editor: the five legend rows of the first three-bedroom layout removed and saved → the editor shows none, and the page (computer and phone) shows that plan's three areas and no legend heading, while "type b" keeps its heading and rows; the penthouse has no heading. The copy's rows were put back after and read as before.
 - **The private cluster of this batch was found unable to start that morning:** something removes every empty folder under `%TEMP%` around midnight, and a shut-down PostgreSQL keeps several; its files were intact, the empty folders were made again (`%TEMP%\kpd-gap2\tools\pg-start.sh`) and it answered.
+
+## 20. Client feedback of 23 Dec 2026: the Brokers page's list of documents, the landing page's map, its two "Register your interest" buttons and the picture behind its contact form — BRANCH `cms/sxs-ctas-contact-background` (from `main` `d702aae`), not merged
+
+Brief (the user, 23 Dec 2026, five points sent one at a time, three with a picture): (1) "on this page: /brokers, client wants to remove the attached block." (the block under the hero: "Required Company Registration Documents", its note and the numbered list of ten documents); (2) "any reason why the attached map is not showing on the site after the amenities section? (in the 'close to what matters' section) /seven-x-seven" (the picture is of the editor's **Mobile map** box, saying "Replace location map … File selected"); (3) "This CTA not found in the CMS for the attached" (the Community section and its "REGISTER YOUR INTEREST" button); (4) "also in the payment plan section, the cta is not availble in the CMS so we can change it"; (5) "also in the contact us section, i need to be able to change the bg image".
+
+**Two of the five needed no code; three are new boxes in the landing page's editor.** With the new boxes empty the live pages are `main`'s.
+
+### The Brokers page (1): its switch is already there
+- The block has had its own switch since November: **Pages → Brokers → "Sections on this page" → "Required documents" → "Save sections"**. Off, the page goes from the hero to "Questions about registering?" and the form.
+- **The form keeps its twelve upload boxes**, and the group they sit in still reads "Required Company Registration Documents": **the list and the form's group read the same boxes** of the editor's "Required documents" part. "List heading" is the heading of the list and of the form's group; "Documents", one a line, is the list and the form's uploads. So those words stay above the form's boxes until someone changes "List heading".
+- Proved on the private copy (`%TEMP%\kpd-gap2\tools\brokers-proof.mjs`): off, the list is not on the page, the page's headings are "Questions about registering?" and "Register your brokerage", and the form holds 12 upload boxes; on again, the page is as at the start.
+- The CMS guide's Brokers line says so.
+
+### The map (2): it is a phone's, and it is there
+- **The "Mobile map" box is the map of the "close to what matters" section on a phone only.** A computer's section was designed without a map: it has no element for one, on `main` and here. So on a computer nothing is missing, and no upload can show there.
+- **Read on the live site on 23 Dec (a phone, 390 wide, read only):** the map is drawn in that section (342 × 240) and is the designed picture, `…/sxs/assets/maps/mobile-driving-distances.png` (900 × 632). So the box still holds the designed picture: "File selected" is what the box says while it holds a picture, uploaded or not. No other picture has been saved.
+- If a file was chosen and nothing changed: the box says "Uploaded and selected." when its upload has ended, and the page takes the picture only after "Save page". If they want a map on a computer too, that is new work and a design decision (where in the section, how large): not done unasked.
+
+### The two "Register your interest" buttons (3, 4)
+- **Since today each has its own two boxes in the editor.** In **Community and location**, under the community pictures: **Community button text** and **Community button link**. In **Payment plan**, under Body: **Button text** and **Button link**.
+- **Empty, each box keeps the button as it is today.** An empty text box reads the page's **Primary button** (under Enquiry and buttons), as both buttons always did. An empty link box opens the registration form, as both always did.
+- **A link in the box:** a section of this page (`#contact`) scrolls there, on a computer and on a phone; an address (`/contact`, `https://…`) makes the button a link in the same clothes, in a new tab when it leaves the site; anything else (a bare word, `javascript:…`) keeps the form, so an editor's typing can never make a browser run something; a link to a section that is switched off keeps the form, as it has nowhere to go.
+- Before today both buttons showed the Primary button's text and nothing else could be said for them: what the client found.
+- Stored as `community.ctaLabel` / `ctaUrl` and `payment.ctaLabel` / `ctaUrl` (`sxsDefaults` holds them empty, so a record saved before today reads the same as one saved after). Drawn by `InterestCta` (`src/components/public/sxs/SectionCta.tsx`) on both pages, the computer's and the phone's.
+
+### The picture behind the contact form (5)
+- **Under Enquiry and buttons: Contact background picture** and **Contact background description**.
+- One picture for a computer and a phone. **Empty keeps what each device shows today**: on a computer the **Architecture image**, as the contact section has always done; on a phone the designed `seven-x-seven-facade-evening.webp`. An empty description keeps the designed one. A picture of the editor's own needs its own description.
+- Stored as `footer.background` (shared with every language, like every picture) and `footer.alt` (text: it can be translated).
+
+### The other languages
+- The two button texts and the description are text boxes: a language's tab offers them and shows the English under each. While the English box is empty the tab's box is read-only, as every text box is whose English is empty.
+- The two link boxes and the picture are shared with English: read-only on a language's tab ("Shared with English"), and a translation's save does not write them. A link in the box is followed in the page's language (`/contact` is `/ar/contact` on an Arabic page).
+- The CMS guide's seven x seven line says all this.
+
+### What the live pages show at the merge, before anyone edits anything
+- Nothing different. Every public page is `main`'s; the two buttons read "register your interest" and open the registration form; the contact section's picture is today's on each device.
+
+### Decisions
+- **The user's, from the brief:** the list off the Brokers page; an answer on the map; the two buttons editable; the contact picture editable.
+- **My call, for the user to reverse:**
+  - points 1 and 2 are answered with what is there (a switch that has existed since November; a map that belongs to a phone) and no code;
+  - an empty text box reads the Primary button, not a fixed "register your interest";
+  - an empty link box, a link to a switched-off section and a word that is no address all keep the form (the three older section buttons are not shown when their section is off; these two have a job of their own);
+  - one picture for both devices, where today each shows a different one;
+  - the description is translatable and the picture is not, like every picture;
+  - where the boxes stand, their names and their hints; the guide's lines.
+
+### Verified (23 Dec 2026, `main` `d702aae` + this)
+- `tsc --noEmit` clean; **834 tests pass in 78 files** (the 833 of `main` and one new); lint 0 errors, 124 warnings, the same number as `main`; `npm run build` passes for both trees; `site.css` is exactly as delivered.
+- **Every public page, this against a build of `main`, on one database** (53 addresses): 48 load; 6 are byte for byte the same; **the other 42 are the same once build-given names are left out, and none differ** (five are 404s on both, as always).
+- **In a browser** (Chrome, every request to another host refused), both builds, a computer and a phone (`live-ctas.mjs`): the same read. Community and Payment plan: `button` "register your interest", a press opens the window "make it yours"; the contact picture `seven-x-seven-facade-evening.webp` on each device, its description the designed one; no errors.
+- **The editor, as an editor would use it** (`cms-ctas.mjs`, signed in to the private copy; the rows put back exactly afterwards and the page read again as at the start):
+  - *As it opens:* the six boxes with their names and hints; on the Arabic tab the three text boxes are text (read-only while English is empty), the link boxes and the picture are shared.
+  - *Typed and saved* ("Talk to our team", `/contact`, a picture's address, "The tower at sunset"): the editor shows the four again. Computer: the Community button reads "Talk to our team" and opens the form; the Payment plan button is `a.everly-cta` to `/contact` with the same look (no underline, 52px high); the picture is the new one with the new description. Phone: the same with `mobile-outline-button`. Arabic tab: the Community text is editable with "Talk to our team" under it; "تحدث مع فريقنا" saved, and the Arabic page's button reads it, its Payment plan button leading to `/ar/contact`.
+  - *Other links:* `#contact` scrolls a computer from 21.9 to 31.3 screens and a phone to the contact section, and no window opens; `javascript:alert(1)` leaves a button that opens the form, and nothing runs; with the contact section switched off and the link `#contact`, the button opens the form.
+
+### Not verified, open
+- **Nothing was written on production.** Points 3 to 5 wait for the client's own edits; points 1 and 2 are done in the CMS or answered, and wait for the user's word for any more.
+- An uploaded picture: the rehearsal typed an address into "Use an existing file link". The upload box is the one every picture box uses.
+- Safari, Firefox and a real phone.
+- **Found, not changed (so on `main` too): after "Save sections" the editor does not always come back.** On this machine, in about half of the presses, the page stayed as it was or went blank (the loading skeleton) and did not show the saved state in the time watched (10 to 150 seconds), although each press was written (the activity log held every one). The "Show on homepage" box on the Developments list, a form of the same kind, did the same. Seen on a build of `main` as on this one, in a visible Chrome window as in the hidden one. A reload shows the saved state. It is the sibling of the finding in section 19 ("Saving…" staying on a second save). Not looked into: whether it happens on the live site, which needs a save on production.
+- Seen, left: `broker-documents` is the id of both the list block and of the form's group of uploads; nothing links to it.
+
+**Key files:** `src/components/public/sxs/{SectionCta,SevenXSevenFresh,MobilePublicSite}.tsx`; `src/lib/sxs-defaults.ts`; `src/app/admin/(dashboard)/seven-x-seven/{actions.ts,sxs-form.tsx}`; `src/components/admin/translation-fields.ts`; `src/lib/sxs-form.test.ts`; `src/lib/translations/merge-locale.test.ts`; the CMS guide (`src/app/admin/(dashboard)/guide/page.tsx`).

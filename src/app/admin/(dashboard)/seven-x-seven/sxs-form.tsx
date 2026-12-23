@@ -223,6 +223,10 @@ export default function SxsForm({ content, lang = "en", englishId = "" }: { cont
       <label className="cms-field"><span>Community body</span><textarea name="communityBody" rows={4} defaultValue={asText(content.community.body)} /></label>
       <ListEditor items={community} onChange={setCommunity} addLabel="Add community image" newItem={() => ({ src: "", alt: "" })} itemLabel={(item, index) => item.alt || `Slide ${index + 1}`}
         renderItem={(item, update) => <><div className="cms-field"><span>Image</span><AssetUrlField value={item.src} onChange={(src) => update({ src })} accept="image/*" fileLabel="community image" /></div><label className="cms-field"><span>Alt text</span><input value={item.alt} onChange={(event) => update({ alt: event.target.value })} /></label></>} />
+      <div className="cms-grid">
+        <label className="cms-field"><span>Community button text</span><input name="communityCtaLabel" defaultValue={asText(content.community.ctaLabel)} placeholder={asText(content.cta.primary) || String(sxsDefaults.cta.primary)} /><small>The button under the community text. Empty keeps the main button’s text.</small></label>
+        <label className="cms-field"><span>Community button link</span><input name="communityCtaUrl" list={SECTION_LINKS} defaultValue={asText(content.community.ctaUrl)} /><small>Empty: the button opens the registration form. Or a section of this page (#contact) or a web address (https://…).</small></label>
+      </div>
       <label className="cms-field"><span>Location headline</span><input name="locationHeadline" defaultValue={asText(content.location.headline)} /></label>
       <label className="cms-field"><span>Location body</span><textarea name="locationBody" rows={4} defaultValue={asText(content.location.body)} /></label>
       <ListEditor items={places} onChange={setPlaces} addLabel="Add place" newItem={() => ({ name: "", minutes: "", lat: 25.18, lng: 55.32, reveal: 0.5 })} itemLabel={(item, index) => item.name || `Place ${index + 1}`}
@@ -240,6 +244,10 @@ export default function SxsForm({ content, lang = "en", englishId = "" }: { cont
       <h2 className="cms-form-heading">Payment plan</h2>
       <label className="cms-field"><span>Headline</span><input name="paymentHeadline" defaultValue={asText(content.payment.headline)} /></label>
       <label className="cms-field"><span>Body</span><textarea name="paymentBody" rows={3} defaultValue={asText(content.payment.body)} /></label>
+      <div className="cms-grid">
+        <label className="cms-field"><span>Button text</span><input name="paymentCtaLabel" defaultValue={asText(content.payment.ctaLabel)} placeholder={asText(content.cta.primary) || String(sxsDefaults.cta.primary)} /><small>The button under the text. Empty keeps the main button’s text.</small></label>
+        <label className="cms-field"><span>Button link</span><input name="paymentCtaUrl" list={SECTION_LINKS} defaultValue={asText(content.payment.ctaUrl)} /><small>Empty: the button opens the registration form. Or a section of this page (#contact) or a web address (https://…).</small></label>
+      </div>
       <ListEditor items={milestones} onChange={setMilestones} addLabel="Add milestone" newItem={(): Milestone => ({ percent: 5, title: "", detail: "", phase: "calendar" })} itemLabel={(item, index) => item.title || `Milestone ${index + 1}`}
         renderItem={(item, update) => <MilestoneFields item={item} update={update} />} />
     </section>
@@ -248,12 +256,14 @@ export default function SxsForm({ content, lang = "en", englishId = "" }: { cont
       <h2 className="cms-form-heading">Enquiry and buttons</h2>
       <div className="cms-grid">
         <label className="cms-field"><span>Form headline</span><input name="registerHeadline" defaultValue={asText(content.register.headline)} /></label>
-        <label className="cms-field"><span>Primary button</span><input name="ctaPrimary" defaultValue={asText(content.cta.primary)} /></label>
+        <label className="cms-field"><span>Primary button</span><input name="ctaPrimary" defaultValue={asText(content.cta.primary)} /><small>The main button’s text: the buttons in Community and in Payment plan read it where their own Button text box is empty.</small></label>
         <label className="cms-field"><span>Submit button</span><input name="ctaSubmit" defaultValue={asText(content.cta.submit)} /></label>
       </div>
       <label className="cms-field"><span>Form introduction</span><textarea name="registerBody" rows={3} defaultValue={asText(content.register.body)} /></label>
       <label className="cms-field"><span>Interest choices</span><textarea name="interestOptions" rows={4} defaultValue={(content.register.interestOptions as string[] | undefined)?.join("\n") ?? ""} /><small>One choice on each line.</small></label>
       <label className="cms-field"><span>Consent</span><textarea name="consent" rows={3} defaultValue={asText(content.register.consent)} /></label>
+      <div className="cms-field"><span>Contact background picture</span><AssetUrlField name="contactBackground" defaultValue={asText(content.footer.background)} accept="image/*" fileLabel="contact background" specs="Wide, about 1920 × 1280px, under 4 MB. Shown behind the form at the end of the page, on a computer and on a phone." /></div>
+      <label className="cms-field"><span>Contact background description</span><input name="contactBackgroundAlt" defaultValue={asText(content.footer.alt)} placeholder={t("en", "sxs.illuminatedAtDuskAlt")} /><small>Read to visitors who cannot see the picture. Empty keeps the designed one.</small></label>
       <label className="cms-field"><span>Footer statement</span><textarea name="footerBody" rows={3} defaultValue={asText(content.footer.body)} /></label>
       <label className="cms-field"><span>Copyright</span><input name="footerCopyright" defaultValue={asText(content.footer.copyright)} /></label>
     </section>
