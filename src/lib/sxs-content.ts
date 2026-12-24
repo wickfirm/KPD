@@ -285,11 +285,16 @@ export function scrollSnapPoints(amenityCount: number): number[] {
 /// One stretch of the designed timeline: the section it belongs to, by the id
 /// of its element on the page, and the screens it takes. A section slides in
 /// over the one before it during its first screen and is whole at the end of
-/// its stretch. The opening screen is never hidden: it is where the page starts.
+/// its stretch.
 export type SxsStage = { id: string; from: number; to: number };
 
 /// The end of the designed timeline, in screens.
 export const SXS_STAGE_END = 31.3;
+
+/// The film after the opening screen (the editor's "Hero video") is not a stretch of its own: it
+/// comes up over the opening screen and stays behind the sections that follow. This is the id of
+/// its switch under "Sections on this page" (23 Dec 2026); it is the id of no element.
+export const sxsVideoSection = "video";
 
 export const sxsStages: readonly SxsStage[] = [
   { id: "home", from: 0, to: 1 },
@@ -305,16 +310,31 @@ export const sxsStages: readonly SxsStage[] = [
   { id: "contact", from: 30.3, to: SXS_STAGE_END },
 ];
 
-/// The stretches that are on the page. The opening screen ("home") is never
-/// taken out: the page starts there.
+/// The stretches that are on the page.
 function shownStages(hidden: readonly string[]): readonly SxsStage[] {
   const set = new Set(hidden);
-  return set.size ? sxsStages.filter((stage) => stage.id === "home" || !set.has(stage.id)) : sxsStages;
+  return set.size ? sxsStages.filter((stage) => !set.has(stage.id)) : sxsStages;
+}
+
+/// Where a stretch begins on the page: the first one begins where it has come to rest when the
+/// page has nothing to open on (`sxsStartsAtRest`); every other one where it was designed to.
+function stretchFrom(stage: SxsStage, first: boolean, atRest: boolean): number {
+  return first && atRest ? stage.from + 1 : stage.from;
+}
+
+/// Whether the page has nothing to open on: the opening screen and the film are both switched
+/// off. The first stretch left is then the page's opening, and it begins where it has come to
+/// rest: its arrival, one screen, is not scrolled through, as a page does not open on an empty
+/// screen. With the film on and the opening screen off, the film is in place where the page
+/// starts, and the next section arrives over it as it always did.
+export function sxsStartsAtRest(hidden: readonly string[]): boolean {
+  return hidden.includes("home") && hidden.includes(sxsVideoSection);
 }
 
 /// How many screens the page is scrolled through with these sections hidden.
 export function sxsStageLength(hidden: readonly string[]): number {
-  return shownStages(hidden).reduce((sum, stage) => sum + (stage.to - stage.from), 0);
+  const atRest = sxsStartsAtRest(hidden);
+  return shownStages(hidden).reduce((sum, stage, index) => sum + (stage.to - stretchFrom(stage, index === 0, atRest)), 0);
 }
 
 /// A position is "at" a boundary when it is within a billionth of a screen of
@@ -326,13 +346,15 @@ const AT = 1e-9;
 /// With nothing hidden the two are the same value.
 export function sxsDesignedProgress(live: number, hidden: readonly string[]): number {
   const stages = shownStages(hidden);
-  if (stages === sxsStages) return live;
+  if (stages === sxsStages || !stages.length) return live;
+  const atRest = sxsStartsAtRest(hidden);
   // Where the current stretch begins on the page.
   let liveStart = 0;
   for (const [index, stage] of stages.entries()) {
-    const length = stage.to - stage.from;
-    if (live <= liveStart + AT) return stage.from;
-    if (live < liveStart + length - AT || index === stages.length - 1) return stage.from + Math.min(live - liveStart, length);
+    const from = stretchFrom(stage, index === 0, atRest);
+    const length = stage.to - from;
+    if (live <= liveStart + AT) return from;
+    if (live < liveStart + length - AT || index === stages.length - 1) return from + Math.min(live - liveStart, length);
     liveStart += length;
   }
   return SXS_STAGE_END;
@@ -343,10 +365,12 @@ export function sxsDesignedProgress(live: number, hidden: readonly string[]): nu
 /// the place where that stretch would have stood.
 export function sxsLiveProgress(designed: number, hidden: readonly string[]): number {
   if (!hidden.length) return designed;
+  const atRest = sxsStartsAtRest(hidden);
   let liveStart = 0;
-  for (const stage of shownStages(hidden)) {
-    if (designed < stage.to - AT) return liveStart + Math.max(designed - stage.from, 0);
-    liveStart += stage.to - stage.from;
+  for (const [index, stage] of shownStages(hidden).entries()) {
+    const from = stretchFrom(stage, index === 0, atRest);
+    if (designed < stage.to - AT) return liveStart + Math.max(designed - from, 0);
+    liveStart += stage.to - from;
   }
   return liveStart;
 }
@@ -366,6 +390,17 @@ export function liveSnapPoints(amenityCount: number, hidden: readonly string[]):
     points.push(point);
   }
   return points;
+}
+
+// ── The picture that closes the interiors (23 Dec 2026) ──────────────────────
+
+/// The height the picture that closes the interiors is covered to at the very end of the section:
+/// the screen's height, or the height at which a picture of this shape (its width over its
+/// height) is as wide as the screen, so that none of the screen is left bare beside it. The
+/// designed picture (1123 × 687) gives the height the page always had.
+export function closingCoverHeight(viewportHeight: number, viewportWidth: number, ratio: number): number {
+  const shape = Number.isFinite(ratio) && ratio > 0 ? ratio : 1123 / 687;
+  return Math.max(viewportHeight, viewportWidth / shape);
 }
 
 // ── The hero's building image (22 Dec 2026) ──────────────────────────────────
