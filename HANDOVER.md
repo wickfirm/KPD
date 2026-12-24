@@ -964,7 +964,7 @@ Brief (the user, 23 Dec 2026, after the email's offer under point 2 of section 2
 
 **Key files:** `src/components/public/sxs/SevenXSevenFresh.tsx`; `src/app/(sxs-page)/sxs.css` (`.distance-map`, `.distance-map-marker`); `public/locales/rtl.css` (rebuilt); `src/lib/sxs-defaults.ts`; `src/lib/sxs-r2-map.json`; `public/assets/maps/bukadra-dubai-regional-clean-light.webp`; `src/app/admin/(dashboard)/seven-x-seven/{actions.ts,sxs-form.tsx}`; `src/lib/sxs-form.test.ts`; `src/lib/translations/merge-locale.test.ts`; the CMS guide (`src/app/admin/(dashboard)/guide/page.tsx`).
 
-## 22. Client feedback of 23 Dec 2026: the lounge at the end of the interiors, switches for the opening screen and the film, and the size of every picture and video in the editor — BRANCH `cms/sxs-opening-video-sizes` (from `main` `0e66540`), not merged
+## 22. Client feedback of 23 Dec 2026: the lounge at the end of the interiors, switches for the opening screen and the film, and the size of every picture and video in the editor — LIVE (branch `cms/sxs-opening-video-sizes`, pull request #81, merged 24 Dec 2026 as `216cf33`)
 
 Brief (the user, 23 Dec 2026, after section 21's merge):
 - "for these two sections attached also can we have option of hide/unhide please" (two pictures: the opening screen, "discreetly different.", and the film after it, "IT LISTENS FIRST").
@@ -1001,6 +1001,13 @@ Brief (the user, 23 Dec 2026, after section 21's merge):
 ### 4. Salesforce: "Created by" on every lead
 - Nothing changes in the website or on Vercel. The site signs in to Salesforce as the connected app alone, and Salesforce runs an app as one user (the app's "run as" user), which is the user's account today; where `SALESFORCE_USERNAME` and `SALESFORCE_PASSWORD` are set, the site signs in as that account instead. A user "KPD Website", with the same access as the present account, and the app set to run as it, is the client's Salesforce administrator's change. **The user sent them the message on 23 Dec 2026; waiting on them.**
 
+### Merged and live (24 Dec 2026)
+- On the user's "push, merge and let me know what to reply with that we're done": `origin/main` read first (nothing had landed since the branch was made), the branch pushed, **pull request #81 merged pinned at 07:41:40 UTC on 24 Dec 2026 as `216cf33`**. The live site answered with the new build `sZhMKLds9mL4wAbq3Ihni` at 07:43:58 UTC (the build before it: `cCIXI6sskOUBd9UOdOAOw`).
+- **The end of the interiors on the live site**, read in a browser at 1920 × 905 before and after the merge, on the same content: **before**, the wipe painted `/assets/sxs%20apartments/10.png`, the designer's lounge, 1174.57px high, over the client's closing picture; **after**, that picture itself, "seven x seven bedroom" (6000 × 4097, uploaded on 23 Dec), 1311.04px high, as wide as the screen. So the client's complaint is answered on the live page without anyone editing.
+- **Every public page of the live site, before against after** (53 addresses): 6 byte for byte the same, 39 the same once build-given names are left out, **and the three landing pages differ by one tag each**, the wipe's `style` (1 part of 1754, 1449 and 1953); no status changed.
+- **The live editor was not opened from here** (no sign-in to the live CMS is kept on this machine): the two switches and the list were read on the private copy, with the code that is now on the live site.
+- Pictures for the user, in Downloads: `KPD interiors, the end - live before (the designer's lounge, 24 Dec 2026).png` and `KPD interiors, the end - live after (the client's bedroom, 24 Dec 2026).png`. The reply for the client: `kpd-reply-three-points-24-dec-2026.txt`.
+
 ### Decisions
 - **The user's:** the two switches; the sizes in the CMS; "KPD Website" for Salesforce.
 - **My call, for the user to reverse:**
@@ -1020,9 +1027,9 @@ Brief (the user, 23 Dec 2026, after section 21's merge):
 - **The reading of a chosen file in a real browser** (`pixels-check.mjs`): the landing page's own film gives 1920 × 1080 in 6 ms, a PNG 640 × 480, a JPEG 3000 × 2000; a PDF, a text file and a broken film give no size (their weight is still told).
 
 ### Not verified, open
-- **Nothing is on the live site yet**: the branch is not pushed. After the merge the end of the interiors is whatever the client's list holds last that moment, before anyone edits: the user's word for it.
 - Safari, Firefox, a real phone and a real tablet.
-- The list on the live content, which the client changes during the day (today the live page's Hero video box holds a lounge film uploaded on 23 Dec, where the private copy holds the designer's).
+- **The live editor's two switches and its list**, not opened from here (above). The live list is not the private copy's 64 files: the client changes the page during the day (on 23 Dec the live page's Hero video box held a lounge film uploaded that day, where the private copy held the designer's).
 - A file uploaded through a box, with its line, in a browser: the reading is proven, the line only by its test.
+- Salesforce's "Created By": waiting on the client's administrator (point 4).
 
 **Key files:** `src/components/public/sxs/{SevenXSevenFresh,MobilePublicSite}.tsx`; `src/lib/sxs-content.ts` (the timeline with the two switches; `closingCoverHeight`); `src/lib/section-visibility.ts`; `src/lib/sxs-media.ts` (the page's designed lists, moved here from the component; the two readers the page and the list share; `sxsPageMedia`); `src/lib/media-facts.ts`; `src/lib/media-pixels.ts`; `src/app/api/admin/media-facts/route.ts`; `src/components/admin/{sxs-media-panel,asset-url-field}.tsx`; `src/app/admin/(dashboard)/seven-x-seven/{page.tsx,sxs-form.tsx}`; `src/app/admin/admin.css`; `src/lib/{sxs-content,section-visibility,sxs-media,media-facts}.test.ts`; the CMS guide (`src/app/admin/(dashboard)/guide/page.tsx`); `AGENTS.md`.
